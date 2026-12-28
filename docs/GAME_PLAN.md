@@ -69,7 +69,7 @@ Weather: rain waters crops, sun speeds fruit trees, storms give wood, snow boost
 ## Economy
 - Two currencies: Coins (main) and Gems (rare). XP and upgrade tools are not currencies.
 - Coins come from orders, the market stall, quests and sanctuary visitors. They buy seeds, animals, buildings, land and common decorations.
-- Gems come from level-ups, achievements, completed breed collections and daily rewards. They finish timers early and buy extra workshop slots, special decorations and outfits.
+- Gems come only from level-ups, achievements, completed breed collections and daily rewards. They finish timers early and buy extra workshop slots, special decorations and outfits.
 - New players start with 200 Coins, 10 Gems and 10 poultry feed. The feed is needed because the Feed Mill opens at level 2.
 - Each level-up gives 2 Gems; every 10th level gives 10 instead.
 - Finishing a timer early costs 1 Gem per 30 minutes left, rounded up.

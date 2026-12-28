@@ -1,3 +1,6 @@
+import com.android.build.api.artifact.SingleArtifact
+import javax.xml.parsers.DocumentBuilderFactory
+
 // Android launcher, saves and reminders.
 plugins {
     alias(libs.plugins.android.application)
@@ -59,6 +62,48 @@ kotlin {
 
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach {
     dependsOn(extractGdxNatives)
+}
+
+/** Fails the build if the final merged manifest asks for internet access. */
+abstract class CheckNoInternetPermission : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergedManifest: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        val document = factory.newDocumentBuilder().parse(mergedManifest.get().asFile)
+        val hasInternet = listOf("uses-permission", "uses-permission-sdk-23").any { tag ->
+            val nodes = document.getElementsByTagName(tag)
+            (0 until nodes.length).any { index ->
+                nodes.item(index).attributes
+                    .getNamedItemNS("http://schemas.android.com/apk/res/android", "name")
+                    ?.nodeValue == "android.permission.INTERNET"
+            }
+        }
+        if (hasInternet) {
+            throw GradleException(
+                "The merged Android manifest requests android.permission.INTERNET. " +
+                    "This game is offline: remove the permission or the library that adds it.",
+            )
+        }
+    }
+}
+
+// Runs for every build type, so no APK can be assembled with internet access.
+androidComponents {
+    onVariants { variant ->
+        val variantName = variant.name.replaceFirstChar { it.uppercase() }
+        val checkNoInternet = tasks.register<CheckNoInternetPermission>("check${variantName}NoInternet") {
+            group = "verification"
+            description = "Checks that the ${variant.name} app does not request internet access."
+            mergedManifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+        }
+        tasks.matching { it.name == "assemble$variantName" || it.name == "bundle$variantName" }.configureEach {
+            dependsOn(checkNoInternet)
+        }
+    }
 }
 
 dependencies {
