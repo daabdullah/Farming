@@ -1,0 +1,4 @@
+[
+  { "id": "wheat", "level": 1, "growSeconds": 120, "seedCost": 3, "harvest": 3, "xp": 2 },
+  { "id": "corn", "level": 1, "growSeconds": 300, "seedCost": 5, "harvest": 3, "xp": 4 }
+]

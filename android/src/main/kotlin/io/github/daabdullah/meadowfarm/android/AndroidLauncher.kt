@@ -4,6 +4,7 @@ import android.os.Bundle
 import com.badlogic.gdx.backends.android.AndroidApplication
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration
 import io.github.daabdullah.meadowfarm.game.MeadowFarmGame
+import java.io.File
 
 class AndroidLauncher : AndroidApplication() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -12,9 +13,9 @@ class AndroidLauncher : AndroidApplication() {
             useAccelerometer = false
             useCompass = false
             useImmersiveMode = true
-            // Keeps the screen on, so it cannot switch off during the 33-second speed test.
+            // Keeps the screen on, also during the 33-second speed test.
             useWakelock = true
         }
-        initialize(MeadowFarmGame(), config)
+        initialize(MeadowFarmGame(saveFolder = File(filesDir, "saves")), config)
     }
 }

@@ -22,6 +22,7 @@ class SpeedTestUi(private val actions: Actions) : Disposable {
         fun selectQuality(quality: Quality)
         fun selectSpriteCount(count: Int)
         fun toggleTest()
+        fun leave()
     }
 
     private class Button(font: BitmapFont, val label: String, val width: Float, val onTap: () -> Unit) {
@@ -56,7 +57,8 @@ class SpeedTestUi(private val actions: Actions) : Disposable {
     private val runButton = Button(font, "RUN TEST", 190f) { actions.toggleTest() }
     private val stopButton = Button(font, "STOP", 190f) { actions.toggleTest() }
     private val closeButton = Button(font, "CLOSE", 190f) { showingResults = false }
-    private val idleButtons = arrayOf(*qualityButtons, *countButtons, runButton)
+    private val backButton = Button(font, "BACK", 120f) { actions.leave() }
+    private val idleButtons = arrayOf(*qualityButtons, *countButtons, runButton, backButton)
     private val testButtons = arrayOf(stopButton)
     private val resultButtons = arrayOf(closeButton)
 
@@ -108,6 +110,7 @@ class SpeedTestUi(private val actions: Actions) : Disposable {
             x += button.width + GAP
         }
         runButton.place(right - MARGIN - runButton.width, top)
+        backButton.place(runButton.x - GAP - backButton.width, top)
         stopButton.place(right - MARGIN - stopButton.width, top)
 
         panelX = (viewport.worldWidth - PANEL_WIDTH) / 2f

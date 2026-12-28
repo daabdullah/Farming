@@ -1,22 +1,31 @@
-package io.github.daabdullah.meadowfarm.game.speedtest
+package io.github.daabdullah.meadowfarm.game
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.input.GestureDetector
 import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
-import io.github.daabdullah.meadowfarm.core.speedtest.IsoGrid
 
-/** Drag to pan and pinch to zoom. The spot between the fingers stays under them. */
-class FarmCameraControls(private val camera: OrthographicCamera) : GestureDetector.GestureAdapter() {
+/**
+ * Drag to pan and pinch to zoom. The spot between the fingers stays under them.
+ * With [keepViewInside] the camera never shows anything outside [area].
+ */
+open class CameraControls(
+    private val camera: OrthographicCamera,
+    private val area: Rectangle,
+    private val minZoom: Float,
+    private val maxZoom: Float,
+    private val keepViewInside: Boolean = false,
+) : GestureDetector.GestureAdapter() {
     private var pinching = false
     private var startZoom = 1f
     private var startX = 0f
     private var startY = 0f
 
-    fun reset() {
-        camera.zoom = 1f
-        camera.position.set(IsoGrid.CENTER_X, IsoGrid.CENTER_Y, 0f)
+    fun reset(zoom: Float = 1f) {
+        setZoom(zoom)
+        moveTo(area.x + area.width / 2f, area.y + area.height / 2f)
     }
 
     override fun pan(x: Float, y: Float, deltaX: Float, deltaY: Float): Boolean {
@@ -33,7 +42,7 @@ class FarmCameraControls(private val camera: OrthographicCamera) : GestureDetect
             startY = camera.position.y
         }
         val distance = now1.dst(now2).coerceAtLeast(1f)
-        camera.zoom = MathUtils.clamp(startZoom * start1.dst(start2) / distance, MIN_ZOOM, MAX_ZOOM)
+        setZoom(startZoom * start1.dst(start2) / distance)
 
         val before = unitsPerPixel(startZoom)
         val after = unitsPerPixel(camera.zoom)
@@ -52,13 +61,18 @@ class FarmCameraControls(private val camera: OrthographicCamera) : GestureDetect
 
     private fun unitsPerPixel(zoom: Float) = camera.viewportWidth * zoom / Gdx.graphics.width
 
-    private fun moveTo(x: Float, y: Float) {
-        camera.position.x = MathUtils.clamp(x, -IsoGrid.FARM_WIDTH / 2f, IsoGrid.FARM_WIDTH / 2f)
-        camera.position.y = MathUtils.clamp(y, -IsoGrid.FARM_HEIGHT, 0f)
+    private fun setZoom(zoom: Float) {
+        var limit = maxZoom
+        if (keepViewInside) {
+            limit = minOf(limit, area.width / camera.viewportWidth, area.height / camera.viewportHeight)
+        }
+        camera.zoom = MathUtils.clamp(zoom, minZoom, limit)
     }
 
-    private companion object {
-        const val MIN_ZOOM = 0.5f
-        const val MAX_ZOOM = 2.4f
+    private fun moveTo(x: Float, y: Float) {
+        val edgeX = if (keepViewInside) camera.viewportWidth * camera.zoom / 2f else 0f
+        val edgeY = if (keepViewInside) camera.viewportHeight * camera.zoom / 2f else 0f
+        camera.position.x = MathUtils.clamp(x, area.x + edgeX, area.x + area.width - edgeX)
+        camera.position.y = MathUtils.clamp(y, area.y + edgeY, area.y + area.height - edgeY)
     }
 }

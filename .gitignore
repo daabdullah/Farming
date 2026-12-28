@@ -19,3 +19,6 @@ keystore.properties
 
 # Signing folder used by GitHub Actions
 .android-user/
+
+# Python cache
+__pycache__/

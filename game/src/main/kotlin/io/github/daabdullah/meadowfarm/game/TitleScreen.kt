@@ -24,7 +24,7 @@ class TitleScreen(private val onTap: () -> Unit) : ScreenAdapter() {
         font.data.setScale(6f)
         text.addText(GameInfo.TITLE, 0f, 430f, WORLD_WIDTH, Align.center, false)
         font.data.setScale(2f)
-        text.addText("Tap for the speed test", 0f, 270f, WORLD_WIDTH, Align.center, false)
+        text.addText("Tap to play", 0f, 270f, WORLD_WIDTH, Align.center, false)
     }
 
     override fun resize(width: Int, height: Int) {

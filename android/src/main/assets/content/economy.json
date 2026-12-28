@@ -1,0 +1,19 @@
+{
+  "startCoins": 200,
+  "startGems": 10,
+  "startItems": { "poultry_feed": 10 },
+  "startAnimals": [
+    { "type": "chicken", "breed": "leghorn" },
+    { "type": "chicken", "breed": "rhode_island_red" },
+    { "type": "chicken", "breed": "leghorn" },
+    { "type": "chicken", "breed": "rhode_island_red" },
+    { "type": "chicken", "breed": "leghorn" },
+    { "type": "chicken", "breed": "rhode_island_red" }
+  ],
+  "startPlots": 12,
+  "maxLevel": 60,
+  "xpStep": 10,
+  "levelUpGems": 2,
+  "tenthLevelGems": 10,
+  "minutesPerGem": 30
+}

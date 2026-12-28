@@ -7,19 +7,27 @@ import com.badlogic.gdx.ScreenAdapter
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.input.GestureDetector
+import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.utils.ScreenUtils
 import com.badlogic.gdx.utils.TimeUtils
 import com.badlogic.gdx.utils.viewport.ExtendViewport
 import io.github.daabdullah.meadowfarm.core.speedtest.CameraPath
 import io.github.daabdullah.meadowfarm.core.speedtest.FarmLayout
+import io.github.daabdullah.meadowfarm.core.speedtest.IsoGrid
 import io.github.daabdullah.meadowfarm.core.speedtest.Quality
 import io.github.daabdullah.meadowfarm.core.speedtest.SpeedTestRunner
+import io.github.daabdullah.meadowfarm.game.CameraControls
 
 /** Shows a full farm and measures how fast the phone can draw it. */
-class SpeedTestScreen : ScreenAdapter(), SpeedTestUi.Actions {
+class SpeedTestScreen(private val onLeave: () -> Unit) : ScreenAdapter(), SpeedTestUi.Actions {
     private val camera = OrthographicCamera()
     private val viewport = ExtendViewport(1280f, 720f, camera)
-    private val controls = FarmCameraControls(camera)
+    private val controls = CameraControls(
+        camera,
+        Rectangle(-IsoGrid.FARM_WIDTH / 2f, -IsoGrid.FARM_HEIGHT, IsoGrid.FARM_WIDTH, IsoGrid.FARM_HEIGHT),
+        minZoom = 0.5f,
+        maxZoom = 2.4f,
+    )
     private val batch = SpriteBatch(BATCH_SIZE)
     private val renderer = FarmRenderer()
     private val runner = SpeedTestRunner()
@@ -33,6 +41,7 @@ class SpeedTestScreen : ScreenAdapter(), SpeedTestUi.Actions {
     private var statusAge = 0f
     private var lastFrame = TimeUtils.nanoTime()
     private var interrupted = false
+    private var leaving = false
 
     override fun show() {
         controls.reset()
@@ -52,6 +61,10 @@ class SpeedTestScreen : ScreenAdapter(), SpeedTestUi.Actions {
 
     // Called every frame: do not create objects here, except when a test level starts or ends.
     override fun render(delta: Float) {
+        if (leaving) {
+            onLeave()
+            return
+        }
         val now = TimeUtils.nanoTime()
         val frameSeconds = (now - lastFrame) / 1_000_000_000f
         lastFrame = now
@@ -107,6 +120,10 @@ class SpeedTestScreen : ScreenAdapter(), SpeedTestUi.Actions {
         }
     }
 
+    override fun leave() {
+        leaving = true
+    }
+
     private fun beginLevel() {
         val level = runner.quality
         useArt(level)
@@ -147,8 +164,12 @@ class SpeedTestScreen : ScreenAdapter(), SpeedTestUi.Actions {
         ui.setStatus(statusText)
     }
 
-    override fun dispose() {
+    /** Runs before the next screen starts listening, so it must not happen in dispose. */
+    override fun hide() {
         Gdx.input.inputProcessor = null
+    }
+
+    override fun dispose() {
         art.dispose()
         ui.dispose()
         batch.dispose()

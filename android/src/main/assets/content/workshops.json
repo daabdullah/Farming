@@ -1,0 +1,4 @@
+[
+  { "id": "feed_mill", "name": "Feed Mill", "level": 2, "queueSlots": 3 },
+  { "id": "bakery", "name": "Bakery", "level": 4, "queueSlots": 3 }
+]

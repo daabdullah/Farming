@@ -2,11 +2,25 @@
 
 An original offline 2D isometric farming game for Android, written in Kotlin with libGDX.
 
-This is an early test build. Tap the title screen to open a speed test, which checks how fast your phone can draw a full farm.
+This is an early test build with the first playable part of the farm.
+
+## How to play
+
+1. **Plow:** press the shovel at the bottom and drag it over the fields.
+2. **Plant:** drag wheat or corn over the plowed soil. Seeds cost Coins.
+3. **Water:** drag the watering can over the seeds. Crops start growing once they are watered.
+4. **Harvest:** drag the sickle over ripe crops.
+5. **Chickens:** tap the coop to feed all chickens, and tap it again later to collect the eggs.
+6. **Workshops:** the Feed Mill opens at level 2 and the Bakery at level 4. Tap one to make something, and tap it again to collect.
+7. **Sell:** tap the market stall or the barrel button.
+
+Tap anything that is growing or being made to see the time left, or to finish it early with Gems. The game always asks before it spends Gems. You can also drag to move around and pinch to zoom.
+
+The farm saves itself after every action. Timers continue while the game is closed, and nothing ever dies.
 
 ## Run the speed test
 
-1. Close other apps and turn off battery saver, because both can slow the result.
+1. Close other apps and turn off battery saver, because both can slow the result. Then tap the gear button and **SPEED TEST**.
 2. Choose **300**, **600** or **1000** sprites, then tap **RUN TEST**.
 3. Leave the phone alone for about 35 seconds while it tests Low, Medium and High quality.
 4. Read the results table. A screenshot of it is the easiest way to share the result.
@@ -51,8 +65,12 @@ Every push builds one automatically. To start a build yourself, open the [Build 
 | `game` | libGDX drawing, input and menus |
 | `android` | Android launcher, saves and reminders |
 | `docs` | The game plan |
-| `tools` | Script that draws the placeholder art |
+| `tools` | Scripts that draw the art, and the font they use |
 
 To run the core tests on a computer with JDK 17: `./gradlew :core:test`
 
-To redraw the placeholder art with Python 3 and Pillow: `python tools/generate_placeholder_art.py`
+To redraw the art with Python 3 and Pillow: `python tools/generate_farm_art.py` for the farm and `python tools/generate_placeholder_art.py` for the speed test.
+
+Prices, times and rewards are in the JSON files in `android/src/main/assets/content`.
+
+The font is [Baloo Da 2](https://github.com/EkType/Baloo2), used under the [SIL Open Font License](tools/fonts/OFL.txt).
