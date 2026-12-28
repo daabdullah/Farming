@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -75,3 +79,4 @@ jobs:
           path: meadow-farm-debug.apk
           archive: false
           if-no-files-found: error
+          retention-days: 3
