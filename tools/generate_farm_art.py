@@ -19,7 +19,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-from generate_placeholder_art import PADDING, SMOOTH, pack
+from interface_art import interface
+
+from generate_placeholder_art import PADDING, SMOOTH
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "android/src/main/assets"
@@ -536,30 +538,6 @@ def bubble(c):
     c.oval("#FFF8E6", 0, -26, 21, 21)
 
 
-# Menus: stretched as nine-patches, so corners keep their shape
-
-def frame(c, half, border, outer, inner, radius, gloss=False):
-    c.rounded(-half, -half, half, half, radius, INK, INK)
-    c.rounded(-half + 1.5, -half + 1.5, half - 1.5, half - 1.5, radius - 1.5, *outer)
-    if inner:
-        c.rounded(-half + border, -half + border, half - border, half - border, max(3, radius - border), INK, INK)
-        c.rounded(-half + border + 1.2, -half + border + 1.2, half - border - 1.2, half - border - 1.2, max(3, radius - border - 1), *inner)
-        if gloss:  # a bright upper half and a lit rim make buttons look rounded
-            c.rounded(-half + border + 2.4, -half + border + 2.4, half - border - 2.4, -1, max(3, radius - border - 2), mix(inner[0], "#FFFFFF", .42), mix(inner[0], "#FFFFFF", .12))
-
-
-NINE = {
-    "ui_paper": (40, 11, ("#C98B52", "#8A5A33"), ("#FFF4DA", "#F3DDB0"), 18),
-    "ui_card": (24, 2.5, ("#E3C691", "#CFA968"), ("#FFFAEC", "#FBEBC8"), 10),
-    "ui_slot": (30, 5, ("#C98B52", "#8A5A33"), ("#F6DFB0", "#E2BF85"), 13),
-    "ui_slot_on": (30, 5, ("#FFE27A", "#F2A72E"), ("#FFF6D5", "#FFE3A0"), 13),
-    "ui_green": (26, 4, ("#A6DC5F", "#4E8F2B"), ("#7CC242", "#5BA232"), 12, True),
-    "ui_grey": (26, 4, ("#C9C0B2", "#8D8478"), ("#ADA497", "#968D80"), 12, True),
-    "ui_red": (26, 4, ("#F09A78", "#A8432E"), ("#DE6548", "#C24F36"), 12, True),
-    "ui_bar": (12, 0, ("#3F2415", "#5B3822"), None, 9),
-}
-
-
 def alone(build, name, shadow, size=1.0):
     """One part as its own image, with room for its shadow."""
     width, height = (side / DETAIL for side in Image.open(PARTS / f"{name}.png").size)
@@ -625,8 +603,7 @@ def images(scale):
     grow("flowers_white", flowers, 28, 28, 30, 8, 3, ["#FFFFFF", "#FFF3D0", "#FFE56B"])
     grow("tuft", tuft, 18, 18, 20, 4, 4)
 
-    for name, part, size in (("icon_coin", "hud_coin", 1.1), ("icon_gem", "hud_gem", 1), ("icon_poultry_feed", "sack", 1.6), ("ui_shield", "hud_shield", 1),
-                             ("ui_wood", "hud_panel", 1), ("ui_button", "hud_button", 1), ("ui_gear", "hud_gear", 1), ("ui_fill", "hud_fill", 1),
+    for name, part, size in (("icon_coin", "hud_coin", 1.1), ("icon_gem", "hud_gem", 1), ("icon_poultry_feed", "sack", 1.6), 
                              ("icon_barn", "barn", .24)):
         picture(result, scale, name, part, size)
     for name in ("wheat", "corn", "egg", "bread", "corn_muffin", "plow", "water", "harvest", "drop", "lock", "star"):
@@ -642,11 +619,37 @@ def images(scale):
     add("butterfly_b", butterfly, 13, 13, 11, 11, "#7CC8FF", "#24508F", outline=.6, grain=False)
     add("falling_leaf", leaf_fall, 9, 9, 6, 6, outline=.5, grain=False)
     add("bubble", bubble, 24, 24, 50, 4, outline=1.2, grain=False)
-    for name, (half, *rest) in NINE.items():
-        add(name, frame, half, half, half, half, half, *rest, outline=0, grain=False)
+    result.update(interface(scale))
     white = Image.new("RGBA", (8, 8), "white")
     result["white"] = (white, (0, 0))
     return result
+
+
+def pack(images, width, height):
+    """Puts each image, tallest first, at the lowest free spot. Returns None if they do not fit."""
+    places, skyline = {}, [(PADDING, PADDING, width - PADDING)]  # x, y and width of each free stretch
+    for name, image in sorted(images.items(), key=lambda item: (-item[1].height, item[0])):
+        w, h = image.width + PADDING, image.height + PADDING
+        best = None
+        for i, (x, _, _) in enumerate(skyline):
+            if x + w > width:
+                break
+            y = max(sy for sx, sy, sw in skyline[i:] if sx < x + w)
+            if y + h <= height and (best is None or (y, x) < best):
+                best = (y, x)
+        if best is None:
+            return None
+        y, x = best
+        places[name] = (x, y)
+        rest = []
+        for sx, sy, sw in skyline:
+            if sx < x:
+                rest.append((sx, sy, min(sw, x - sx)))
+            if sx + sw > x + w:
+                start = max(sx, x + w)
+                rest.append((start, sy, sx + sw - start))
+        skyline = sorted(rest + [(x, y + h, w)])
+    return places
 
 
 def write_atlas(label, scale):

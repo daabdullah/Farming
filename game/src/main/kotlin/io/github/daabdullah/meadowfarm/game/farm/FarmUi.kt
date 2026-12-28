@@ -155,18 +155,17 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         val state = game.state
 
         // Level and XP
-        val barY = top - 66f
-        box("ui_wood", left + 50f, barY, 300f, 62f)
+        val barY = top - 62f
+        box("ui_glass", left + 50f, barY, 312f, 54f)
         val atTop = state.level >= game.content.maxLevel
         val needed = if (atTop) 0 else game.content.xpForNextLevel(state.level)
         val share = if (atTop) 1f else (state.xp.toFloat() / needed).coerceIn(0f, 1f)
-        box("ui_bar", left + 96f, barY + 28f, 242f, 25f)
-        if (share > 0f) box("ui_fill", left + 98f, barY + 30f, maxOf(21f, 238f * share), 21f)
+        box("ui_bar", left + 88f, barY + 10f, 262f, 34f)
+        if (share > 0f) box("ui_fill", left + 90f, barY + 12f, maxOf(30f, 258f * share), 30f)
         val xpText = if (atTop) "MAX" else "XP ${number(state.xp)} / ${number(needed)}"
-        text(xpText, left + 96f, barY + 17f, 0.52f, 242f, Align.center, outlined = true)
-        icon("ui_shield", left + 48f, top - 42f, 104f)
-        text("LVL", left + 4f, top - 27f, 0.42f, 88f, Align.center, outlined = true)
-        text(state.level.toString(), left + 4f, top - 50f, 0.85f, 88f, Align.center, outlined = true)
+        text(xpText, left + 112f, barY + 27f, 0.6f, 232f, Align.center, outlined = true)
+        icon("ui_badge", left + 52f, top - 40f, 116f)
+        text(state.level.toString(), left + 8f, top - 40f, 1.05f, 88f, Align.center, outlined = true)
 
         // Coins and Gems
         val center = (left + 350f + right - 170f) / 2f
@@ -174,13 +173,13 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         amount("icon_gem", number(state.gems), center + 35f, 175f)
 
         // Storage and menu
-        squareButton("ui_button", "icon_barn", right - 144f) { open(Window.Market) }
-        squareButton("ui_gear", null, right - 68f) { open(Window.Menu) }
+        squareButton("icon_barn", 50f, right - 144f) { open(Window.Market) }
+        squareButton("ui_gear", 46f, right - 68f) { open(Window.Menu) }
 
         // Tools
         val width = tools.size * (SLOT + 8f) + 20f
         val start = (viewport.worldWidth - width) / 2f
-        box("ui_wood", start, bottom, width, TOOLBAR_HEIGHT)
+        box("ui_glass", start, bottom, width, TOOLBAR_HEIGHT)
         tools.forEachIndexed { index, (option, icon) ->
             val x = start + 14f + index * (SLOT + 8f)
             box(if (option == tool) "ui_slot_on" else "ui_slot", x, bottom + 12f, SLOT, SLOT)
@@ -202,14 +201,14 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
     }
 
     private fun UiLayer.amount(icon: String, value: String, x: Float, width: Float) {
-        box("ui_wood", x + 28f, top - 58f, width - 28f, 54f)
-        icon(icon, x + 32f, top - 31f, 66f)
-        text(value, x + 62f, top - 31f, 0.8f, width - 78f, Align.center, outlined = true)
+        box("ui_glass", x + 6f, top - 62f, width - 6f, 54f)
+        icon(icon, x + 36f, top - 35f, 58f)
+        text(value, x + 66f, top - 35f, 0.85f, width - 82f, Align.center, outlined = true)
     }
 
-    private fun UiLayer.squareButton(button: String, icon: String?, x: Float, action: () -> Unit) {
-        icon(button, x + 34f, top - 36f, 68f)
-        if (icon != null) icon(icon, x + 34f, top - 36f, 46f)
+    private fun UiLayer.squareButton(icon: String, size: Float, x: Float, action: () -> Unit) {
+        box("ui_glass", x, top - 70f, 68f, 68f)
+        icon(icon, x + 34f, top - 36f, size)
         touchArea(x - 4f, top - 74f, 76f, 80f, action)
     }
 
@@ -217,6 +216,7 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
 
     private fun buildWindow() {
         windowLayer.clear()
+        if (window != null) windowLayer.shade(viewport.worldWidth, viewport.worldHeight)
         when (val current = window) {
             null -> Unit
             is Window.WorkshopWindow -> buildWorkshop(current.id)
@@ -236,8 +236,8 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         if (closable) touchArea(0f, 0f, viewport.worldWidth, viewport.worldHeight) { open(null) }
         touchArea(x, y, w, h) {}
         box("ui_paper", x, y, w, h)
-        box("ui_wood", x + w / 2f - 170f, y + h - 38f, 340f, 62f)
-        text(title, x, y + h - 7f, 0.95f, w, Align.center, outlined = true)
+        box("ui_title", x + w / 2f - 170f, y + h - 38f, 340f, 64f)
+        text(title, x, y + h - 5f, 0.95f, w, Align.center, outlined = true)
         if (closable) button("X", x + w - 46f, y + h - 44f, 58f, 58f, style = "ui_red") { open(null) }
         return x to y
     }
@@ -344,14 +344,38 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
     }
 
     private fun buildLevelUp(levelUp: Window.LevelUp) = with(windowLayer) {
-        val opened = game.content.workshops.values.filter { it.level == levelUp.level }.map { it.name }
-        val (x, y) = frame("Level up!", 560f, 350f, closable = false)
-        icon("icon_star", x + 280f, y + 236f, 130f)
-        text(levelUp.level.toString(), x, y + 232f, 1.1f, 560f, Align.center, outlined = true)
-        icon("icon_gem", x + 232f, y + 150f, 44f)
-        text("+${levelUp.gems} Gems", x + 262f, y + 150f, 0.75f)
-        if (opened.isNotEmpty()) text("Now open: ${opened.joinToString()}", x, y + 116f, 0.62f, 560f, Align.center)
-        button("GREAT!", x + 170f, y + 30f, 220f, 66f) { open(null) }
+        val opened = game.content.workshops.values.filter { it.level == levelUp.level }
+        val w = 700f
+        val h = 380f
+        val x = (viewport.worldWidth - w) / 2f
+        val y = (viewport.worldHeight - h) / 2f - 50f
+        val center = x + w / 2f
+
+        icon("ui_rays", center, y + h + 60f, 640f)
+        box("ui_paper", x, y, w, h)
+        icon("ui_star", center, y + h + 98f, 250f)
+        text(levelUp.level.toString(), center - 60f, y + h + 96f, 1.35f, 120f, Align.center, outlined = true)
+        icon("ui_ribbon", center, y + h - 16f, 620f)
+        text("LEVEL UP!", x, y + h - 6f, 1.55f, w, Align.center, outlined = true)
+        for ((image, place) in PARTY) icon(image, center + place[0], y + h + place[1], place[2])
+        text("You reached level ${levelUp.level}! Your rewards:", x, y + h - 108f, 0.68f, w, Align.center)
+
+        // One card for the Gems and one for each new building
+        val step = CARD_WIDTH + 18f
+        var cardX = center - (step * (opened.size + 1) - 18f) / 2f
+        val cardY = y + 62f
+        box("ui_card_violet", cardX, cardY, CARD_WIDTH, CARD_HEIGHT)
+        icon("icon_gem", cardX + CARD_WIDTH / 2f, cardY + 108f, 92f)
+        text("+${levelUp.gems} ${plural(levelUp.gems)}", cardX, cardY + 28f, 0.74f, CARD_WIDTH, Align.center)
+        for (workshop in opened) {
+            cardX += step
+            box("ui_card_gold", cardX, cardY, CARD_WIDTH, CARD_HEIGHT)
+            icon(workshop.id, cardX + CARD_WIDTH / 2f, cardY + 108f, 122f)
+            text(workshop.name, cardX, cardY + 28f, 0.74f, CARD_WIDTH, Align.center)
+            icon("ui_new", cardX + 30f, cardY + CARD_HEIGHT - 14f, 76f)
+            text("NEW!", cardX - 8f, cardY + CARD_HEIGHT - 14f, 0.5f, 70f, Align.center, outlined = true)
+        }
+        button("CLAIM", center - 135f, y - 30f, 270f, 78f) { open(null) }
     }
 
     private fun buildMessage(message: String) = with(windowLayer) {
@@ -387,5 +411,17 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
     private companion object {
         const val SLOT = 88f
         const val TOOLBAR_HEIGHT = 112f
+        const val CARD_WIDTH = 178f
+        const val CARD_HEIGHT = 180f
+
+        /** Confetti around the ribbon: distance from its middle, and size. */
+        val PARTY = listOf(
+            "sparkle" to floatArrayOf(-150f, 128f, 30f), "sparkle" to floatArrayOf(168f, 98f, 36f),
+            "sparkle" to floatArrayOf(-262f, 22f, 26f), "sparkle" to floatArrayOf(248f, 30f, 24f),
+            "confetti_a" to floatArrayOf(-236f, 92f, 32f), "confetti_b" to floatArrayOf(-318f, 60f, 34f),
+            "confetti_c" to floatArrayOf(-190f, 150f, 28f), "confetti_d" to floatArrayOf(-370f, -30f, 30f),
+            "confetti_d" to floatArrayOf(228f, 128f, 32f), "confetti_a" to floatArrayOf(312f, 78f, 30f),
+            "confetti_b" to floatArrayOf(374f, 6f, 32f), "confetti_c" to floatArrayOf(286f, 142f, 28f),
+        )
     }
 }

@@ -23,6 +23,15 @@ class UiLayer(private val images: FarmImages) {
         override fun draw(batch: Batch) = image.drawIcon(batch, x, y, size)
     }
 
+    /** Darkens the farm so the window stands out. */
+    private class Shade(val image: FarmImage, val w: Float, val h: Float) : Piece() {
+        override fun draw(batch: Batch) {
+            batch.setColor(0.02f, 0.04f, 0.01f, 0.5f)
+            image.drawStretched(batch, 0f, 0f, w / image.width, h / image.height)
+            batch.setColor(1f, 1f, 1f, 1f)
+        }
+    }
+
     private class Text(val cache: BitmapFontCache) : Piece() {
         override fun draw(batch: Batch) = cache.draw(batch)
     }
@@ -41,6 +50,10 @@ class UiLayer(private val images: FarmImages) {
 
     fun box(name: String, x: Float, y: Float, w: Float, h: Float) {
         pieces += Box(images.patch(name, CORNERS.getValue(name)), x, y, w, h)
+    }
+
+    fun shade(w: Float, h: Float) {
+        pieces += Shade(images["white"], w, h)
     }
 
     fun icon(name: String, centerX: Float, centerY: Float, size: Float) {
@@ -96,8 +109,9 @@ class UiLayer(private val images: FarmImages) {
         val SOFT_INK = Color(0.55f, 0.38f, 0.24f, 1f)
         val WARNING = Color(0.76f, 0.24f, 0.15f, 1f)
         private val CORNERS = mapOf(
-            "ui_wood" to 20, "ui_paper" to 20, "ui_card" to 11, "ui_slot" to 14, "ui_slot_on" to 14,
-            "ui_green" to 13, "ui_grey" to 13, "ui_red" to 13, "ui_bar" to 10, "ui_fill" to 10,
+            "ui_glass" to 19, "ui_bar" to 15, "ui_fill" to 13, "ui_paper" to 32, "ui_title" to 20,
+            "ui_card" to 14, "ui_card_gold" to 14, "ui_card_violet" to 14, "ui_slot" to 18, "ui_slot_on" to 18,
+            "ui_green" to 20, "ui_grey" to 20, "ui_red" to 20,
         )
     }
 }

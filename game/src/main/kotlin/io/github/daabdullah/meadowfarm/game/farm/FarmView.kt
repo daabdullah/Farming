@@ -248,7 +248,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     private val cloudShadow = images["cloud_shadow"]
     private val fallingLeaf = images["falling_leaf"]
     private val butterflies = Array(6) { images[if (it % 2 == 0) "butterfly_a" else "butterfly_b"] }
-    private val signPatch = images.patch("ui_wood", 20)
+    private val signPatch = images.patch("ui_title", 20)
     private val dropIcon = images["icon_drop"]
     private val lockIcon = images["icon_lock"]
     private val feedIcon = images["icon_poultry_feed"]
