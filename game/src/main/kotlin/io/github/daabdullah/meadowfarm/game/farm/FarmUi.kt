@@ -173,7 +173,7 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         amount("icon_gem", number(state.gems), center + 35f, 175f)
 
         // Storage and menu
-        squareButton("icon_barn", 50f, right - 144f) { open(Window.Market) }
+        squareButton("icon_storage", 50f, right - 144f) { open(Window.Market) }
         squareButton("ui_gear", 46f, right - 68f) { open(Window.Menu) }
 
         // Tools

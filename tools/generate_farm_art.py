@@ -129,33 +129,6 @@ DETAIL = 2
 ANCHORS = json.loads((PARTS / "anchors.json").read_text(encoding="utf-8"))
 
 
-def green(image):
-    """Turns ripe yellow into young green."""
-    alpha = image.getchannel("A")
-    h, s, v = image.convert("RGB").convert("HSV").split()
-    h = h.point(lambda x: 58 + (x - 28) // 4 if x < 56 else x)
-    result = Image.merge("HSV", (h, s, v)).convert("RGB")
-    result.putalpha(alpha)
-    return result
-
-
-def young_wheat(image):
-    alpha = image.getchannel("A")
-    h, s, v = green(image).convert("RGB").convert("HSV").split()
-    result = Image.merge("HSV", (h.point(lambda x: x - 8 if 56 < x < 66 else x), s.point(lambda x: x * 9 // 10), v.point(lambda x: x * 3 // 4))).convert("RGB")
-    result.putalpha(alpha)
-    return result
-
-
-def no_tassel(image):
-    """The same corn plant with only leaves at the top."""
-    alpha = image.getchannel("A")
-    alpha.paste(0, (0, 0, image.width, 25 * DETAIL))
-    result = image.copy()
-    result.putalpha(alpha)
-    return result
-
-
 class Collage:
     """Parts placed on a canvas whose origin is the ground point. x goes right, y goes down."""
 
@@ -205,59 +178,6 @@ class Collage:
 
     def finish(self):
         return Image.frombytes("RGBA", self.image.size, self.image.convert("RGBa").tobytes())
-
-
-def corn(c, size, looks):
-    for x, y in spots(c, 0.35, 0.88):
-        c.shadow(x + 3, y, 15 * size, 6 * size, 120)
-        c.put("corn_plant", x, y + 1, round(size * c.rng.choice([.92, 1, 1.07]), 3), c.rng.random() < .5, change=c.rng.choice(looks))
-
-
-def corn_mid(c):
-    corn(c, 0.56, [green])
-
-
-def corn_ripe(c):
-    corn(c, 0.95, [None, no_tassel, no_tassel])
-
-
-def wheat_ripe(c, change=None):
-    # The painted block is narrower than a plot, so two stand behind each other.
-    for gx, gy in ((-.4, 0), (.4, 0)):
-        x, y = P(gx, gy)
-        c.put("wheat_block", x, y - 2, 1.03, change=change)
-
-
-def wheat_mid(c):
-    """Young wheat is lower: the block sinks and the part under the ground is cut off."""
-    wheat_ripe(c, young_wheat)
-    sunk = Image.new("RGBA", c.image.size)
-    sunk.paste(c.image, (0, round(17 * c.k)))
-    ground = Image.new("L", c.image.size)
-    edge = [P(-1, .92), P(.98, .92), P(.98, -1)]
-    line = [(edge[0][0], -999), *edge, (edge[2][0], -999)]
-    ImageDraw.Draw(ground).polygon([((x + c.ox) * c.k, (y + c.oy) * c.k) for x, y in line], fill=255)
-    sunk.putalpha(ImageChops.multiply(sunk.getchannel("A"), ground.filter(ImageFilter.GaussianBlur(1.5 * c.k))))
-    c.image = sunk
-
-
-def fence(c, along_x):
-    """One tile of fence: the painted rails bent to the slope of the grid, and a post at each end."""
-    a, b = (P(-.5, 0), P(.5, 0)) if along_x else (P(0, .5), P(0, -.5))
-    slope = (b[1] - a[1]) / (b[0] - a[0])
-    for name, rows, z in (("rail_bottom", 7, 14), ("rail_top", 9, 28)):
-        rail = Image.open(PARTS / f"{name}.png").convert("RGBA")
-        k = c.k * 4  # bent at four times the size, so the edges come out smooth
-        rail = rail.crop((0, 0, rail.width, rows * DETAIL)).resize((round(64 * k), round(rows * k)), Image.Resampling.LANCZOS)
-        ImageDraw.Draw(rail).rectangle([0, rail.height - round(k), rail.width, rail.height], fill=(66, 40, 25, 255))
-        bent = Image.new("RGBA", (rail.width, round((rows + 33) * k)))
-        for x in range(rail.width):
-            down = x / k * slope + (32 if slope < 0 else 0)
-            bent.paste(rail.crop((x, 0, x + 1, rail.height)), (x, round(down * k)))
-        bent = bent.convert("RGBa").resize((round(64 * c.k), round((rows + 33) * c.k)), Image.Resampling.BOX).convert("RGBA")
-        c.paste(bent, a[0], min(a[1], b[1]) - z)
-    for x, y in sorted((a, b), key=lambda p: p[1]):
-        c.put("fence_post", x, y + 2)
 
 
 class Leaves:
@@ -315,40 +235,6 @@ GREENS = {
 }
 
 
-def tree(c, kind, blobs, fruit=None):
-    d, rng = c.d, c.rng
-    # Trunk with roots, bark lines and two branches
-    for color, w in (("#3A2415", 1.0), ("#6B4527", .82)):
-        for points, width in (([(0, 2), (-1, -30), (1, -70)], 15 * w), ([(-1, -40), (-19, -72)], 8 * w), ([(1, -44), (20, -76)], 8 * w),
-                              ([(-3, -8), (-12, 3)], 7 * w), ([(3, -8), (12, 4)], 7 * w)):
-            d.line([c.at(*q) for q in points], fill=color, width=round(width * c.k), joint="curve")
-    for x, color in ((-4, "#95683D"), (-1.5, "#7E5530"), (2.5, "#4F311B"), (4.5, "#442916")):
-        d.line([c.at(x, 1), c.at(x * .8 - 1, -30), c.at(x * .7, -66)], fill=color, width=round(1.4 * c.k), joint="curve")
-    c.crown(blobs, GREENS[kind])
-    if fruit:
-        for _ in range(17):
-            bx, by, br = rng.choice(blobs[2:])
-            x, y = bx + rng.uniform(-.7, .7) * br, by + rng.uniform(-.55, .75) * br
-            d.ellipse([*c.at(x - 3.6, y - 3.4), *c.at(x + 3.6, y + 3.8)], fill="#6E1712")
-            d.ellipse([*c.at(x - 3, y - 2.9), *c.at(x + 3, y + 3.1)], fill=fruit)
-            d.ellipse([*c.at(x - 1.9, y - 1.9), *c.at(x - .4, y - .5)], fill="#FFC9B0")
-
-
-TREES = {
-    "tree": ("oak", [(-30, -84, 27), (31, -88, 27), (2, -78, 30), (-22, -114, 27), (24, -118, 26), (1, -138, 26), (-1, -106, 28)], None),
-    "tree_b": ("lime", [(-24, -78, 24), (26, -80, 25), (-32, -104, 22), (30, -110, 24), (-8, -132, 28), (16, -142, 20), (-2, -96, 30)], None),
-    "tree_c": ("deep", [(-26, -80, 25), (27, -78, 24), (-20, -108, 25), (24, -108, 25), (2, -126, 25), (1, -90, 30)], "#E2402E"),
-}
-
-
-def bush(c, kind, flower):
-    c.crown([(-21, -13, 16), (20, -12, 16), (-8, -23, 17), (11, -21, 17), (0, -11, 17)], GREENS[kind], 2.5, 1.2)
-    if flower:
-        for _ in range(15):
-            a, t = c.rng.random() * math.tau, c.rng.random() ** .5
-            blossom(c, 30 * t * math.cos(a), -17 + 13 * t * math.sin(a), 2.5, flower)
-
-
 def blossom(c, x, y, size, color, heart="#F6B21F"):
     for i in range(5):
         a = i / 5 * math.tau + .3
@@ -374,20 +260,42 @@ def tuft(c):
         c.leaf(x, -7, -math.pi / 2 + x * .05 + c.rng.uniform(-.25, .25), c.rng.uniform(6, 11), c.rng.choice(["#5F8A2B", "#7FA63A", "#A4C452", "#4B7324"]), .13)
 
 
-def sunflowers(c):
-    for x, y, size, flip in ((-24, -8, 1.1, False), (4, -11, 1.25, True), (27, -5, 1.05, False), (-11, 3, .95, True), (15, 5, 1, False)):
-        c.put("sunflower", x, y, size, flip)
+WALK = 8  # pictures in one walk: two steps
 
 
-def chicken(c, breed, frame):
-    c.shadow(0, 0, 13, 5)
-    lift, angle = ((0, 0), (-1.5, 5), (-1.5, -5), (0, 0))[frame]
-    if frame < 3:
-        c.put(f"{breed}_stand", 0, lift, 1.12, angle=angle)
-    elif breed == "leghorn":
-        c.put("leghorn_peck", 0, 0, 1.12)
+def step(frame):
+    """Where one leg is in its walk: how far forward (-1 to 1) and how high (0 to 1)."""
+    turn = frame / WALK * math.tau
+    return math.sin(turn), max(0.0, math.cos(turn))
+
+
+def pose(c, name, body_y, body_angle, legs):
+    """Two legs and the body on top. Each part turns around its own hip."""
+    for part, (angle, lift) in zip("ba", legs):
+        x, y = ANCHORS[f"{name}_{part}_at"]
+        c.put(f"{name}_{part}", x, y - lift, angle=angle)
+    x, y = ANCHORS[f"{name}_body_at"]
+    c.put(f"{name}_body", x, y - body_y, angle=body_angle)
+
+
+def bird(c, name, frame, size):
+    """0 stands, 1 to 8 walk, 9 and 10 bend down to peck. All look to the right."""
+    c.shadow(1, 0, 13 * size, 4.5 * size, 95)
+    if 1 <= frame <= WALK:
+        near, far = step(frame - 1), step(frame - 1 + WALK / 2)
+        pose(c, name, 1.1 * size * (1 - abs(near[0])), 2.5 * near[0], [(-21 * f, 3.2 * size * h) for f, h in (far, near)])
     else:
-        c.put(f"{breed}_stand", 0, -1, 1.12, angle=32)
+        pose(c, name, 0, {9: 16, 10: 34}.get(frame, 0), [(0, 0), (0, 0)])
+
+
+def person(c, name, frame):
+    """0 stands, 1 to 8 walk. Both look to the left."""
+    c.shadow(1, 0, 19, 6, 95)
+    if frame == 0:
+        pose(c, name, 0, 0, [(0, 0), (0, 0)])
+    else:
+        near, far = step(frame - 1), step(frame - 1 + WALK / 2)
+        pose(c, name, 1.6 * (1 - abs(near[0])), 1.3 * near[0], [(9 * f, 5 * h) for f, h in (far, near)])
 
 
 def single(c, name, shadow, size):
@@ -446,29 +354,6 @@ def soil_plowed(c):
 def soil_wet(c):
     patch(c, "#5F3D2D", "#40271C", "#7A5340", True)
 
-
-def spots(c, step, edge=0.86):
-    n = int(edge * 2 / step)
-    found = [(-edge + step * (i + .5) + c.rng.uniform(-.3, .3) * step, -edge + step * (j + .5) + c.rng.uniform(-.3, .3) * step)
-             for i in range(n) for j in range(n)]
-    return [P(*p) for p in sorted(found, key=lambda p: p[0] + p[1])]
-
-
-def leaf(c, color, x, y, dx, dy, width):
-    """A leaf that rises and then droops."""
-    tip = (x + dx, y + dy)
-    bend = (x + dx * .55, y + min(dy, 0) - abs(dx) * .35)
-    c.poly(color, [(x, y - width / 2), (bend[0], bend[1] - width / 2), tip, (bend[0], bend[1] + width / 2), (x, y + width / 2)])
-
-
-def sprout(c):
-    for x, y in spots(c, 0.24):
-        for dx in (-6, 6):
-            leaf(c, c.rng.choice(["#6FB544", "#86C957"]), x, y, dx, -5, 3)
-        c.line("#5C9C38", 1.5, (x, y + 1), (x, y - 5))
-
-
-# Signs and menus
 
 def puff(scale, size, blobs, color, strength):
     """A soft cloud made of round blobs."""
@@ -567,46 +452,41 @@ def images(scale):
 
     for paint in (soil_wild, soil_plowed, soil_wet):
         add(paint.__name__, paint, 132, 132, 72, 68, outline=0)
-    add("sprout", sprout, 140, 140, 80, 68, outline=.8)
-
-    def build(name, paint, left, right, top, bottom, *args):
-        art = Collage(scale, left, right, top, bottom)
+    def build(name, paint, left, right, top, bottom, *args, fine=1):
+        # Drawn larger first when parts have to move by less than a pixel.
+        art = Collage(scale * fine, left, right, top, bottom)
         paint(art, *args)
-        result[name] = (art.finish(), art.anchor)
+        image = art.finish()
+        if fine > 1:
+            size = (round((left + right) * scale), round((top + bottom) * scale))
+            image = Image.frombytes("RGBA", size, Image.frombytes("RGBa", image.size, image.tobytes()).resize(size, Image.Resampling.BOX).tobytes())
+        # Empty borders only waste space on the page.
+        x0, y0, x1, y1 = image.getchannel(3).getbbox()
+        left, bottom = art.anchor
+        result[name] = (image.crop((x0, y0, x1, y1)), (round(left - x0 / scale, 2), round(bottom - (image.height - y1) / scale, 2)))
 
-    for paint, top in ((wheat_mid, 110), (wheat_ripe, 124), (corn_mid, 110), (corn_ripe, 156)):
-        build(paint.__name__, paint, 142, 142, top, 70)
-    build("fence_x", fence, 40, 40, 56, 24, True)
-    build("fence_y", fence, 40, 40, 56, 24, False)
-    build("sunflowers", sunflowers, 48, 48, 96, 20)
-    for breed in ("leghorn", "rhode_island_red"):
-        for frame_index in range(4):
-            build(f"{breed}_{frame_index}", chicken, 32, 34, 50, 12, breed, frame_index)
-    build("trough", single, 36, 38, 28, 26, "trough", None, 1.0)
-    for name in ("feed_mill", "bakery", "barn", "market", "coop", "hen_house", "hay", "hay_pile", "tractor", "truck", "crates"):
+    for name in ("feed_mill", "bakery", "barn", "market", "coop", "hen_house", "trough", "hay_pile", "tractor", "truck",
+                 "tree", "tree_b", "tree_c", "bush", "bush_pink", "bush_white", "sunflowers", "fence_x", "fence_y",
+                 "wheat_young", "wheat_mid", "wheat_ripe", "corn_young", "corn_mid", "corn_ripe"):
         alone(build, name, None)
-    for name, shadow in (("farmer_man", (4, 0, 20, 7)), ("farmer_woman", (4, 0, 18, 6)), ("rooster", (2, 0, 17, 6)), ("chick", (1, 0, 9, 4))):
-        alone(build, name, shadow)
+    for name, size, room in (("leghorn", 1, (27, 33, 52, 8)), ("rhode_island_red", 1, (27, 33, 52, 8)), ("rooster", 1.15, (34, 44, 72, 8)), ("chick", .55, (14, 17, 32, 5))):
+        for frame in range(WALK + 3):
+            build(f"{name}_{frame}", bird, *room, name, frame, size, fine=4)
+    for name in ("farmer_man", "farmer_woman"):
+        for frame in range(WALK + 1):
+            build(f"{name}_{frame}", person, 34, 34, 95, 9, name, frame, fine=4)
 
     def grow(name, paint, left, right, top, bottom, seed, *args):
         art = Leaves(scale, left, right, top, bottom, seed)
         paint(art, *args)
         result[name] = (art.finish(), art.anchor)
 
-    for index, (name, args) in enumerate(TREES.items()):
-        grow(name, tree, 66, 66, 172, 10, index + 3, *args)
-    grow("bush", bush, 44, 44, 46, 10, 5, "oak", None)
-    grow("bush_pink", bush, 44, 44, 46, 10, 6, "deep", "#F583B0")
-    grow("bush_white", bush, 44, 44, 46, 10, 8, "lime", "#FFFDF2")
     grow("flowers_red", flowers, 28, 28, 30, 8, 1, ["#E8432F", "#F2703A", "#F7A03C"])
     grow("flowers_blue", flowers, 28, 28, 30, 8, 2, ["#8E5BD0", "#B57BE8", "#6F78E0"])
     grow("flowers_white", flowers, 28, 28, 30, 8, 3, ["#FFFFFF", "#FFF3D0", "#FFE56B"])
     grow("tuft", tuft, 18, 18, 20, 4, 4)
 
-    for name, part, size in (("icon_coin", "hud_coin", 1.1), ("icon_gem", "hud_gem", 1), ("icon_poultry_feed", "sack", 1.6), 
-                             ("icon_barn", "barn", .24)):
-        picture(result, scale, name, part, size)
-    for name in ("wheat", "corn", "egg", "bread", "corn_muffin", "plow", "water", "harvest", "drop", "lock", "star"):
+    for name in ("wheat", "corn", "egg", "poultry_feed", "bread", "corn_muffin", "coin", "gem", "plow", "water", "harvest", "lock", "storage", "drop"):
         picture(result, scale, f"icon_{name}", f"icon_{name}", .92)
     stone = Image.open(PARTS / "icon_rock.png")
     picture(result, scale, "rock", "icon_rock", .5)
@@ -652,28 +532,36 @@ def pack(images, width, height):
     return places
 
 
+# Pictures for menus and signs have their own page, so both pages stay small.
+MENU = ("ui_", "icon_", "logo", "sparkle", "confetti", "bubble", "glow", "white")
+MENU_SIZES = [(1024, 512), (1024, 1024), (2048, 1024)]
+
+
 def write_atlas(label, scale):
     drawn = images(scale)
-    for width, height in PAGE_SIZES:
-        places = pack({name: image for name, (image, _) in drawn.items()}, width, height)
-        if places:
-            break
-    else:
-        raise SystemExit(f"The {label} images do not fit on one page")
-    page = Image.new("RGBA", (width, height))
-    lines = [f"farm_{label}.png", f"size:{width},{height}", "format:RGBA8888",
-             "filter:MipMapLinearNearest,Linear", "repeat:none", "pma:true"]
-    for name in sorted(places):
-        image, anchor = drawn[name]
-        x, y = places[name]
-        page.paste(image, (x, y))
-        if name == "white":  # stay away from the soft edge
-            lines += [name, f"bounds:{x + 2},{y + 2},4,4", "anchor:0,0"]
+    menu = {name for name in drawn if name.startswith(MENU)}
+    lines = []
+    for file, names, sizes in ((f"farm_{label}.png", drawn.keys() - menu, PAGE_SIZES), (f"menu_{label}.png", menu, MENU_SIZES)):
+        for width, height in sizes:
+            places = pack({name: drawn[name][0] for name in names}, width, height)
+            if places:
+                break
         else:
-            lines += [name, f"bounds:{x},{y},{image.width},{image.height}", f"anchor:{anchor[0]},{anchor[1]}"]
-    page.save(OUT / f"farm_{label}.png", optimize=True)
-    (OUT / f"farm_{label}.atlas").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    print(f"{label}: {width}x{height}, {len(places)} images")
+            raise SystemExit(f"The images of {file} do not fit on one page")
+        page = Image.new("RGBA", (width, height))
+        lines += [file, f"size:{width},{height}", "format:RGBA8888", "filter:MipMapLinearNearest,Linear", "repeat:none", "pma:true"]
+        for name in sorted(places):
+            image, anchor = drawn[name]
+            x, y = places[name]
+            page.paste(image, (x, y))
+            if name == "white":  # stay away from the soft edge
+                lines += [name, f"bounds:{x + 2},{y + 2},4,4", "anchor:0,0"]
+            else:
+                lines += [name, f"bounds:{x},{y},{image.width},{image.height}", f"anchor:{anchor[0]},{anchor[1]}"]
+        lines.append("")
+        page.save(OUT / file, optimize=True)
+        print(f"{file}: {width}x{height}, {len(places)} images")
+    (OUT / f"farm_{label}.atlas").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     return drawn
 
 

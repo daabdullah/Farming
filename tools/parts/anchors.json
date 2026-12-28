@@ -1,33 +1,246 @@
 {
-  "bakery": [223.0, 273.0],
-  "barn": [148.5, 201.0],
-  "chick": [8.0, 16.5],
-  "coop": [65.5, 77.5],
-  "corn_plant": [24.5, 95.0],
-  "crates": [43.5, 39.0],
-  "farmer_man": [20.5, 85.0],
-  "farmer_woman": [18.0, 79.0],
-  "feed_mill": [232.5, 316.0],
-  "fence_post": [5.5, 34.0],
-  "hay": [36.0, 33.0],
-  "hay_pile": [35.0, 45.0],
-  "hen_house": [72.5, 91.5],
-  "hud_button": [25.5, 26.5],
-  "hud_coin": [28.0, 29.0],
-  "hud_fill": [22, 10.5],
-  "hud_gear": [25.5, 26.5],
-  "hud_gem": [31.0, 28.5],
-  "hud_panel": [31.0, 27.0],
-  "hud_shield": [47.0, 40.5],
-  "leghorn_peck": [13.0, 29.0],
-  "leghorn_stand": [18.5, 35.0],
-  "market": [112.0, 131.0],
-  "rhode_island_red_stand": [16.5, 36.0],
-  "rooster": [15.5, 46.0],
-  "sack": [17.0, 35.5],
-  "sunflower": [13.5, 62.0],
-  "tractor": [79.5, 70.5],
-  "trough": [30.0, 22.5],
-  "truck": [80.5, 84.0],
-  "wheat_block": [94.5, 75.0]
+  "bakery": [
+    203.44,
+    215.84
+  ],
+  "barn": [
+    165.13,
+    194.79
+  ],
+  "bush": [
+    42.0,
+    61.34
+  ],
+  "bush_pink": [
+    45.09,
+    64.26
+  ],
+  "bush_white": [
+    43.04,
+    61.34
+  ],
+  "chick_a": [
+    2.04,
+    -1.16
+  ],
+  "chick_a_at": [
+    -2.86,
+    -5.99
+  ],
+  "chick_b": [
+    2.24,
+    -1.16
+  ],
+  "chick_b_at": [
+    2.45,
+    -5.99
+  ],
+  "chick_body": [
+    7.62,
+    20.2
+  ],
+  "chick_body_at": [
+    -2.86,
+    -5.99
+  ],
+  "coop": [
+    90.76,
+    106.69
+  ],
+  "corn_mid": [
+    126.27,
+    172.03
+  ],
+  "corn_ripe": [
+    129.66,
+    194.07
+  ],
+  "corn_young": [
+    118.64,
+    100.42
+  ],
+  "farmer_man_a": [
+    5.8,
+    -5.07
+  ],
+  "farmer_man_a_at": [
+    6.6,
+    -28.98
+  ],
+  "farmer_man_b": [
+    10.55,
+    -5.07
+  ],
+  "farmer_man_b_at": [
+    -4.03,
+    -28.98
+  ],
+  "farmer_man_body": [
+    23.83,
+    58.36
+  ],
+  "farmer_man_body_at": [
+    1.29,
+    -28.98
+  ],
+  "farmer_woman_a": [
+    9.48,
+    -9.4
+  ],
+  "farmer_woman_a_at": [
+    -3.21,
+    -20.57
+  ],
+  "farmer_woman_b": [
+    4.42,
+    -9.4
+  ],
+  "farmer_woman_b_at": [
+    5.78,
+    -20.57
+  ],
+  "farmer_woman_body": [
+    17.59,
+    61.78
+  ],
+  "farmer_woman_body_at": [
+    1.29,
+    -20.57
+  ],
+  "feed_mill": [
+    214.49,
+    251.91
+  ],
+  "fence_x": [
+    44,
+    64
+  ],
+  "fence_y": [
+    44,
+    64
+  ],
+  "hay_pile": [
+    52.34,
+    60.84
+  ],
+  "hen_house": [
+    53.73,
+    93.44
+  ],
+  "leghorn_a": [
+    3.35,
+    -1.48
+  ],
+  "leghorn_a_at": [
+    -3.74,
+    -9.98
+  ],
+  "leghorn_b": [
+    2.73,
+    -2.11
+  ],
+  "leghorn_b_at": [
+    4.06,
+    -10.61
+  ],
+  "leghorn_body": [
+    17.0,
+    39.0
+  ],
+  "leghorn_body_at": [
+    -3.74,
+    -9.98
+  ],
+  "market": [
+    124.97,
+    140.91
+  ],
+  "rhode_island_red_a": [
+    3.3,
+    -1.49
+  ],
+  "rhode_island_red_a_at": [
+    -3.77,
+    -10.06
+  ],
+  "rhode_island_red_b": [
+    2.75,
+    -2.12
+  ],
+  "rhode_island_red_b_at": [
+    4.25,
+    -10.69
+  ],
+  "rhode_island_red_body": [
+    17.3,
+    39.08
+  ],
+  "rhode_island_red_body_at": [
+    -3.77,
+    -10.06
+  ],
+  "rooster_a": [
+    3.3,
+    -1.65
+  ],
+  "rooster_a_at": [
+    -3.61,
+    -10.99
+  ],
+  "rooster_b": [
+    2.75,
+    -2.28
+  ],
+  "rooster_b_at": [
+    4.55,
+    -11.62
+  ],
+  "rooster_body": [
+    25.04,
+    46.63
+  ],
+  "rooster_body_at": [
+    -3.61,
+    -10.99
+  ],
+  "sunflowers": [
+    43.73,
+    88.14
+  ],
+  "tractor": [
+    68.09,
+    81.43
+  ],
+  "tree": [
+    72.67,
+    165.01
+  ],
+  "tree_b": [
+    71.09,
+    160.58
+  ],
+  "tree_c": [
+    63.47,
+    151.33
+  ],
+  "trough": [
+    16.62,
+    30.6
+  ],
+  "truck": [
+    86.72,
+    99.54
+  ],
+  "wheat_mid": [
+    126.69,
+    154.24
+  ],
+  "wheat_ripe": [
+    132.63,
+    157.63
+  ],
+  "wheat_young": [
+    117.37,
+    98.31
+  ]
 }

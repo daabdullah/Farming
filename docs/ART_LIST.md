@@ -1,15 +1,15 @@
 # Art list
 
-Pictures the game needs, in the style of the four new design pictures. Work from the top: set A replaces what is in the game today.
+Pictures the game needs, in the style of the four new design pictures. Set A is in the game. Set B is needed next.
 
 ## Rules for every picture
 
 - One object per picture. No scene, no ground, no shadow, no text, no frame.
-- Transparent PNG. If that is not possible, use a plain bright pink background (#FF00FF) that touches no part of the object.
+- Transparent PNG, or a plain background in one colour. Several objects on one sheet are fine if they do not touch each other, as in set A.
 - The whole object is visible, with a little empty space on every side.
 - Size: 1024 x 1024 for buildings, 512 x 512 for everything else. Larger is fine.
 - Light comes from the top left.
-- File name exactly as below, for example `bakery.png`.
+- For single pictures, use the file name below, for example `bakery.png`. On a sheet, keep the order of the list.
 
 **View:** buildings, vehicles, fences and crops use the same angled view as the design pictures (isometric, looking down from the front). Icons are seen from the front, slightly tilted.
 
@@ -17,7 +17,9 @@ Pictures the game needs, in the style of the four new design pictures. Work from
 
 Give the generator one of the design pictures as a style reference each time, so everything matches.
 
-## Set A: replaces today's art (41 pictures)
+## Set A: received and in the game (41 pictures)
+
+`tree_pine` was drawn as a round tree. A real pine tree is still welcome.
 
 **Buildings (6):** `feed_mill`, `bakery`, `barn`, `market` (stall without people), `coop`, `hen_house` (a second, smaller coop)
 
