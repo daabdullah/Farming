@@ -38,7 +38,7 @@ class GameState(
     fun check(content: GameContent) {
         require(version == VERSION) { "Unknown save version $version" }
         require(coins >= 0 && gems >= 0 && xp >= 0) { "Negative amounts" }
-        require(level in 1..content.economy.maxLevel) { "Bad level $level" }
+        require(level in 1..content.maxLevel) { "Bad level $level" }
         require(plots.isNotEmpty()) { "No plots" }
         items.forEach { (id, count) ->
             content.item(id)

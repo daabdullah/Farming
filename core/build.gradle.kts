@@ -8,6 +8,11 @@ kotlin {
     jvmToolchain(17)
 }
 
+// The game ships the design's own content file, so there is only one copy of every number.
+tasks.processResources {
+    from("../docs/content.json")
+}
+
 // Tests read the same content files that ship in the game.
 sourceSets.test {
     resources.srcDir("../android/src/main/assets/content")

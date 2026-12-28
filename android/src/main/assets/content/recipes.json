@@ -1,5 +1,0 @@
-[
-  { "id": "poultry_feed", "workshop": "feed_mill", "ingredients": { "wheat": 2, "corn": 2 }, "amount": 4, "seconds": 60, "xp": 3 },
-  { "id": "bread", "workshop": "bakery", "ingredients": { "wheat": 3 }, "amount": 1, "seconds": 180, "xp": 6 },
-  { "id": "corn_muffin", "workshop": "bakery", "ingredients": { "corn": 2, "egg": 2 }, "amount": 1, "seconds": 300, "xp": 10 }
-]

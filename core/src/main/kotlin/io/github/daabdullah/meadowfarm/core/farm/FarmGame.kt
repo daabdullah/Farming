@@ -133,7 +133,7 @@ class FarmGame(val content: GameContent, val state: GameState) {
     fun canCraft(recipeId: String): Boolean {
         val recipe = content.recipe(recipeId)
         return isOpen(recipe.workshop) &&
-            state.level >= content.recipeLevel(recipe) &&
+            state.level >= recipe.level &&
             jobs(recipe.workshop).size < content.workshop(recipe.workshop).queueSlots &&
             recipe.ingredients.all { (id, amount) -> count(id) >= amount }
     }
@@ -181,9 +181,9 @@ class FarmGame(val content: GameContent, val state: GameState) {
         is FarmTimer.Workshop -> jobs(timer.id).firstOrNull { !isDone(it) }?.let { jobMillisLeft(it) } ?: 0
     }
 
-    /** One Gem for each 30 minutes left, rounded up. */
+    /** One Gem for each started hour. The exact time is in the content. */
     fun gemCost(timer: FarmTimer): Int {
-        val millisPerGem = content.economy.minutesPerGem * 60_000L
+        val millisPerGem = content.minutesPerGem * 60_000L
         return ((millisLeft(timer) + millisPerGem - 1) / millisPerGem).toInt()
     }
 
@@ -236,12 +236,11 @@ class FarmGame(val content: GameContent, val state: GameState) {
     }
 
     private fun addXp(amount: Int) {
-        val economy = content.economy
         state.xp += amount
-        while (state.level < economy.maxLevel && state.xp >= economy.xpForNextLevel(state.level)) {
-            state.xp -= economy.xpForNextLevel(state.level)
+        while (state.level < content.maxLevel && state.xp >= content.xpForNextLevel(state.level)) {
+            state.xp -= content.xpForNextLevel(state.level)
             state.level++
-            state.gems += economy.gemsForReaching(state.level)
+            state.gems += content.economy.gemsForReaching(state.level)
         }
     }
 

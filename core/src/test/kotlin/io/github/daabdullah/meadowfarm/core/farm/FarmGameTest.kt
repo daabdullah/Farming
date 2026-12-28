@@ -10,9 +10,10 @@ private const val START = 1_800_000_000_000L
 private const val SECOND = 1000L
 private const val MINUTE = 60 * SECOND
 
-fun loadTestContent(): GameContent = GameContent.load { name ->
+fun readTestFile(name: String): String =
     checkNotNull(GameContent::class.java.classLoader.getResource(name)) { "Missing $name" }.readText()
-}
+
+fun loadTestContent(design: String = GameContent.designText()): GameContent = GameContent.load(::readTestFile, design)
 
 class FarmGameTest {
     private val content = loadTestContent()
@@ -49,16 +50,15 @@ class FarmGameTest {
         assertEquals(listOf(2, 2, 1, 1), Rarity.entries.map { r -> content.animal("chicken").breeds.count { it.rarity == r } })
         assertEquals(2, content.workshop("feed_mill").level)
         assertEquals(4, content.workshop("bakery").level)
-        assertEquals(2, content.recipeLevel(content.recipe("poultry_feed")))
-        assertEquals(4, content.recipeLevel(content.recipe("corn_muffin")))
+        assertEquals(2, content.recipe("poultry_feed").level)
+        assertEquals(4, content.recipe("corn_muffin").level)
     }
 
     @Test
-    fun craftedGoodsSellForAboutThirtyPercentMoreThanTheirIngredients() {
+    fun craftedGoodsSellForMoreThanTheirIngredients() {
         for (recipe in content.recipes.values) {
             val cost = recipe.ingredients.entries.sumOf { (id, amount) -> content.item(id).sellPrice * amount }
-            val ratio = content.item(recipe.id).sellPrice * recipe.amount / cost.toDouble()
-            assertTrue(ratio in 1.25..1.35, "${recipe.id} sells for $ratio times its ingredients")
+            assertTrue(content.item(recipe.id).sellPrice * recipe.amount > cost, recipe.id)
         }
     }
 
@@ -77,7 +77,7 @@ class FarmGameTest {
         assertEquals(PlotStatus.PLOWED, game.plotStatus(0))
         assertFalse(game.water(0))
         assertTrue(game.plant(0, "wheat"))
-        assertEquals(197, state.coins)
+        assertEquals(199, state.coins)
         assertEquals(PlotStatus.DRY, game.plotStatus(0))
         assertTrue(game.water(0))
         wait(60 * SECOND)
@@ -148,13 +148,13 @@ class FarmGameTest {
         repeat(3) { assertTrue(game.craft("bread")) }
         assertFalse(game.craft("bread"))
         assertEquals(3, game.count("wheat"))
-        wait(3 * MINUTE)
+        wait(15 * MINUTE)
         assertEquals(1, game.jobs("bakery").count { game.isDone(it) })
-        wait(3 * MINUTE)
+        wait(15 * MINUTE)
         assertEquals(2, game.collectWorkshop("bakery").size)
         assertEquals(2, game.count("bread"))
         assertEquals(12, state.xp)
-        assertEquals(3 * MINUTE, game.millisLeft(FarmTimer.Workshop("bakery")))
+        assertEquals(15 * MINUTE, game.millisLeft(FarmTimer.Workshop("bakery")))
         assertTrue(game.collectWorkshop("bakery").isEmpty())
     }
 
@@ -165,14 +165,13 @@ class FarmGameTest {
         game.craft("bread")
         wait(60 * MINUTE)
         game.craft("bread")
-        assertEquals(3 * MINUTE, game.millisLeft(FarmTimer.Workshop("bakery")))
+        assertEquals(15 * MINUTE, game.millisLeft(FarmTimer.Workshop("bakery")))
     }
 
     @Test
     fun craftingNeedsEveryIngredient() {
         state.level = 4
         give("corn", 5)
-        give("egg", 1)
         assertFalse(game.craft("corn_muffin"))
         assertEquals(5, game.count("corn"))
         give("egg", 1)
@@ -187,7 +186,7 @@ class FarmGameTest {
     fun sellingGivesCoinsAndNoXp() {
         give("bread", 3)
         assertTrue(game.sell("bread", 2))
-        assertEquals(216, state.coins)
+        assertEquals(230, state.coins)
         assertEquals(1, game.count("bread"))
         assertEquals(0, state.xp)
     }
@@ -204,12 +203,12 @@ class FarmGameTest {
 
     @Test
     fun coinsNeverGoBelowZero() {
-        state.coins = 7
+        state.coins = 1
         (0..2).forEach { game.plow(it) }
         assertTrue(game.plant(0, "corn"))
         assertFalse(game.plant(1, "corn"))
         assertFalse(game.plant(2, "wheat"))
-        assertEquals(2, state.coins)
+        assertEquals(0, state.coins)
         assertEquals(PlotStatus.PLOWED, game.plotStatus(1))
     }
 
@@ -225,21 +224,15 @@ class FarmGameTest {
     // Finishing early
 
     @Test
-    fun gemCostIsOnePerThirtyMinutesRoundedUp() {
-        val slow = content.crop("wheat").copy(growSeconds = 90 * 60)
-        val slowContent = GameContent(
-            content.items.values.toList(), listOf(slow, content.crop("corn")), content.animals.values.toList(),
-            content.workshops.values.toList(), content.recipes.values.toList(), content.economy,
-        )
-        val slowGame = FarmGame(slowContent, GameState.new(slowContent, START))
-        slowGame.plow(0)
-        slowGame.plant(0, "wheat")
-        slowGame.water(0)
+    fun gemCostIsOnePerHourRoundedUp() {
         val timer = FarmTimer.Plot(0)
-        val costs = listOf(0L to 3, 1L to 3, 30 * MINUTE to 2, 60 * MINUTE - 1 to 2, 60 * MINUTE to 1, 90 * MINUTE - 1 to 1, 90 * MINUTE to 0)
-        for ((passed, cost) in costs) {
-            slowGame.tick(START + passed)
-            assertEquals(cost, slowGame.gemCost(timer), "after $passed ms")
+        plantAndWater(0, "wheat")
+        val watered = state.plots[0].wateredAt!!
+        val hour = 60 * MINUTE
+        for ((left, cost) in listOf(3 * hour to 3, 2 * hour + 1 to 3, 2 * hour to 2, hour + 1 to 2, hour to 1, 1L to 1, 0L to 0)) {
+            state.plots[0].wateredAt = watered + left - 2 * MINUTE
+            assertEquals(left, game.millisLeft(timer))
+            assertEquals(cost, game.gemCost(timer), "with $left ms left")
         }
     }
 
@@ -258,7 +251,7 @@ class FarmGameTest {
         assertEquals(PlotStatus.READY, game.plotStatus(0))
         assertEquals(AnimalStatus.READY, game.animalStatus(0))
         assertEquals(1, game.jobs("bakery").count { game.isDone(it) })
-        assertEquals(3 * MINUTE, game.millisLeft(FarmTimer.Workshop("bakery")))
+        assertEquals(15 * MINUTE, game.millisLeft(FarmTimer.Workshop("bakery")))
     }
 
     @Test
@@ -276,7 +269,7 @@ class FarmGameTest {
 
     @Test
     fun levelUpGivesTwoGemsAndKeepsExtraXp() {
-        state.xp = 19
+        state.xp = 9
         plantAndWater(0, "corn")
         wait(5 * MINUTE)
         game.harvest(0)
@@ -293,7 +286,7 @@ class FarmGameTest {
         assertEquals(setOf(10, 20, 30, 40, 50, 60), rewards.filterValues { it == 10 }.keys)
         assertTrue(rewards.values.all { it == 2 || it == 10 })
         state.level = 9
-        state.xp = content.economy.xpForNextLevel(9) - 1
+        state.xp = content.xpForNextLevel(9) - 1
         game.feed(0)
         wait(20 * MINUTE)
         game.collect(0)

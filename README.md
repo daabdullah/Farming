@@ -64,13 +64,13 @@ Every push builds one automatically. To start a build yourself, open the [Build 
 | `core` | Game rules in pure Kotlin, with tests |
 | `game` | libGDX drawing, input and menus |
 | `android` | Android launcher, saves and reminders |
-| `docs` | The game plan |
+| `docs` | The game design, story and exact content numbers |
 | `tools` | Scripts that draw the art, and the font they use |
 
 To run the core tests on a computer with JDK 17: `./gradlew :core:test`
 
 To redraw the art with Python 3, Pillow and NumPy: `python tools/render_icons.py` for the 3D icons, `python tools/generate_farm_art.py` for the farm and `python tools/generate_placeholder_art.py` for the speed test. Change the title in both `GameInfo.kt` and the `logo` function of the farm script. The buildings, crops, animals and top bar are cut from the project owner's own painting; the pieces are in [tools/parts](tools/parts).
 
-Prices, times and rewards are in the JSON files in `android/src/main/assets/content`.
+Prices, times, recipes and levels are in [docs/content.json](docs/content.json). The build packs that file into the game, so changing a number there changes the game. `android/src/main/assets/content/in_game.json` lists which of that content is in the game so far, with its names and the few numbers the design file does not hold.
 
 The font is [Baloo Da 2](https://github.com/EkType/Baloo2), used under the [SIL Open Font License](tools/fonts/OFL.txt).

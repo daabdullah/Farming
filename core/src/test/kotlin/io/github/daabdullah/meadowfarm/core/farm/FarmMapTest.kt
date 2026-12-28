@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class FarmMapTest {
-    private val map = FarmMap.load { name -> GameContent::class.java.classLoader.getResource(name)!!.readText() }
+    private val map = FarmMap.load(::readTestFile)
     private val content = loadTestContent()
 
     @Test

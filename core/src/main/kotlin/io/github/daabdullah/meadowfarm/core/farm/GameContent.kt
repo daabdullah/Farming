@@ -3,19 +3,15 @@ package io.github.daabdullah.meadowfarm.core.farm
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-@Serializable
 data class Item(val id: String, val name: String, val sellPrice: Int)
 
 /** A crop's harvest is the item with the same id. */
-@Serializable
 data class Crop(val id: String, val level: Int, val growSeconds: Int, val seedCost: Int, val harvest: Int, val xp: Int)
 
 enum class Rarity { COMMON, UNCOMMON, RARE, EPIC }
 
-@Serializable
 data class Breed(val id: String, val name: String, val rarity: Rarity)
 
-@Serializable
 data class AnimalType(
     val id: String,
     val name: String,
@@ -27,11 +23,9 @@ data class AnimalType(
     val breeds: List<Breed>,
 )
 
-@Serializable
 data class Workshop(val id: String, val name: String, val level: Int, val queueSlots: Int)
 
-/** A recipe makes the item with the same id. [level] is only set when it differs from the usual rule. */
-@Serializable
+/** A recipe makes the item with the same id. */
 data class Recipe(
     val id: String,
     val workshop: String,
@@ -39,7 +33,7 @@ data class Recipe(
     val amount: Int,
     val seconds: Int,
     val xp: Int,
-    val level: Int? = null,
+    val level: Int,
 )
 
 @Serializable
@@ -52,19 +46,13 @@ data class Economy(
     val startItems: Map<String, Int>,
     val startAnimals: List<StartAnimal>,
     val startPlots: Int,
-    val maxLevel: Int,
-    val xpStep: Int,
     val levelUpGems: Int,
     val tenthLevelGems: Int,
-    val minutesPerGem: Int,
 ) {
-    /** XP needed to go from [level] to the next one. */
-    fun xpForNextLevel(level: Int): Int = xpStep * level * (level + 1)
-
     fun gemsForReaching(level: Int): Int = if (level % 10 == 0) tenthLevelGems else levelUpGems
 }
 
-/** Everything read from the JSON files. Mistakes in the files fail at start-up, not during play. */
+/** All content of the game so far. Mistakes in the files fail at start-up, not during play. */
 class GameContent(
     items: List<Item>,
     crops: List<Crop>,
@@ -72,12 +60,18 @@ class GameContent(
     workshops: List<Workshop>,
     recipes: List<Recipe>,
     val economy: Economy,
+    /** XP needed to finish each level, starting with level 1. The last level has none. */
+    private val xpToNext: List<Int>,
+    /** How many minutes of waiting one Gem skips. */
+    val minutesPerGem: Int,
 ) {
     val items = items.associateBy { it.id }
     val crops = crops.associateBy { it.id }
     val animals = animals.associateBy { it.id }
     val workshops = workshops.associateBy { it.id }
     val recipes = recipes.associateBy { it.id }
+
+    val maxLevel: Int = xpToNext.size + 1
 
     init {
         for (crop in crops) {
@@ -102,6 +96,8 @@ class GameContent(
             require(animal(start.type).breeds.any { it.id == start.breed }) { "Unknown breed ${start.breed}" }
         }
         economy.startItems.keys.forEach { item(it) }
+        require(xpToNext.all { it > 0 }) { "Bad XP in the level table" }
+        require(minutesPerGem > 0) { "Bad Gem price for skipping time" }
     }
 
     fun item(id: String): Item = requireNotNull(items[id]) { "Unknown item: $id" }
@@ -110,25 +106,68 @@ class GameContent(
     fun workshop(id: String): Workshop = requireNotNull(workshops[id]) { "Unknown workshop: $id" }
     fun recipe(id: String): Recipe = requireNotNull(recipes[id]) { "Unknown recipe: $id" }
 
-    /** A recipe opens with its workshop and its ingredients, unless it has its own level. */
-    fun recipeLevel(recipe: Recipe): Int =
-        recipe.level ?: maxOf(workshop(recipe.workshop).level, recipe.ingredients.keys.maxOf { itemLevel(it) })
-
-    private fun itemLevel(id: String): Int = listOfNotNull(
-        crops[id]?.level,
-        animals.values.firstOrNull { it.product == id }?.level,
-        recipes[id]?.let { recipeLevel(it) },
-    ).minOrNull() ?: 1
+    /** XP needed to go from [level] to the next one. Only for levels below [maxLevel]. */
+    fun xpForNextLevel(level: Int): Int = xpToNext[level - 1]
 
     companion object {
-        /** [read] returns the text of a file in the content folder. */
-        fun load(read: (String) -> String): GameContent = GameContent(
-            items = Json.decodeFromString(read("items.json")),
-            crops = Json.decodeFromString(read("crops.json")),
-            animals = Json.decodeFromString(read("animals.json")),
-            workshops = Json.decodeFromString(read("workshops.json")),
-            recipes = Json.decodeFromString(read("recipes.json")),
-            economy = Json.decodeFromString(read("economy.json")),
-        )
+        /** The text of docs/content.json, which is packed into the game when it is built. */
+        fun designText(): String =
+            checkNotNull(GameContent::class.java.getResourceAsStream("/content.json")) { "Missing content.json" }
+                .use { it.readBytes().toString(Charsets.UTF_8) }
+
+        /**
+         * Prices, times and levels come from [design]. Names and the numbers that file
+         * does not hold come from in_game.json. [read] returns the text of a file in the content folder.
+         */
+        fun load(read: (String) -> String, design: String = designText()): GameContent =
+            combine(DesignFile.parse(design), Json.decodeFromString(read("in_game.json")))
+
+        private fun combine(design: DesignFile, inGame: InGameFile): GameContent {
+            fun name(id: String) = requireNotNull(inGame.names[id]) { "No name for $id" }
+            fun <T> Map<String, T>.find(id: String): T = requireNotNull(this[id]) { "content.json has no $id" }
+
+            val prices = LinkedHashMap<String, Int>()
+            val crops = inGame.crops.map { (id, extra) ->
+                val crop = design.crops.find(id)
+                prices[id] = crop.price
+                Crop(id, crop.level, crop.minutes * 60, crop.seedCost, extra.harvest, extra.xp)
+            }
+            val animals = inGame.animals.map { (id, extra) ->
+                val animal = design.animals.find(id)
+                prices[animal.product] = animal.price
+                AnimalType(id, name(id), animal.level, animal.feed, animal.product, animal.minutes * 60, extra.xp, breeds(animal.breeds))
+            }
+            val recipes = inGame.recipes.map { (id, extra) ->
+                val recipe = design.recipes.find(id)
+                prices[id] = recipe.price
+                Recipe(id, recipe.workshop, recipe.ingredients, recipe.amount, recipe.minutes * 60, extra.xp, recipe.level)
+            }
+            return GameContent(
+                items = prices.map { (id, price) -> Item(id, name(id), price) },
+                crops = crops,
+                animals = animals,
+                workshops = inGame.workshops.map { (id, extra) ->
+                    Workshop(id, name(id), design.workshops.find(id).level, extra.queueSlots)
+                },
+                recipes = recipes,
+                economy = inGame.economy,
+                xpToNext = xpToNext(design.levels),
+                minutesPerGem = design.gemPrices.minutesPerGem,
+            )
+        }
+
+        private fun breeds(names: List<String>): List<Breed> {
+            require(names.size == DesignFile.BREED_RARITIES.size) { "Wrong number of breeds: $names" }
+            return names.zip(DesignFile.BREED_RARITIES) { name, rarity -> Breed(breedId(name), name, rarity) }
+        }
+
+        /** "Rhode Island Red" is saved as "rhode_island_red". */
+        private fun breedId(name: String): String =
+            name.map { if (it in 'A'..'Z') it + 32 else if (it in 'a'..'z') it else '_' }.joinToString("")
+
+        private fun xpToNext(levels: List<DesignFile.Level>): List<Int> {
+            require(levels.map { it.level } == (1..levels.size).toList()) { "The level table is not in order" }
+            return levels.dropLast(1).map { requireNotNull(it.xpToNext) { "Level ${it.level} has no XP" } }
+        }
     }
 }

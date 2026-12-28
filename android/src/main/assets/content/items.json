@@ -1,8 +1,0 @@
-[
-  { "id": "wheat", "name": "Wheat", "sellPrice": 2 },
-  { "id": "corn", "name": "Corn", "sellPrice": 4 },
-  { "id": "egg", "name": "Egg", "sellPrice": 6 },
-  { "id": "poultry_feed", "name": "Poultry feed", "sellPrice": 4 },
-  { "id": "bread", "name": "Bread", "sellPrice": 8 },
-  { "id": "corn_muffin", "name": "Corn muffin", "sellPrice": 26 }
-]

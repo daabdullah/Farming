@@ -1,0 +1,45 @@
+{
+  "crops": {
+    "wheat": { "harvest": 3, "xp": 2 },
+    "corn": { "harvest": 3, "xp": 4 }
+  },
+  "animals": {
+    "chicken": { "xp": 3 }
+  },
+  "workshops": {
+    "feed_mill": { "queueSlots": 3 },
+    "bakery": { "queueSlots": 3 }
+  },
+  "recipes": {
+    "poultry_feed": { "xp": 3 },
+    "bread": { "xp": 6 },
+    "corn_muffin": { "xp": 10 }
+  },
+  "names": {
+    "wheat": "Wheat",
+    "corn": "Corn",
+    "egg": "Egg",
+    "poultry_feed": "Poultry feed",
+    "bread": "Bread",
+    "corn_muffin": "Corn muffin",
+    "chicken": "Chicken",
+    "feed_mill": "Feed Mill",
+    "bakery": "Bakery"
+  },
+  "economy": {
+    "startCoins": 200,
+    "startGems": 10,
+    "startItems": { "poultry_feed": 10 },
+    "startAnimals": [
+      { "type": "chicken", "breed": "leghorn" },
+      { "type": "chicken", "breed": "rhode_island_red" },
+      { "type": "chicken", "breed": "leghorn" },
+      { "type": "chicken", "breed": "rhode_island_red" },
+      { "type": "chicken", "breed": "leghorn" },
+      { "type": "chicken", "breed": "rhode_island_red" }
+    ],
+    "startPlots": 12,
+    "levelUpGems": 2,
+    "tenthLevelGems": 10
+  }
+}

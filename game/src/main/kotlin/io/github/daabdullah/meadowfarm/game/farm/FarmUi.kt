@@ -153,16 +153,16 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
     private fun buildBars() = with(bars) {
         clear()
         val state = game.state
-        val economy = game.content.economy
 
         // Level and XP
         val barY = top - 66f
         box("ui_wood", left + 50f, barY, 300f, 62f)
-        val needed = economy.xpForNextLevel(state.level)
-        val share = if (state.level >= economy.maxLevel) 1f else (state.xp.toFloat() / needed).coerceIn(0f, 1f)
+        val atTop = state.level >= game.content.maxLevel
+        val needed = if (atTop) 0 else game.content.xpForNextLevel(state.level)
+        val share = if (atTop) 1f else (state.xp.toFloat() / needed).coerceIn(0f, 1f)
         box("ui_bar", left + 96f, barY + 28f, 242f, 25f)
         if (share > 0f) box("ui_fill", left + 98f, barY + 30f, maxOf(21f, 238f * share), 21f)
-        val xpText = if (state.level >= economy.maxLevel) "MAX" else "XP ${number(state.xp)} / ${number(needed)}"
+        val xpText = if (atTop) "MAX" else "XP ${number(state.xp)} / ${number(needed)}"
         text(xpText, left + 96f, barY + 17f, 0.52f, 242f, Align.center, outlined = true)
         icon("ui_shield", left + 48f, top - 42f, 104f)
         text("LVL", left + 4f, top - 27f, 0.42f, 88f, Align.center, outlined = true)
