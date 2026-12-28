@@ -8,7 +8,7 @@ Original offline 2D isometric farming game for Android. 60 levels, 40 crops, 8 t
 - 1.2, levels 46-60: 9 crops, 2 trees, 6 animals (28 breeds), 2 workshops, 13 recipes
 
 ## Features
-1.0: drag to plant, water and harvest; feed, collect, breed and raise animals; workshop queues; truck orders; villager quests; market stall with computer buyers; farmhands; sun, rain and 3-day forecast; barn, silo, land expansion, decorations; collection book; achievements; daily rewards; tutorial; Bangla and English; autosave and backup file.
+1.0: drag to plant, water and harvest; feed, collect, breed and raise animals; workshop queues; truck orders; villager quests; market stall with computer buyers; farmhands; sun, rain and 3-day forecast; barn, silo, land expansion, decorations; collection book; achievements; daily rewards; tutorial; Bangla and English; optional offline reminders when crops or products are ready; autosave and backup file.
 1.1: wildlife sanctuary, beehive, storms, rainbows, seasonal events by phone date, county fair against computer farms, farmhand outfits, farm pets.
 1.2: exotic animals, second farm area, snow, prize wheel without real money.
 
@@ -67,10 +67,10 @@ Farmhands: grower, animal keeper, cook, lumberjack, tailor; sanctuary ranger in 
 Weather: rain waters crops, sun speeds fruit trees, storms give wood, snow boosts wool, rainbows raise the chance of a rare breed. Weather never destroys anything.
 
 ## Economy
-Coins buy seeds, animals, buildings and decorations. XP comes from harvesting, crafting, breeding and orders. Crafted goods sell for about 30% more than their ingredients. Barn, silo and land tools come from orders and lumberjack trips. Everything can be earned without ads or payment. New players start with 10 poultry feed, because the Feed Mill opens at level 2.
+Coins buy seeds, animals, buildings and decorations. XP comes from harvesting, crafting, breeding and orders. Crafted goods sell for about 30% more than their ingredients. Barn, silo and land tools come from orders and lumberjack trips. There are no ads. Everything can be earned without payment. New players start with 10 poultry feed, because the Feed Mill opens at level 2.
 
 ## Offline rules
-Autosave after every action with two backup copies. Timers continue while the game is closed. If the phone clock moves backwards, timers pause and nothing is lost. Optional reward ads appear only online.
+Autosave after every action with two backup copies. Timers continue while the game is closed. If the phone clock moves backwards, timers pause and nothing is lost.
 
 ## Build order
 Speed test, prototype, core systems, Release 1.0 content, testing and Play Store launch, Release 1.1, Release 1.2.

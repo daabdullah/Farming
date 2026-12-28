@@ -1,11 +1,12 @@
 # CLAUDE.md
 
-The game design is in `docs/GAME_PLAN.md`. The rules below override that plan's technology section.
+The game design is in `docs/GAME_PLAN.md`. If the plan and these rules disagree, these rules win.
 
 ## Game
 - Original offline 2D isometric farming game for Android.
 - Never use FarmVille names, characters or art.
 - Everything works in airplane mode.
+- No ads in any release.
 - Crops and animals never die.
 
 ## Technology
@@ -18,7 +19,7 @@ The game design is in `docs/GAME_PLAN.md`. The rules below override that plan's 
 - `android`: launcher, saves, reminders.
 
 ## Data
-- Crops, animals, breeds and recipes live in JSON files.
+- All game content lives in JSON files: crops, trees, animals, breeds, recipes, workshops, farmhands, quests, achievements and decorations.
 
 ## Performance
 - Target: 2-3 GB RAM phones with 720p screens.
