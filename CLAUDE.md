@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-The game design is in `docs/GAME_PLAN.md`. If the plan and these rules disagree, these rules win.
+Read docs/GAME_DESIGN.md before gameplay work. docs/content.json holds the exact numbers; load game content from it and never retype numbers in code. If a prompt mentions GAME_PLAN, PROGRESSION or SYSTEMS, use GAME_DESIGN.md.
 
 ## Game
 - Original offline 2D isometric farming game for Android.
