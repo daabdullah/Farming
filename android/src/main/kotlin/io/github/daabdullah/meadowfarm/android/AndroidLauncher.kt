@@ -12,6 +12,8 @@ class AndroidLauncher : AndroidApplication() {
             useAccelerometer = false
             useCompass = false
             useImmersiveMode = true
+            // Keeps the screen on, so it cannot switch off during the 33-second speed test.
+            useWakelock = true
         }
         initialize(MeadowFarmGame(), config)
     }
