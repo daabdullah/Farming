@@ -1,0 +1,21 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+# Local setup
+local.properties
+.idea/
+*.iml
+
+# Never commit signing keys or passwords
+*.jks
+*.keystore
+*.p12
+keystore.properties
+.env
+
+# Signing folder used by GitHub Actions
+.android-user/
