@@ -14,10 +14,14 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.ScreenUtils
 import com.badlogic.gdx.utils.viewport.ExtendViewport
+import io.github.daabdullah.meadowfarm.core.Iso
 import io.github.daabdullah.meadowfarm.core.farm.AnimalStatus
+import io.github.daabdullah.meadowfarm.core.farm.Area
+import io.github.daabdullah.meadowfarm.core.farm.AreaStep
 import io.github.daabdullah.meadowfarm.core.farm.FarmTimer
+import io.github.daabdullah.meadowfarm.core.farm.News
 import io.github.daabdullah.meadowfarm.core.farm.PlotStatus
-import io.github.daabdullah.meadowfarm.core.farm.Recipe
+import io.github.daabdullah.meadowfarm.core.farm.Task
 import io.github.daabdullah.meadowfarm.game.CameraControls
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -48,6 +52,11 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
     }
     private val point = Vector2()
     private var placed = false
+
+    /** Where the view glides to, in world units. */
+    private val glideTo = Vector2()
+    private var gliding = false
+    private var seenChanges = -1
     private var leaving = false
     private var saveWarningShown = false
 
@@ -68,6 +77,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
                     return true
                 }
                 zoomingOut = false
+                gliding = false
                 if (stroking) return true
                 if (pointer == 0 && ui.touchDown(screenX, screenY)) {
                     if (ui.pressingTool) beginStroke(screenX, screenY)
@@ -143,13 +153,22 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
             saveWarningShown = true
             ui.open(Window.Message("The farm could not be saved. Please free some storage on your phone."))
         }
-        ui.tick()
+        ui.tick(delta)
+        // Something happened by itself: land is cleared or a new order came.
+        if (game.changes != seenChanges) afterAction()
         view.update(delta.coerceAtMost(0.1f))
         seconds += delta
         if (zoomingOut) {
             camera.zoom += (farmZoom - camera.zoom) * minOf(1f, delta * 3.5f)
             if (abs(farmZoom - camera.zoom) < 0.004f) zoomingOut = false
             controls.pan(0f, 0f, 0f, 0f)
+        }
+        if (gliding) {
+            val part = minOf(1f, delta * 4f)
+            camera.position.x += (glideTo.x - camera.position.x) * part
+            camera.position.y += (glideTo.y - camera.position.y) * part
+            controls.pan(0f, 0f, 0f, 0f)
+            if (hypot(glideTo.x - camera.position.x, glideTo.y - camera.position.y) < 3f) gliding = false
         }
         camera.update()
 
@@ -237,11 +256,12 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
 
     private fun harvest(plot: Int) {
         val crop = game.state.plots[plot].crop ?: return
-        val before = Before()
-        if (!game.harvest(plot)) return
+        if (!game.harvest(plot)) {
+            if (game.plotStatus(plot) == PlotStatus.READY && !strokeWarned) warn("The Silo is full", plot)
+            return
+        }
         view.showTextAtPlot("+${content.crop(crop).harvest} ${content.item(crop).name}", plot)
-        strokeWorked = true
-        afterAction(before)
+        worked()
     }
 
     // Taps
@@ -255,7 +275,12 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
         val building = view.buildingAt(x, y)
         if (building != null) return tapBuilding(building)
         val plot = view.plotAt(x, y)
-        if (plot >= 0) tapPlot(plot)
+        if (plot >= 0) {
+            strokeWarned = false
+            tapPlot(plot)
+        } else if (view.isFieldForSaleAt(x, y)) {
+            ui.open(Window.NewField)
+        }
     }
 
     /** Without a tool, a tap does the next sensible thing. */
@@ -278,7 +303,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
                 view.showTextAtAnimal("No feed left", index)
             }
             AnimalStatus.BUSY -> ui.open(Window.Timer(FarmTimer.Animal(index)))
-            AnimalStatus.READY -> collectEggs(listOf(index), "+1 Egg") { view.showTextAtAnimal(it, index) }
+            AnimalStatus.READY -> collectEggs(listOf(index)) { view.showTextAtAnimal(it, index) }
         }
     }
 
@@ -288,7 +313,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
         val ready = animals.filter { game.animalStatus(it) == AnimalStatus.READY }
         val hungry = animals.filter { game.animalStatus(it) == AnimalStatus.HUNGRY }
         when {
-            ready.isNotEmpty() -> collectEggs(ready, "+${ready.size} Egg${if (ready.size > 1) "s" else ""}") {
+            ready.isNotEmpty() -> collectEggs(ready) {
                 view.showTextAtBuilding(it, id)
             }
             hungry.isNotEmpty() -> {
@@ -300,48 +325,68 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
         }
     }
 
-    private fun collectEggs(ready: List<Int>, text: String, show: (String) -> Unit) {
-        val before = Before()
-        ready.forEach { game.collect(it) }
-        show(text)
-        afterAction(before)
+    private fun collectEggs(ready: List<Int>, show: (String) -> Unit) {
+        val taken = ready.count { game.collect(it) }
+        show(if (taken == 0) "The Barn is full" else if (taken == 1) "+1 Egg" else "+$taken Eggs")
+        if (taken > 0) afterAction()
     }
 
     private fun tapBuilding(id: String) {
+        val area = content.areaOf(id)
         when {
             id == "coop" || id == "hen_house" -> tapCoop(id)
-            id == "market" || id == "barn" -> ui.open(Window.Market)
-            !game.isOpen(id) -> view.showTextAtBuilding("Opens at level ${content.workshop(id).level}", id)
+            id == "market" -> ui.open(Window.Market(stall = game.market.shelfCount() > 0))
+            id == "barn" -> ui.open(Window.Storage(StorageTab.SILO))
+            id == "mailbox" -> ui.open(Window.Storage(StorageTab.MAIL))
+            id == "banyan_tree" -> ui.open(Window.Farmhands)
+            id == "order_board" ->
+                if (game.state.orders.isEmpty()) view.showTextAtBuilding("Opens at level ${content.orders.fromLevel}", id) else ui.open(Window.Orders)
+            area != null && !game.isOpen(id) -> tapLand(area, id)
             game.jobs(id).any { game.isDone(it) } -> collect(id)
             else -> ui.open(Window.WorkshopWindow(id))
         }
     }
 
+    private fun tapLand(area: Area, building: String) {
+        if (game.land.step(area.id) != AreaStep.LOCKED) return ui.open(Window.Land(area.id))
+        val earlier = content.areas.values.takeWhile { it.id != area.id }.firstOrNull { it.id !in game.state.areas }
+        val levelReached = game.state.level >= area.level
+        view.showTextAtBuilding(if (levelReached && earlier != null) "Open ${earlier.name} first" else "Opens at level ${area.level}", building)
+    }
+
     // Buttons
 
-    override fun craft(recipe: Recipe) {
-        if (game.craft(recipe.id)) afterAction()
+    override fun act(change: () -> Boolean): Boolean {
+        val worked = change()
+        if (worked) afterAction()
+        return worked
     }
 
     override fun collect(workshopId: String) {
-        val before = Before()
         val done = game.collectWorkshop(workshopId)
-        if (done.isEmpty()) return
+        if (done.isEmpty()) {
+            view.showTextAtBuilding("The Barn is full", workshopId)
+            ui.toast("The Barn is full. Finished goods wait here.")
+            return
+        }
         val text = done.groupBy { it.id }.entries.joinToString("  ") { (id, recipes) ->
             "+${recipes.sumOf { it.amount }} ${content.item(id).name}"
         }
         view.showTextAtBuilding(text, workshopId)
-        afterAction(before)
+        afterAction()
     }
 
-    override fun sell(itemId: String, amount: Int) {
-        if (game.sell(itemId, amount)) afterAction()
+    override fun showMe(task: Task) {
+        ui.open(null)
+        val building = buildingFor(task.kind, task.target, { content.area(it).workshop }, { content.recipe(it).workshop })
+        val place = session.map.buildings.firstOrNull { it.id == building }
+        if (place != null) glideTo(place.x, place.y) else session.map.plots[0].let { glideTo(it[0], it[1]) }
     }
 
-    override fun finishNow(timer: FarmTimer) {
-        val back = (ui.window as? Window.ConfirmGems)?.back
-        if (game.finishNow(timer)) afterAction()
-        ui.open(back)
+    private fun glideTo(gridX: Float, gridY: Float) {
+        glideTo.set(Iso.worldX(gridX, gridY), Iso.worldY(gridX, gridY) + 60f)
+        gliding = true
+        zoomingOut = false
     }
 
     override fun openSpeedTest() {
@@ -350,18 +395,24 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
 
     // After every action
 
-    private inner class Before {
-        val level = game.state.level
-        val gems = game.state.gems
+    private fun afterAction() {
+        seenChanges = game.changes
+        session.save()
+        ui.refresh()
+        showNews()
     }
 
-    private fun afterAction(before: Before? = null) {
-        session.save()
-        val state = game.state
-        if (before != null && state.level > before.level) {
-            ui.open(Window.LevelUp(state.level, state.gems - before.gems, before.level))
-        } else {
-            ui.refresh()
+    /** Level-ups wait for each other. The rest is told in short lines. */
+    private fun showNews() {
+        while (game.news.isNotEmpty()) {
+            when (val news = game.news.removeFirst()) {
+                is News.LevelUp -> ui.levelUp(news.reward)
+                is News.Cleared -> ui.toast("${content.area(news.area).name} is clear. Now repair the ${content.area(news.area).repairs}.")
+                is News.Completed -> ui.toast("${content.area(news.area).name} is complete!")
+                is News.FoundTool -> ui.toast("You found a ${content.item(news.item).name.lowercase()}!")
+                News.Mail -> ui.toast("Storage is full. Your reward waits in the mailbox.")
+                News.FreeSeeds -> ui.toast("${content.economy.guide} found some wheat seeds for you.")
+            }
         }
     }
 

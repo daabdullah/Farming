@@ -3,6 +3,7 @@ package io.github.daabdullah.meadowfarm.game.farm
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache
+import com.badlogic.gdx.graphics.g2d.GlyphLayout
 import com.badlogic.gdx.graphics.g2d.NinePatch
 import com.badlogic.gdx.utils.Align
 
@@ -19,8 +20,12 @@ class UiLayer(private val images: FarmImages) {
         override fun draw(batch: Batch) = patch.draw(batch, x, y, w, h)
     }
 
-    private class Icon(val image: FarmImage, val x: Float, val y: Float, val size: Float) : Piece() {
-        override fun draw(batch: Batch) = image.drawIcon(batch, x, y, size)
+    private class Icon(val image: FarmImage, val x: Float, val y: Float, val size: Float, val light: Float) : Piece() {
+        override fun draw(batch: Batch) {
+            batch.setColor(light, light, light, 1f)
+            image.drawIcon(batch, x, y, size)
+            batch.setColor(1f, 1f, 1f, 1f)
+        }
     }
 
     /** Darkens the farm so the window stands out. */
@@ -56,8 +61,9 @@ class UiLayer(private val images: FarmImages) {
         pieces += Shade(images["white"], w, h)
     }
 
-    fun icon(name: String, centerX: Float, centerY: Float, size: Float) {
-        pieces += Icon(images[name], centerX, centerY, size)
+    /** With a [light] below 1 the picture is darker. */
+    fun icon(name: String, centerX: Float, centerY: Float, size: Float, light: Float = 1f) {
+        pieces += Icon(images[name], centerX, centerY, size, light)
     }
 
     /** Text centred on the line [centerY]. With [width] it is aligned inside that space and wrapped if [wrap] is set. */
@@ -79,6 +85,15 @@ class UiLayer(private val images: FarmImages) {
         cache.setText(text, x, centerY + font.capHeight / 2f, width, align, wrap)
         font.data.setScale(1f)
         pieces += Text(cache)
+    }
+
+    /** The width of a text in one line. */
+    fun widthOf(text: String, scale: Float, outlined: Boolean = false): Float {
+        val font = if (outlined) images.title else images.text
+        font.data.setScale(scale)
+        val width = GlyphLayout(font, text).width
+        font.data.setScale(1f)
+        return width
     }
 
     fun touchArea(x: Float, y: Float, w: Float, h: Float, action: () -> Unit) {

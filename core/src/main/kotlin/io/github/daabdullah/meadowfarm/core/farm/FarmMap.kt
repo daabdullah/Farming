@@ -15,6 +15,8 @@ class FarmMap(
     /** Where chickens walk, as x0, y0, x1, y1. */
     val yard: List<Float>,
     val buildings: List<Place>,
+    /** The weeds, trees and rocks on each land area, in the order in which they are cleared. */
+    val areas: Map<String, List<Place>>,
     val decorations: List<Place>,
     /** Animals that walk around the yard just for fun. */
     val wanderers: List<Place>,
@@ -28,10 +30,11 @@ class FarmMap(
     @Serializable
     class Place(val id: String, val x: Float, val y: Float, val size: Float = 1f)
 
+    /** Only seen once [farmhand] is home, if there is one. */
     @Serializable
-    class Walker(val id: String, val path: List<List<Float>>)
+    class Walker(val id: String, val path: List<List<Float>>, val farmhand: String? = null)
 
-    /** The plot at a grid position, or -1. */
+    /** The field at a grid position, or -1. Also finds places that are not bought yet. */
     fun plotAt(gridX: Float, gridY: Float): Int {
         for (index in plots.indices) {
             val plot = plots[index]

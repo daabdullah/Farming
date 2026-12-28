@@ -1,5 +1,7 @@
 package io.github.daabdullah.meadowfarm.core.farm
 
+import kotlin.random.Random
+
 enum class PlotStatus { WILD, PLOWED, DRY, GROWING, READY }
 
 enum class AnimalStatus { HUNGRY, BUSY, READY }
@@ -11,15 +13,43 @@ sealed interface FarmTimer {
 
     /** The job a workshop is working on now, not the ones waiting. */
     data class Workshop(val id: String) : FarmTimer
+
+    /** Land that is being cleared. */
+    data class Area(val id: String) : FarmTimer
+
+    /** Goods on the market stall. */
+    data class Shelf(val index: Int) : FarmTimer
 }
 
 /**
  * The game rules. Every action returns false and changes nothing if it is not
  * allowed, so the screen can simply try it.
  */
-class FarmGame(val content: GameContent, val state: GameState) {
+class FarmGame(val content: GameContent, val state: GameState, random: Random = Random.Default) {
+    /** What the screen should tell the player, oldest first. The screen removes what it has shown. */
+    val news = ArrayDeque<News>()
+
+    val storage = Storage(content, state, news)
+    private val account = Account(content, state, storage, random, news)
+    val farmhands = Farmhands(content, state, account)
+    val land = Land(content, state, account, storage, farmhands, news)
+    val quests = Quests(content, state, account, land, farmhands)
+    val orders = Orders(content, state, account, storage, land, quests, random)
+    val market = Market(content, state, account, storage, quests)
+
+    /** Goes up whenever something may have changed that the screen shows. */
+    var changes = 0
+        private set
+
+    /** Farm time at which [tick] has to look again: something is cleared or a new order comes. */
+    private var nextUpdate = 0L
+
     init {
         state.check(content)
+        storage.account = account
+        account.toolNeeds = ::toolNeeds
+        account.changed = ::update
+        update()
     }
 
     private val now: Long get() = state.farmMillis
@@ -37,8 +67,53 @@ class FarmGame(val content: GameContent, val state: GameState) {
         state.phoneMillis = phoneMillis
         if (passed < 0) return -passed
         state.farmMillis += passed
+        if (state.farmMillis >= nextUpdate) update()
         return 0
     }
+
+    /** Does everything that happens by itself. Runs after every action and when a waiting time is over. */
+    fun update() {
+        land.update()
+        quests.update()
+        orders.update()
+        market.update()
+        helpIfStuck()
+        var next = Long.MAX_VALUE
+        for ((id, area) in state.areas) if (area.step == AreaStep.CLEARING) next = minOf(next, land.clearedAt(id))
+        for (order in state.orders) if (order.items.isEmpty()) next = minOf(next, order.newAt)
+        nextUpdate = next
+        changes++
+    }
+
+    /** Free seeds for a player who has nothing left and nothing on the way. */
+    private fun helpIfStuck() {
+        val nothing = state.coins < content.crops.values.filter { it.level <= state.level }.minOf { it.seedCost } &&
+            state.seeds.values.all { it == 0 } &&
+            state.plots.all { it.crop == null } &&
+            state.animals.all { it.fedAt == null } &&
+            state.workshops.values.all { it.isEmpty() } &&
+            state.shelves.all { it.amount == 0 } &&
+            (state.items.entries + state.mailbox.entries).all { (id, count) -> count == 0 || !market.canSell(id) }
+        if (!nothing) return
+        content.economy.rescueSeeds.forEach { (crop, amount) -> account.addSeeds(crop, amount) }
+        news += News.FreeSeeds
+    }
+
+    /** The tools for the next upgrades and for land that waits for its repair. */
+    private fun toolNeeds(): Map<String, Int> {
+        val costs = Room.entries.filter { storage.canUpgradeAtLevel(it) }.map { storage.upgradeCost(it) } +
+            content.areas.keys.filter { land.step(it) == AreaStep.CLEARED }.map { land.repairCost(it) }
+        val needs = LinkedHashMap<String, Int>()
+        for (cost in costs) cost.items.forEach { (id, amount) -> needs[id] = (needs[id] ?: 0) + amount }
+        return needs
+    }
+
+    // Paying
+
+    /** Gems that would replace what is missing, or 0 if the player has everything. */
+    fun gemsFor(cost: Cost): Int = account.gemsFor(cost)
+
+    internal fun pay(cost: Cost, gemsAgreed: Int = 0): Boolean = account.pay(cost, gemsAgreed)
 
     // Fields
 
@@ -63,21 +138,38 @@ class FarmGame(val content: GameContent, val state: GameState) {
     /** The crops the player may plant. */
     fun openCrops(): List<Crop> = content.crops.values.filter { it.level <= state.level }
 
-    /** Everything the market shows: crops that are still locked are left out unless the player has some. */
-    fun marketItems(): List<Item> =
-        content.items.values.filter { item -> count(item.id) > 0 || (content.crops[item.id]?.level ?: 0) <= state.level }
+    /** Everything that can be sold. Crops that are still locked are left out unless the player has some. */
+    fun marketItems(): List<Item> = content.items.values.filter { item ->
+        market.canSell(item.id) && (count(item.id) > 0 || (content.crops[item.id]?.level ?: 0) <= state.level)
+    }
+
+    fun fieldLimit(): Int = content.fieldLimit(state.level)
+
+    fun fieldCost() = Cost(content.economy.coinsPerFieldAndLevel * state.level)
+
+    /** Adds a field at the next place on the map. */
+    fun buyField(gemsAgreed: Int = 0): Boolean {
+        if (state.plots.size >= fieldLimit() || !account.pay(fieldCost(), gemsAgreed)) return false
+        state.plots += GameState.Plot()
+        update()
+        return true
+    }
 
     fun plow(index: Int): Boolean {
         if (plotStatus(index) != PlotStatus.WILD) return false
         state.plots[index].plowed = true
+        update()
         return true
     }
 
     fun plant(index: Int, cropId: String): Boolean {
         val crop = content.crop(cropId)
         if (plotStatus(index) != PlotStatus.PLOWED || state.level < crop.level) return false
-        if (!spendCoins(crop.seedCost)) return false
+        val free = state.seeds[cropId] ?: 0
+        if (free > 0) state.seeds[cropId] = free - 1 else if (!account.pay(Cost(crop.seedCost))) return false
         state.plots[index].crop = cropId
+        quests.count(TaskKind.PLANT, cropId, 1)
+        update()
         return true
     }
 
@@ -85,18 +177,23 @@ class FarmGame(val content: GameContent, val state: GameState) {
     fun water(index: Int): Boolean {
         if (plotStatus(index) != PlotStatus.DRY) return false
         state.plots[index].wateredAt = now
+        update()
         return true
     }
 
+    /** A ready crop stays on the field while the Silo is full. */
     fun harvest(index: Int): Boolean {
         if (plotStatus(index) != PlotStatus.READY) return false
         val plot = state.plots[index]
         val crop = content.crop(plot.crop!!)
+        if (!storage.add(crop.id, crop.harvest)) return false
         plot.crop = null
         plot.wateredAt = null
         plot.plowed = false
-        addItem(crop.id, crop.harvest)
-        addXp(crop.xp)
+        quests.count(TaskKind.HARVEST, crop.id, crop.harvest)
+        account.addTool()
+        account.addXp(crop.xp)
+        update()
         return true
     }
 
@@ -114,70 +211,77 @@ class FarmGame(val content: GameContent, val state: GameState) {
     fun feed(index: Int): Boolean {
         if (animalStatus(index) != AnimalStatus.HUNGRY) return false
         val animal = state.animals[index]
-        if (!takeItem(content.animal(animal.type).feed, 1)) return false
+        if (!storage.take(content.animal(animal.type).feed, 1)) return false
         animal.fedAt = now
+        update()
         return true
     }
 
+    /** The product stays with the animal while the Barn is full. */
     fun collect(index: Int): Boolean {
         if (animalStatus(index) != AnimalStatus.READY) return false
         val animal = state.animals[index]
         val type = content.animal(animal.type)
+        if (!storage.add(type.product, 1)) return false
         animal.fedAt = null
-        addItem(type.product, 1)
-        addXp(type.xp)
+        quests.count(TaskKind.COLLECT, type.product, 1)
+        account.addTool()
+        account.addXp(type.xp)
+        update()
         return true
     }
 
     // Workshops
 
-    fun isOpen(workshopId: String): Boolean = state.level >= content.workshop(workshopId).level
+    /** A workshop works as soon as its land is repaired. */
+    fun isOpen(workshopId: String): Boolean {
+        val area = content.areaOf(workshopId) ?: return state.level >= content.workshop(workshopId).level
+        return land.step(area.id) >= AreaStep.REPAIRED
+    }
+
+    fun queueSlots(workshopId: String): Int {
+        val levels = state.level - content.workshop(workshopId).level
+        return content.economy.queueSlots + content.economy.queueSlotAfterLevels.count { levels >= it }
+    }
 
     fun jobs(workshopId: String): List<GameState.Job> = state.workshops.getValue(workshopId)
 
     fun isDone(job: GameState.Job): Boolean = jobMillisLeft(job) == 0L
 
-    fun canCraft(recipeId: String): Boolean {
+    /** True if the recipe is open and there is a free place in the queue, whatever the storage holds. */
+    fun hasPlaceFor(recipeId: String): Boolean {
         val recipe = content.recipe(recipeId)
-        return isOpen(recipe.workshop) &&
-            state.level >= recipe.level &&
-            jobs(recipe.workshop).size < content.workshop(recipe.workshop).queueSlots &&
-            recipe.ingredients.all { (id, amount) -> count(id) >= amount }
+        return isOpen(recipe.workshop) && state.level >= recipe.level && jobs(recipe.workshop).size < queueSlots(recipe.workshop)
     }
 
-    fun craft(recipeId: String): Boolean {
-        if (!canCraft(recipeId)) return false
+    fun craft(recipeId: String, gemsAgreed: Int = 0): Boolean {
         val recipe = content.recipe(recipeId)
-        recipe.ingredients.forEach { (id, amount) -> check(takeItem(id, amount)) }
+        if (!hasPlaceFor(recipeId) || !account.pay(Cost(items = recipe.ingredients), gemsAgreed)) return false
         val jobs = state.workshops.getValue(recipe.workshop)
         val previousEnd = jobs.lastOrNull()?.let { jobEnd(it) } ?: now
         jobs += GameState.Job(recipeId, maxOf(now, previousEnd))
+        update()
         return true
     }
 
-    /** Takes every finished item out of the workshop. Returns the finished recipes. */
+    /** Takes the finished items that fit into the Barn. The others wait. Returns the recipes of what was taken. */
     fun collectWorkshop(workshopId: String): List<Recipe> {
         val jobs = state.workshops.getValue(workshopId)
-        val done = jobs.filter { isDone(it) }
-        jobs.removeAll(done)
-        return done.map { job ->
-            content.recipe(job.recipe).also {
-                addItem(it.id, it.amount)
-                addXp(it.xp)
-            }
+        val taken = jobs.filter { isDone(it) && content.recipe(it.recipe).let { recipe -> storage.add(recipe.id, recipe.amount) } }
+        if (taken.isEmpty()) return emptyList()
+        jobs.removeAll(taken)
+        val recipes = taken.map { content.recipe(it.recipe) }
+        for (recipe in recipes) {
+            quests.count(TaskKind.MAKE, recipe.id, recipe.amount, batches = 1)
+            account.addTool()
+            account.addXp(recipe.xp)
         }
+        land.madeSomething(workshopId)
+        update()
+        return recipes
     }
 
-    // Selling
-
-    fun count(itemId: String): Int = state.items[itemId] ?: 0
-
-    fun sell(itemId: String, amount: Int): Boolean {
-        val price = content.item(itemId).sellPrice
-        if (amount <= 0 || !takeItem(itemId, amount)) return false
-        state.coins = (state.coins + price.toLong() * amount).coerceAtMost(MAX_AMOUNT).toInt()
-        return true
-    }
+    fun count(itemId: String): Int = storage.count(itemId)
 
     // Finishing early
 
@@ -186,6 +290,8 @@ class FarmGame(val content: GameContent, val state: GameState) {
         is FarmTimer.Plot -> state.plots[timer.index].let { if (it.wateredAt == null) 0 else plotMillisLeft(it) }
         is FarmTimer.Animal -> state.animals[timer.index].let { if (it.fedAt == null) 0 else animalMillisLeft(it) }
         is FarmTimer.Workshop -> jobs(timer.id).firstOrNull { !isDone(it) }?.let { jobMillisLeft(it) } ?: 0
+        is FarmTimer.Area -> if (land.step(timer.id) == AreaStep.CLEARING) (land.clearedAt(timer.id) - now).coerceAtLeast(0) else 0
+        is FarmTimer.Shelf -> market.millisLeft(timer.index)
     }
 
     /** One Gem for each started hour. The exact time is in the content. */
@@ -196,13 +302,16 @@ class FarmGame(val content: GameContent, val state: GameState) {
 
     fun finishNow(timer: FarmTimer): Boolean {
         val left = millisLeft(timer)
-        if (left <= 0 || !spendGems(gemCost(timer))) return false
+        if (left <= 0 || !account.spendGems(gemCost(timer))) return false
         when (timer) {
             is FarmTimer.Plot -> state.plots[timer.index].let { it.wateredAt = it.wateredAt!! - left }
             is FarmTimer.Animal -> state.animals[timer.index].let { it.fedAt = it.fedAt!! - left }
             // The jobs waiting behind this one move up too.
             is FarmTimer.Workshop -> jobs(timer.id).filter { !isDone(it) }.forEach { it.startedAt -= left }
+            is FarmTimer.Area -> land.finishNow(timer.id, left)
+            is FarmTimer.Shelf -> market.finishNow(timer.index, left)
         }
+        update()
         return true
     }
 
@@ -219,41 +328,6 @@ class FarmGame(val content: GameContent, val state: GameState) {
     private fun jobEnd(job: GameState.Job): Long = job.startedAt + content.recipe(job.recipe).seconds * 1000L
 
     private fun left(startedAt: Long, seconds: Int): Long = (startedAt + seconds * 1000L - now).coerceAtLeast(0)
-
-    private fun spendCoins(amount: Int): Boolean {
-        if (state.coins < amount) return false
-        state.coins -= amount
-        return true
-    }
-
-    private fun spendGems(amount: Int): Boolean {
-        if (state.gems < amount) return false
-        state.gems -= amount
-        return true
-    }
-
-    private fun addItem(id: String, amount: Int) {
-        state.items[id] = count(id) + amount
-    }
-
-    private fun takeItem(id: String, amount: Int): Boolean {
-        if (count(id) < amount) return false
-        state.items[id] = count(id) - amount
-        return true
-    }
-
-    private fun addXp(amount: Int) {
-        state.xp += amount
-        while (state.level < content.maxLevel && state.xp >= content.xpForNextLevel(state.level)) {
-            state.xp -= content.xpForNextLevel(state.level)
-            state.level++
-            state.gems += content.economy.gemsForReaching(state.level)
-        }
-    }
-
-    private companion object {
-        const val MAX_AMOUNT = 999_999_999L
-    }
 }
 
 /** Short text such as "1h 5m", "2m 10s" or "45s". Rounds up, so it never shows 0s while running. */

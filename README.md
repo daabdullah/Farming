@@ -11,8 +11,12 @@ This is an early test build with the first playable part of the farm.
 3. **Water:** drag the watering can over the seeds. Crops start growing once they are watered.
 4. **Harvest:** drag the sickle over ripe crops.
 5. **Chickens:** tap the coop to feed all chickens, and tap it again later to collect the eggs.
-6. **Workshops:** the Feed Mill opens at level 2 and the Bakery at level 4. Tap one to make something, and tap it again to collect.
-7. **Sell:** tap the market stall or the barrel button.
+6. **Land:** at level 2, tap the Feed Mill. Pay for the land, clear it, repair the mill and make the first poultry feed. The Bakery follows at level 4.
+7. **Sell:** tap the market. The farm gate buys at once for half the price. From level 6 the stall sells for more, but takes time.
+8. **Orders:** from level 3, tap the board beside the red truck.
+9. **Fields:** tap the + sign beside your fields. Each level allows more.
+10. **Storage:** tap the barn. Crops go to the Silo and the rest to the Barn. Rewards that do not fit wait in the mailbox.
+11. **Farmhands and quests:** the lantern button shows who can come home next, and the trophy button shows the main quest.
 
 Tap anything that is growing or being made to see the time left, or to finish it early with Gems. The game always asks before it spends Gems. You can also drag to move around and pinch to zoom.
 

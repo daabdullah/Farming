@@ -1,29 +1,48 @@
 {
   "crops": {
-    "wheat": { "harvest": 3, "xp": 2 },
-    "corn": { "harvest": 3, "xp": 4 },
-    "radish": { "harvest": 3, "xp": 1 },
-    "alfalfa": { "harvest": 3, "xp": 1 },
-    "carrot": { "harvest": 3, "xp": 1 },
-    "lettuce": { "harvest": 3, "xp": 1 },
-    "strawberry": { "harvest": 3, "xp": 2 },
-    "pea": { "harvest": 3, "xp": 1 },
-    "oats": { "harvest": 3, "xp": 1 },
-    "turnip": { "harvest": 3, "xp": 1 },
-    "tomato": { "harvest": 3, "xp": 2 },
-    "onion": { "harvest": 3, "xp": 2 }
+    "wheat": { "harvest": 2, "xp": 1 },
+    "corn": { "harvest": 2, "xp": 1 },
+    "radish": { "harvest": 2, "xp": 1 },
+    "alfalfa": { "harvest": 2, "xp": 1 },
+    "carrot": { "harvest": 2, "xp": 1 },
+    "lettuce": { "harvest": 2, "xp": 1 },
+    "strawberry": { "harvest": 2, "xp": 2 },
+    "pea": { "harvest": 2, "xp": 1 },
+    "oats": { "harvest": 2, "xp": 1 },
+    "turnip": { "harvest": 2, "xp": 1 },
+    "tomato": { "harvest": 2, "xp": 2 },
+    "onion": { "harvest": 2, "xp": 2 }
   },
   "animals": {
-    "chicken": { "xp": 3 }
+    "chicken": { "xp": 1 }
   },
-  "workshops": {
-    "feed_mill": { "queueSlots": 3 },
-    "bakery": { "queueSlots": 3 }
-  },
+  "workshops": ["feed_mill", "bakery"],
   "recipes": {
-    "poultry_feed": { "xp": 3 },
-    "bread": { "xp": 6 },
-    "corn_muffin": { "xp": 10 }
+    "poultry_feed": { "xp": 1 },
+    "bread": { "xp": 2 },
+    "corn_muffin": { "xp": 3 }
+  },
+  "tools": ["plank", "nail", "brick"],
+  "areas": {
+    "mill_yard": {
+      "workshop": "feed_mill",
+      "repairs": "mill",
+      "obstacles": [
+        { "kind": "weeds", "gives": { "nail": 1 } },
+        { "kind": "weeds" },
+        { "kind": "small_tree", "gives": { "plank": 1 } }
+      ]
+    },
+    "bakers_corner": {
+      "workshop": "bakery",
+      "repairs": "oven",
+      "obstacles": [
+        { "kind": "weeds", "gives": { "nail": 1 } },
+        { "kind": "weeds" },
+        { "kind": "small_tree", "gives": { "plank": 2 } },
+        { "kind": "rock", "gives": { "nail": 1 } }
+      ]
+    }
   },
   "names": {
     "wheat": "Wheat",
@@ -44,12 +63,15 @@
     "corn_muffin": "Corn muffin",
     "chicken": "Chicken",
     "feed_mill": "Feed Mill",
-    "bakery": "Bakery"
+    "bakery": "Bakery",
+    "plank": "Plank",
+    "nail": "Nail",
+    "brick": "Brick"
   },
   "economy": {
     "startCoins": 200,
     "startGems": 10,
-    "startItems": { "poultry_feed": 10 },
+    "startItems": { "wheat": 12, "poultry_feed": 10 },
     "startAnimals": [
       { "type": "chicken", "breed": "leghorn" },
       { "type": "chicken", "breed": "rhode_island_red" },
@@ -58,8 +80,56 @@
       { "type": "chicken", "breed": "leghorn" },
       { "type": "chicken", "breed": "rhode_island_red" }
     ],
-    "startPlots": 12,
+    "startPlots": 6,
+    "fieldPlaces": 24,
+    "coinsPerFieldAndLevel": 5,
     "levelUpGems": 2,
-    "tenthLevelGems": 10
+    "tenthLevelGems": 10,
+    "levelUpCoinsPerLevel": 50,
+    "freeSeedFields": 5,
+    "rescueSeeds": { "wheat": 6 },
+    "coinsPerGemAndLevel": 25,
+    "goodsValuePerGemAndLevel": 10,
+    "toolValue": 100,
+    "queueSlots": 2,
+    "queueSlotAfterLevels": [5, 10],
+    "areaXpPerLevel": 5,
+    "guide": "Marium",
+    "clearSeconds": { "weeds": 10, "small_tree": 60, "rock": 180, "large_tree": 600 },
+    "questXpPercent": 10,
+    "questCoinsPerLevel": 20
+  },
+  "storage": { "start": 50, "step": 25, "levelsPerUpgrade": 2, "toolChancePercent": 15, "sureAfterMisses": 5 },
+  "orders": {
+    "fromLevel": 3,
+    "start": 3,
+    "levelsPerExtra": 6,
+    "most": 9,
+    "types": [
+      { "fromLevel": 3, "least": 1, "most": 2 },
+      { "fromLevel": 11, "least": 2, "most": 3 },
+      { "fromLevel": 31, "least": 3, "most": 4 }
+    ],
+    "cropWeight": 45,
+    "animalWeight": 20,
+    "craftedWeight": 25,
+    "cropLeast": 3,
+    "cropMost": 6,
+    "levelsPerExtraCrop": 10,
+    "goodsMost": 3,
+    "valuableFrom": 200,
+    "valuableMost": 2,
+    "payPercent": 120,
+    "valuePerXp": 8,
+    "newAfterMinutes": 10,
+    "quickMinutes": 10
+  },
+  "market": {
+    "shelves": { "6": 4, "23": 8 },
+    "shelfSize": 10,
+    "gatePercent": 50,
+    "low": { "percent": 80, "minutes": 5 },
+    "normal": { "percent": 100, "minutes": 30 },
+    "high": { "percent": 120, "minutes": 120 }
   }
 }

@@ -12,8 +12,10 @@ class FarmMapTest {
 
     @Test
     fun everyPlotAndWorkshopHasAPlace() {
-        assertEquals(content.economy.startPlots, map.plots.size)
-        assertEquals(content.workshops.keys + setOf("market", "barn", "coop", "hen_house"), map.buildings.map { it.id }.toSet())
+        assertEquals(content.economy.fieldPlaces, map.plots.size)
+        val others = setOf("market", "barn", "coop", "hen_house", "order_board", "mailbox", "banyan_tree")
+        assertEquals(content.workshops.keys + others, map.buildings.map { it.id }.toSet())
+        assertEquals(content.areas.mapValues { it.value.obstacles.size }, map.areas.mapValues { it.value.size })
     }
 
     @Test

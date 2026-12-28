@@ -91,6 +91,27 @@ class DesignContentTest {
     }
 
     @Test
+    fun landFieldsFarmhandsAndGemPricesFollowTheDesign() {
+        for (level in design.getValue("levels").jsonArray.map { it.jsonObject }) {
+            val number = level.number("level")
+            assertEquals(minOf(level.number("fields"), content.economy.fieldPlaces), content.fieldLimit(number))
+            val area = content.areas.values.firstOrNull { it.level == number } ?: continue
+            assertEquals(level.text("area"), area.name)
+            assertEquals(level.number("area_cost"), area.cost)
+        }
+        val farmhands = design.getValue("farmhands").jsonArray.map { it.jsonObject }
+        assertEquals(40, content.farmhands.size)
+        farmhands.zip(content.farmhands).forEach { (expected, farmhand) ->
+            assertEquals(expected.number("number"), farmhand.number)
+            assertEquals(expected.text("name"), farmhand.name)
+            assertEquals(expected.number("level"), farmhand.level)
+            assertEquals(expected.number("cost"), farmhand.cost)
+        }
+        assertEquals("25 x player level", design.getValue("gem_prices").jsonObject.text("coins_per_gem"))
+        assertEquals(25, content.economy.coinsPerGemAndLevel)
+    }
+
+    @Test
     fun breedIdsStayTheSameSoOldSavesKeepTheirAnimals() {
         assertEquals(
             listOf("leghorn", "rhode_island_red", "plymouth_rock", "sussex", "silkie", "ayam_cemani"),

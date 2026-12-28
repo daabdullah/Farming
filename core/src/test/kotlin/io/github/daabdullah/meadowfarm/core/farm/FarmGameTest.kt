@@ -6,21 +6,18 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-private const val START = 1_800_000_000_000L
-private const val SECOND = 1000L
-private const val MINUTE = 60 * SECOND
-
 fun readTestFile(name: String): String =
     checkNotNull(GameContent::class.java.classLoader.getResource(name)) { "Missing $name" }.readText()
 
 fun loadTestContent(design: String = GameContent.designText()): GameContent = GameContent.load(::readTestFile, design)
 
 class FarmGameTest {
-    private val content = loadTestContent()
-    private val game = FarmGame(content, GameState.new(content, START))
-    private val state = game.state
+    private val farm = TestFarm()
+    private val content = farm.content
+    private val game = farm.game
+    private val state = farm.state
 
-    private fun wait(millis: Long) = game.tick(state.phoneMillis + millis)
+    private fun wait(millis: Long) = farm.wait(millis)
 
     private fun plantAndWater(plot: Int, crop: String) {
         assertTrue(game.plow(plot))
@@ -28,8 +25,18 @@ class FarmGameTest {
         assertTrue(game.water(plot))
     }
 
-    private fun give(item: String, amount: Int) {
-        state.items[item] = game.count(item) + amount
+    private fun give(item: String, amount: Int) = farm.give(item, amount)
+
+    /** Level 4 with both workshops and nothing but feed in storage. */
+    private fun openWorkshops() {
+        farm.reach(4)
+        farm.open("mill_yard")
+        farm.open("bakers_corner")
+        state.items.clear()
+        give("poultry_feed", 10)
+        state.xp = 0
+        state.coins = 200
+        state.gems = 10
     }
 
     // Start and content
@@ -39,7 +46,8 @@ class FarmGameTest {
         assertEquals(200, state.coins)
         assertEquals(10, state.gems)
         assertEquals(1, state.level)
-        assertEquals(mapOf("poultry_feed" to 10), state.items.toMap())
+        assertEquals(6, state.plots.size)
+        assertEquals(mapOf("wheat" to 12, "poultry_feed" to 10), state.items.toMap())
     }
 
     @Test
@@ -126,8 +134,8 @@ class FarmGameTest {
         wait(60 * SECOND)
         assertEquals(PlotStatus.READY, game.plotStatus(0))
         assertTrue(game.harvest(0))
-        assertEquals(3, game.count("wheat"))
-        assertEquals(2, state.xp)
+        assertEquals(14, game.count("wheat"))
+        assertEquals(1, state.xp)
         assertEquals(PlotStatus.WILD, game.plotStatus(0))
         assertFalse(game.harvest(0))
     }
@@ -173,33 +181,40 @@ class FarmGameTest {
     fun workshopsStayClosedUntilTheirLevel() {
         give("wheat", 10)
         assertFalse(game.craft("bread"))
-        state.level = 3
-        assertFalse(game.craft("bread"))
-        state.level = 4
+        farm.reach(4)
+        assertFalse(game.craft("bread")) // the oven is still broken
+        openWorkshops()
+        give("wheat", 10)
         assertTrue(game.craft("bread"))
         assertEquals(7, game.count("wheat"))
     }
 
     @Test
     fun jobsRunOneAfterAnotherAndTheQueueHasALimit() {
-        state.level = 4
+        openWorkshops()
         give("wheat", 12)
-        repeat(3) { assertTrue(game.craft("bread")) }
+        repeat(2) { assertTrue(game.craft("bread")) }
         assertFalse(game.craft("bread"))
-        assertEquals(3, game.count("wheat"))
+        assertEquals(6, game.count("wheat"))
+        state.level = 9 // 5 levels after the Bakery
+        assertTrue(game.craft("bread"))
+        assertFalse(game.craft("bread"))
+        state.level = 14
+        assertTrue(game.craft("bread"))
+        assertFalse(game.craft("bread"))
         wait(15 * MINUTE)
         assertEquals(1, game.jobs("bakery").count { game.isDone(it) })
         wait(15 * MINUTE)
         assertEquals(2, game.collectWorkshop("bakery").size)
         assertEquals(2, game.count("bread"))
-        assertEquals(12, state.xp)
+        assertEquals(4, state.xp)
         assertEquals(15 * MINUTE, game.millisLeft(FarmTimer.Workshop("bakery")))
         assertTrue(game.collectWorkshop("bakery").isEmpty())
     }
 
     @Test
     fun aJobAddedAfterAnIdleTimeStartsNow() {
-        state.level = 4
+        openWorkshops()
         give("wheat", 6)
         game.craft("bread")
         wait(60 * MINUTE)
@@ -209,7 +224,7 @@ class FarmGameTest {
 
     @Test
     fun craftingNeedsEveryIngredient() {
-        state.level = 4
+        openWorkshops()
         give("corn", 5)
         assertFalse(game.craft("corn_muffin"))
         assertEquals(5, game.count("corn"))
@@ -220,25 +235,6 @@ class FarmGameTest {
     }
 
     // Selling and currencies
-
-    @Test
-    fun sellingGivesCoinsAndNoXp() {
-        give("bread", 3)
-        assertTrue(game.sell("bread", 2))
-        assertEquals(230, state.coins)
-        assertEquals(1, game.count("bread"))
-        assertEquals(0, state.xp)
-    }
-
-    @Test
-    fun cannotSellMoreThanOwnedOrOddAmounts() {
-        give("bread", 1)
-        assertFalse(game.sell("bread", 2))
-        assertFalse(game.sell("bread", 0))
-        assertFalse(game.sell("bread", -5))
-        assertEquals(200, state.coins)
-        assertEquals(1, game.count("bread"))
-    }
 
     @Test
     fun coinsNeverGoBelowZero() {
@@ -277,7 +273,7 @@ class FarmGameTest {
 
     @Test
     fun gemsFinishCropsAnimalsAndJobs() {
-        state.level = 4
+        openWorkshops()
         give("wheat", 6)
         plantAndWater(0, "corn")
         game.feed(0)
@@ -307,16 +303,14 @@ class FarmGameTest {
     // Levels
 
     @Test
-    fun levelUpGivesTwoGemsAndKeepsExtraXp() {
+    fun levelUpGivesTwoGems() {
         state.xp = 9
         plantAndWater(0, "corn")
         wait(5 * MINUTE)
         game.harvest(0)
         assertEquals(2, state.level)
-        assertEquals(3, state.xp)
+        assertEquals(0, state.xp)
         assertEquals(12, state.gems)
-        assertTrue(game.isOpen("feed_mill"))
-        assertFalse(game.isOpen("bakery"))
     }
 
     @Test
@@ -395,7 +389,7 @@ class FarmGameTest {
     @Test
     fun impossibleSavesAreRejected() {
         val text = state.toJson()
-        for ((good, bad) in listOf("\"coins\":200" to "\"coins\":-1", "\"gems\":10" to "\"gems\":-1", "leghorn\"" to "leghorn", "poultry_feed\":10" to "gold\":10")) {
+        for ((good, bad) in listOf("\"coins\":200" to "\"coins\":-1", "\"gems\":10" to "\"gems\":-1", "leghorn\"" to "leghorn", "poultry_feed\":10" to "gold\":10", "\"version\":2" to "\"version\":3")) {
             assertTrue(text.contains(good), good)
             assertFailsWith<IllegalArgumentException>(bad) { GameState.fromJson(text.replaceFirst(good, bad), content) }
         }

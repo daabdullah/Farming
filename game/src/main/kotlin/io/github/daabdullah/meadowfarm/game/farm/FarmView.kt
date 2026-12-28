@@ -9,12 +9,14 @@ import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.utils.Align
 import io.github.daabdullah.meadowfarm.core.Iso
 import io.github.daabdullah.meadowfarm.core.farm.AnimalStatus
+import io.github.daabdullah.meadowfarm.core.farm.AreaStep
 import io.github.daabdullah.meadowfarm.core.farm.FarmGame
 import io.github.daabdullah.meadowfarm.core.farm.FarmMap
 import io.github.daabdullah.meadowfarm.core.farm.PlotStatus
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /** Draws the farm from back to front and finds what was touched. */
 class FarmView(private val game: FarmGame, private val map: FarmMap, private val images: FarmImages) {
@@ -42,6 +44,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
 
     private inner class CropPlot(private val index: Int, gridX: Float, gridY: Float) : Thing(gridX, gridY) {
         fun drawSoil(batch: Batch) {
+            if (index >= game.state.plots.size) return
             val image = when (game.plotStatus(index)) {
                 PlotStatus.WILD -> wildSoil
                 PlotStatus.PLOWED, PlotStatus.DRY -> plowedSoil
@@ -51,6 +54,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         }
 
         override fun draw(batch: Batch) {
+            if (index >= game.state.plots.size) return
             val crop = game.state.plots[index].crop ?: return
             val growth = game.growth(index)
             val image = when {
@@ -68,40 +72,113 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         }
 
         override fun drawSign(batch: Batch) {
+            if (index == fieldForSale) {
+                plusPatch.draw(batch, x - 29f, y - 29f, 58f, 58f)
+                plusText.setPosition(x, y)
+                plusText.draw(batch)
+            }
+            if (index >= game.state.plots.size) return
             if (game.plotStatus(index) == PlotStatus.DRY) drawBubble(batch, dropIcon, x, y + 16f)
+        }
+    }
+
+    /** Weeds, a tree or a rock on land that is not cleared yet. */
+    private inner class Obstacle(place: FarmMap.Place, private val area: String, private val index: Int) : Thing(place.x, place.y) {
+        private val image = images[place.id]
+        private val size = place.size
+        override fun draw(batch: Batch) {
+            val cleared = game.land.cleared(area)
+            if (index < cleared) return
+            // Shakes while somebody works on it.
+            val clearing = index == cleared && game.state.areas[area]?.step == AreaStep.CLEARING
+            image.drawLeaning(batch, x, y, if (clearing) 5f * MathUtils.sin(seconds * 13f) else 0f, size)
+            if (clearing) drawBubble(batch, hammerIcon, x, y + 34f)
         }
     }
 
     private inner class Building(val id: String, gridX: Float, gridY: Float) : Thing(gridX, gridY) {
         val image = images[id]
         private val workshop = game.content.workshops[id]
+        private val area = game.content.areaOf(id)
         private val levelText = BitmapFontCache(images.title)
-        private val open get() = workshop == null || game.isOpen(id)
+        private val priceText = BitmapFontCache(images.title)
+
+        /** Changes only together with [FarmGame.changes]. */
+        private var step = AreaStep.COMPLETE
 
         init {
-            if (workshop != null) {
-                images.title.data.setScale(0.8f)
-                levelText.setText("Level ${workshop.level}", x - 100f, y + 68f + images.title.capHeight / 2f, 200f, Align.center, false)
-                images.title.data.setScale(1f)
+            val level = if (id == "order_board") game.content.orders.fromLevel else workshop?.level
+            images.title.data.setScale(0.8f)
+            if (level != null) levelText.setText("Level $level", x - 100f, y + SIGN_TEXT + images.title.capHeight / 2f, 200f, Align.center, false)
+            if (area != null) priceText.setText(area.cost.toString(), x - 22f, y + SIGN_TEXT + images.title.capHeight / 2f, 80f, Align.center, false)
+            images.title.data.setScale(1f)
+        }
+
+        fun refresh() {
+            step = when {
+                area != null -> game.land.step(area.id)
+                id == "order_board" && game.state.orders.isEmpty() -> AreaStep.LOCKED
+                else -> AreaStep.COMPLETE
             }
         }
 
         override fun draw(batch: Batch) {
+            // An old building waits in the shade until it is repaired.
+            if (area != null && step < AreaStep.REPAIRED) batch.setColor(0.66f, 0.66f, 0.62f, 1f)
             image.draw(batch, x, y)
-            if (id == "bakery" && open) drawSmoke(batch, if (isWorking()) 1f else 0.35f)
+            batch.setColor(1f, 1f, 1f, 1f)
+            if (id == "bakery" && step >= AreaStep.REPAIRED) drawSmoke(batch, if (isWorking()) 1f else 0.35f)
+            if (id == "banyan_tree") drawLanterns(batch)
         }
 
         override fun drawSign(batch: Batch) {
-            if (workshop == null) return
-            if (!open) {
-                signPatch.draw(batch, x - 66f, y + 46f, 132f, 44f)
-                lockIcon.drawIcon(batch, x, y + 112f, 58f)
-                levelText.draw(batch)
-                return
+            when (step) {
+                AreaStep.LOCKED -> {
+                    signPatch.draw(batch, x - 66f, y + 46f, 132f, 44f)
+                    lockIcon.drawIcon(batch, x, y + 112f, 58f)
+                    levelText.draw(batch)
+                }
+                AreaStep.FOR_SALE -> {
+                    signPatch.draw(batch, x - 66f, y + 46f, 132f, 44f)
+                    coinIcon.drawIcon(batch, x - 38f, y + SIGN_TEXT, 36f)
+                    priceText.draw(batch)
+                }
+                AreaStep.OVERGROWN, AreaStep.CLEARED -> drawBubble(batch, hammerIcon, x, y + 60f, 1.5f, ready = true)
+                AreaStep.CLEARING -> Unit
+                AreaStep.REPAIRED, AreaStep.COMPLETE -> drawReadySign(batch)
             }
-            val jobs = game.jobs(id)
-            if (jobs.isNotEmpty() && game.isDone(jobs[0])) {
-                drawBubble(batch, itemIcons.getValue(jobs[0].recipe), x, y + image.height * 0.55f, 1.4f, ready = true)
+        }
+
+        private fun drawReadySign(batch: Batch) {
+            if (workshop != null) {
+                val jobs = game.jobs(id)
+                if (jobs.isNotEmpty() && game.isDone(jobs[0])) {
+                    drawBubble(batch, itemIcons.getValue(jobs[0].recipe), x, y + image.height * 0.55f, 1.4f, ready = true)
+                }
+            }
+            when (id) {
+                "mailbox" -> if (game.state.mailbox.isNotEmpty()) drawBubble(batch, letterIcon, x, y + 70f, 1.1f, ready = true)
+                "order_board" -> if (canFillOrder) drawBubble(batch, truckIcon, x, y + 90f, 1.2f, ready = true)
+                "market" -> for (shelf in 0 until game.state.shelves.size) {
+                    if (game.market.isSold(shelf)) {
+                        drawBubble(batch, coinIcon, x, y + image.height * 0.6f, 1.3f, ready = true)
+                        break
+                    }
+                }
+            }
+        }
+
+        /** Forty lanterns hang in the tree. One lights up for everyone who comes home. */
+        private fun drawLanterns(batch: Batch) {
+            for (index in 0 until lanternX.size) {
+                val lit = index < game.state.farmhands
+                val lampX = x + lanternX[index] + 1.5f * MathUtils.sin(seconds * 1.3f + index)
+                val lampY = y + lanternY[index]
+                if (lit) glow.drawIcon(batch, lampX, lampY, 46f + 5f * MathUtils.sin(seconds * 2f + index))
+                val light = if (lit) 1f else 0.42f
+                batch.setColor(light, light, light, 1f)
+                lanternIcon.drawIcon(batch, lampX, lampY, 19f)
+                batch.setColor(1f, 1f, 1f, 1f)
             }
         }
 
@@ -193,13 +270,18 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     }
 
     /** A person who walks along a path and stops now and then. */
-    private inner class Walker(place: FarmMap.Walker) : Thing(place.path[0][0], place.path[0][1]) {
+    private inner class Walker(private val place: FarmMap.Walker) : Thing(place.path[0][0], place.path[0][1]) {
         private val walk = Walk(place.id, 26f, pecks = false)
         private val pathX = FloatArray(place.path.size) { place.path[it][0] }
         private val pathY = FloatArray(place.path.size) { place.path[it][1] }
         private var next = 1
         private var rest = 1f
         private var right = false
+        private var here = true
+
+        fun refresh() {
+            here = place.farmhand.let { it == null || game.farmhands.isHome(it) }
+        }
 
         fun move(delta: Float) {
             if (rest > 0f) {
@@ -221,8 +303,9 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
             }
         }
 
-        override fun draw(batch: Batch) =
-            (if (rest > 0f) walk.standing() else walk.walking()).draw(batch, x, y, 1f, right)
+        override fun draw(batch: Batch) {
+            if (here) (if (rest > 0f) walk.standing() else walk.walking()).draw(batch, x, y, 1f, right)
+        }
     }
 
     /** Short text that floats up, such as "+3 Wheat". */
@@ -256,6 +339,26 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     private val lockIcon = images["icon_lock"]
     private val feedIcon = images["icon_poultry_feed"]
     private val eggIcon = images["icon_egg"]
+    private val hammerIcon = images["icon_hammer"]
+    private val coinIcon = images["icon_coin"]
+    private val letterIcon = images["icon_letter"]
+    private val truckIcon = images["icon_truck_order"]
+    private val lanternIcon = images["icon_lantern"]
+    private val plusPatch = images.patch("ui_green", 20)
+    private val plusText = BitmapFontCache(images.title).apply {
+        images.title.data.setScale(1.1f)
+        setText("+", -50f, images.title.capHeight / 2f, 100f, Align.center, false)
+        images.title.data.setScale(1f)
+    }
+
+    /** Spread evenly over the crown of the banyan. */
+    private val lanternX = FloatArray(game.content.farmhands.size)
+    private val lanternY = FloatArray(game.content.farmhands.size)
+
+    // What only changes together with FarmGame.changes
+    private var seenChanges = -1
+    private var fieldForSale = -1
+    private var canFillOrder = false
 
     private val plots = Array(map.plots.size) { CropPlot(it, map.plots[it][0], map.plots[it][1]) }
     private val buildings = Array(map.buildings.size) { map.buildings[it].let { b -> Building(b.id, b.x, b.y) } }
@@ -264,6 +367,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         val place = map.wanderers[it]
         if (place.id == "chick") Wanderer(place.x, place.y, place.id, 0.6f, 12f) else Wanderer(place.x, place.y, place.id, 0.45f, 25f)
     }
+    private val obstacles = map.areas.flatMap { (area, places) -> places.mapIndexed { index, place -> Obstacle(place, area, index) } }
     private val walkers = Array(map.walkers.size) { Walker(map.walkers[it]) }
     private val flowers = map.decorations.filter { it.id.startsWith("flowers") }
     private val flowerX = FloatArray(flowers.size) { Iso.worldX(flowers[it].x, flowers[it].y) }
@@ -272,7 +376,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     private val treeX = FloatArray(trees.size) { Iso.worldX(trees[it].x, trees[it].y) }
     private val treeY = FloatArray(trees.size) { Iso.worldY(trees[it].x, trees[it].y) }
     private val things: Array<Thing> =
-        (plots.toList() + buildings + chickens + visitors + walkers + map.decorations.map { Decoration(it) } + fences())
+        (plots.toList() + buildings + obstacles + chickens + visitors + walkers + map.decorations.map { Decoration(it) } + fences())
             .sortedBy { it.gridX + it.gridY }.toTypedArray()
     private val floating = Array(12) { FloatingText() }
     private var nextFloating = 0
@@ -288,8 +392,28 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         alongX + alongY
     }
 
+    init {
+        val crown = images["banyan_tree"].let { it.height - it.anchorY }
+        val golden = 2.399963f // the angle between the seeds of a sunflower
+        for (i in lanternX.indices) {
+            val far = sqrt((i + 0.5f) / lanternX.size)
+            lanternX[i] = far * crown * 0.42f * MathUtils.cos(i * golden)
+            lanternY[i] = crown * 0.6f + far * crown * 0.26f * MathUtils.sin(i * golden)
+        }
+    }
+
+    private fun refresh() {
+        seenChanges = game.changes
+        val fields = game.state.plots.size
+        fieldForSale = if (fields < minOf(game.fieldLimit(), plots.size)) fields else -1
+        canFillOrder = game.state.orders.indices.any { game.orders.canFill(it) }
+        for (building in buildings) building.refresh()
+        for (walker in walkers) walker.refresh()
+    }
+
     // Called every frame: do not create objects here.
     fun update(delta: Float) {
+        if (game.changes != seenChanges) refresh()
         seconds += delta
         for (chicken in chickens) chicken.move(delta)
         for (visitor in visitors) visitor.move(delta)
@@ -385,7 +509,12 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         showText(text, building.x, building.y + building.image.height * 0.5f)
     }
 
-    fun plotAt(x: Float, y: Float): Int = map.plotAt(Iso.gridX(x, y), Iso.gridY(x, y))
+    /** The player's field at this point, or -1. */
+    fun plotAt(x: Float, y: Float): Int = map.plotAt(Iso.gridX(x, y), Iso.gridY(x, y)).let { if (it < game.state.plots.size) it else -1 }
+
+    /** True at the place with the + sign. */
+    fun isFieldForSaleAt(x: Float, y: Float): Boolean =
+        fieldForSale >= 0 && map.plotAt(Iso.gridX(x, y), Iso.gridY(x, y)) == fieldForSale
 
     /** The nearest chicken within easy reach of a finger, or -1. */
     fun animalAt(x: Float, y: Float): Int {
@@ -433,6 +562,9 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         const val GROUND_HEIGHT = 1280f
         val GRASS = Color(0.576f, 0.643f, 0.255f, 1f)
         private const val LARGEST_IMAGE = 540f
+
+        /** Height of the text on a building's sign. */
+        private const val SIGN_TEXT = 68f
 
         /** How far the top of a plant leans in the wind. */
         private val SWAY = mapOf("tree" to 4.5f, "bush" to 1.6f, "sunflowers" to 3.5f, "flowers" to 1.8f, "tuft" to 1.8f)

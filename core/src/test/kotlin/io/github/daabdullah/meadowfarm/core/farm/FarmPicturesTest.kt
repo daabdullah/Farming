@@ -31,7 +31,7 @@ class FarmPicturesTest {
         val content = loadTestContent()
         for (lines in lists) {
             val anchors = anchors(lines)
-            for (id in map.buildings.map { it.id } + map.decorations.map { it.id }) {
+            for (id in map.buildings.map { it.id } + map.decorations.map { it.id } + map.areas.values.flatten().map { it.id }) {
                 assertTrue(anchors.getValue(id).all { it.toFloat() > 0f }, id)
             }
             for (crop in content.crops.keys) {

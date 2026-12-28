@@ -11,6 +11,7 @@ internal class DesignFile(
     val animals: Map<String, Animal>,
     val workshops: Map<String, Workshop>,
     val recipes: Map<String, Recipe>,
+    val farmhands: List<Farmhand>,
     val levels: List<Level>,
     @SerialName("gem_prices") val gemPrices: GemPrices,
 ) {
@@ -42,7 +43,14 @@ internal class DesignFile(
     )
 
     @Serializable
-    class Level(val level: Int, @SerialName("xp_to_next") val xpToNext: Int?)
+    class Level(
+        val level: Int,
+        @SerialName("xp_to_next") val xpToNext: Int?,
+        val fields: Int,
+        val area: String?,
+        @SerialName("area_cost") val areaCost: Int?,
+        val quest: List<String>,
+    )
 
     @Serializable
     class GemPrices(@SerialName("skip_timer_minutes_per_gem") val minutesPerGem: Int)
@@ -59,17 +67,22 @@ internal class DesignFile(
 }
 
 /**
- * in_game.json: which content is in the game so far, its names, and the few
- * numbers that docs/content.json does not hold.
+ * in_game.json: which content is in the game so far, its names, and the
+ * numbers of GAME_DESIGN.md that docs/content.json does not hold.
  */
 @Serializable
 internal class InGameFile(
     val crops: Map<String, Crop>,
     val animals: Map<String, Reward>,
-    val workshops: Map<String, Workshop>,
+    val workshops: List<String>,
     val recipes: Map<String, Reward>,
+    val tools: List<String>,
+    val areas: Map<String, Area>,
     val names: Map<String, String>,
     val economy: Economy,
+    val storage: StorageRules,
+    val orders: OrderRules,
+    val market: MarketRules,
 ) {
     @Serializable
     class Crop(val harvest: Int, val xp: Int)
@@ -77,6 +90,10 @@ internal class InGameFile(
     @Serializable
     class Reward(val xp: Int)
 
+    /** [repairs] is what the quests call the broken thing, such as "oven". */
     @Serializable
-    class Workshop(val queueSlots: Int)
+    class Area(val workshop: String, val repairs: String, val obstacles: List<Obstacle>)
+
+    @Serializable
+    class Obstacle(val kind: String, val gives: Map<String, Int> = emptyMap())
 }

@@ -478,6 +478,7 @@ def images(scale):
 
     for name in ("feed_mill", "bakery", "barn", "market", "coop", "hen_house", "trough", "hay_pile", "tractor", "truck",
                  "tree", "tree_b", "tree_c", "bush", "bush_pink", "bush_white", "sunflowers", "fence_x", "fence_y",
+                 "order_board", "mailbox", "banyan_tree", "weeds", "boulder",
                  "wheat_young", "wheat_mid", "wheat_ripe", "corn_young", "corn_mid", "corn_ripe"):
         alone(build, name, None)
     for crop in NEW_CROPS:
@@ -501,7 +502,8 @@ def images(scale):
     grow("flowers_white", flowers, 28, 28, 30, 8, 3, ["#FFFFFF", "#FFF3D0", "#FFE56B"])
     grow("tuft", tuft, 18, 18, 20, 4, 4)
 
-    for name in ("wheat", "corn", "egg", "poultry_feed", "bread", "corn_muffin", "coin", "gem", "plow", "water", "harvest", "lock", "storage", "drop", *NEW_CROPS):
+    for name in ("wheat", "corn", "egg", "poultry_feed", "bread", "corn_muffin", "coin", "gem", "plow", "water", "harvest", "lock", "storage", "drop",
+                 "plank", "nail", "brick", "hammer", "trophy", "letter", "truck_order", "lantern", *NEW_CROPS):
         picture(result, scale, f"icon_{name}", f"icon_{name}", .92)
     stone = Image.open(PARTS / "icon_rock.png")
     picture(result, scale, "rock", "icon_rock", .5)
