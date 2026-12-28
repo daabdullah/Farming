@@ -67,7 +67,18 @@ Farmhands: grower, animal keeper, cook, lumberjack, tailor; sanctuary ranger in 
 Weather: rain waters crops, sun speeds fruit trees, storms give wood, snow boosts wool, rainbows raise the chance of a rare breed. Weather never destroys anything.
 
 ## Economy
-Coins buy seeds, animals, buildings and decorations. XP comes from harvesting, crafting, breeding and orders. Crafted goods sell for about 30% more than their ingredients. Barn, silo and land tools come from orders and lumberjack trips. There are no ads. Everything can be earned without payment. New players start with 10 poultry feed, because the Feed Mill opens at level 2.
+- Two currencies: Coins (main) and Gems (rare). XP and upgrade tools are not currencies.
+- Coins come from orders, the market stall, quests and sanctuary visitors. They buy seeds, animals, buildings, land and common decorations.
+- Gems come from level-ups, achievements, completed breed collections and daily rewards. They finish timers early and buy extra workshop slots, special decorations and outfits.
+- New players start with 200 Coins, 10 Gems and 10 poultry feed. The feed is needed because the Feed Mill opens at level 2.
+- Each level-up gives 2 Gems; every 10th level gives 10 instead.
+- Finishing a timer early costs 1 Gem per 30 minutes left, rounded up.
+- No required progress or breed may need Gems.
+- There are no ads. Everything can be earned without payment. No real-money purchases in Release 1.0.
+- Release 1.1 event tickets work only during their event, then convert to Coins.
+- XP comes from harvesting, crafting, breeding and orders.
+- Crafted goods sell for about 30% more than their ingredients.
+- Barn, silo and land tools come from orders and lumberjack trips.
 
 ## Offline rules
 Autosave after every action with two backup copies. Timers continue while the game is closed. If the phone clock moves backwards, timers pause and nothing is lost.
