@@ -239,17 +239,17 @@ class FarmScreen(private val session: FarmSession, private val onSpeedTest: () -
     }
 
     /** The coop looks after all chickens at once: eggs first, then feed. */
-    private fun tapCoop() {
+    private fun tapCoop(id: String) {
         val animals = game.state.animals.indices
         val ready = animals.filter { game.animalStatus(it) == AnimalStatus.READY }
         val hungry = animals.filter { game.animalStatus(it) == AnimalStatus.HUNGRY }
         when {
             ready.isNotEmpty() -> collectEggs(ready, "+${ready.size} Egg${if (ready.size > 1) "s" else ""}") {
-                view.showTextAtBuilding(it, "coop")
+                view.showTextAtBuilding(it, id)
             }
             hungry.isNotEmpty() -> {
                 val fed = hungry.count { game.feed(it) }
-                view.showTextAtBuilding(if (fed > 0) "Fed $fed" else "No feed left", "coop")
+                view.showTextAtBuilding(if (fed > 0) "Fed $fed" else "No feed left", id)
                 if (fed > 0) afterAction()
             }
             else -> animals.map { FarmTimer.Animal(it) }.minByOrNull { game.millisLeft(it) }?.let { ui.open(Window.Timer(it)) }
@@ -265,8 +265,8 @@ class FarmScreen(private val session: FarmSession, private val onSpeedTest: () -
 
     private fun tapBuilding(id: String) {
         when {
-            id == "coop" -> tapCoop()
-            id == "market" -> ui.open(Window.Market)
+            id == "coop" || id == "hen_house" -> tapCoop(id)
+            id == "market" || id == "barn" -> ui.open(Window.Market)
             !game.isOpen(id) -> view.showTextAtBuilding("Opens at level ${content.workshop(id).level}", id)
             game.jobs(id).any { game.isDone(it) } -> collect(id)
             else -> ui.open(Window.WorkshopWindow(id))

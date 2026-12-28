@@ -154,17 +154,17 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         val economy = game.content.economy
 
         // Level and XP
-        val barY = top - 58f
-        box("ui_wood", left + 50f, barY, 300f, 54f)
+        val barY = top - 66f
+        box("ui_wood", left + 50f, barY, 300f, 62f)
         val needed = economy.xpForNextLevel(state.level)
         val share = if (state.level >= economy.maxLevel) 1f else (state.xp.toFloat() / needed).coerceIn(0f, 1f)
-        box("ui_bar", left + 88f, barY + 13f, 248f, 28f)
-        if (share > 0f) box("ui_fill", left + 91f, barY + 16f, maxOf(20f, 242f * share), 22f)
+        box("ui_bar", left + 96f, barY + 28f, 242f, 25f)
+        if (share > 0f) box("ui_fill", left + 98f, barY + 30f, maxOf(21f, 238f * share), 21f)
         val xpText = if (state.level >= economy.maxLevel) "MAX" else "XP ${number(state.xp)} / ${number(needed)}"
-        text(xpText, left + 88f, barY + 27f, 0.58f, 248f, Align.center, outlined = true)
-        icon("ui_shield", left + 44f, top - 46f, 98f)
-        text("LVL", left, top - 29f, 0.42f, 88f, Align.center, outlined = true)
-        text(state.level.toString(), left, top - 52f, 0.85f, 88f, Align.center, outlined = true)
+        text(xpText, left + 96f, barY + 17f, 0.52f, 242f, Align.center, outlined = true)
+        icon("ui_shield", left + 48f, top - 42f, 104f)
+        text("LVL", left + 4f, top - 27f, 0.42f, 88f, Align.center, outlined = true)
+        text(state.level.toString(), left + 4f, top - 50f, 0.85f, 88f, Align.center, outlined = true)
 
         // Coins and Gems
         val center = (left + 350f + right - 170f) / 2f
@@ -172,8 +172,8 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         amount("icon_gem", number(state.gems), center + 35f, 175f)
 
         // Storage and menu
-        squareButton("barrel", right - 144f) { open(Window.Market) }
-        squareButton("icon_gear", right - 68f) { open(Window.Menu) }
+        squareButton("ui_button", "icon_barn", right - 144f) { open(Window.Market) }
+        squareButton("ui_gear", null, right - 68f) { open(Window.Menu) }
 
         // Tools
         val width = tools.size * (SLOT + 8f) + 20f
@@ -205,9 +205,9 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         text(value, x + 62f, top - 31f, 0.8f, width - 78f, Align.center, outlined = true)
     }
 
-    private fun UiLayer.squareButton(icon: String, x: Float, action: () -> Unit) {
-        box("ui_wood", x, top - 70f, 68f, 68f)
-        icon(icon, x + 34f, top - 36f, 48f)
+    private fun UiLayer.squareButton(button: String, icon: String?, x: Float, action: () -> Unit) {
+        icon(button, x + 34f, top - 36f, 68f)
+        if (icon != null) icon(icon, x + 34f, top - 36f, 46f)
         touchArea(x - 4f, top - 74f, 76f, 80f, action)
     }
 

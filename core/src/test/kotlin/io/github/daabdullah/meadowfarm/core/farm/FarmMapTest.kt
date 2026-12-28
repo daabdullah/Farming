@@ -13,7 +13,7 @@ class FarmMapTest {
     @Test
     fun everyPlotAndWorkshopHasAPlace() {
         assertEquals(content.economy.startPlots, map.plots.size)
-        assertEquals(content.workshops.keys + setOf("market", "coop"), map.buildings.map { it.id }.toSet())
+        assertEquals(content.workshops.keys + setOf("market", "barn", "coop", "hen_house"), map.buildings.map { it.id }.toSet())
     }
 
     @Test

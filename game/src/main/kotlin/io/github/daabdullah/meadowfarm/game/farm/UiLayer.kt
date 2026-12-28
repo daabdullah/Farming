@@ -96,7 +96,7 @@ class UiLayer(private val images: FarmImages) {
         val SOFT_INK = Color(0.55f, 0.38f, 0.24f, 1f)
         val WARNING = Color(0.76f, 0.24f, 0.15f, 1f)
         private val CORNERS = mapOf(
-            "ui_wood" to 16, "ui_paper" to 20, "ui_card" to 11, "ui_slot" to 14, "ui_slot_on" to 14,
+            "ui_wood" to 20, "ui_paper" to 20, "ui_card" to 11, "ui_slot" to 14, "ui_slot_on" to 14,
             "ui_green" to 13, "ui_grey" to 13, "ui_red" to 13, "ui_bar" to 10, "ui_fill" to 10,
         )
     }

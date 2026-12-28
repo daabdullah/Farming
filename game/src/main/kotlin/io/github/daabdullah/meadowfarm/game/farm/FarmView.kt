@@ -28,7 +28,8 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
 
     private inner class Decoration(place: FarmMap.Place) : Thing(place.x, place.y) {
         private val image = images[place.id]
-        override fun draw(batch: Batch) = image.draw(batch, x, y)
+        private val size = place.size
+        override fun draw(batch: Batch) = image.draw(batch, x, y, size)
     }
 
     private inner class Fence(name: String, gridX: Float, gridY: Float) : Thing(gridX, gridY) {
@@ -104,7 +105,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         private fun drawSmoke(batch: Batch) {
             for (puff in 0 until 3) {
                 val t = (seconds * 0.35f + puff / 3f) % 1f
-                smoke.draw(batch, x + 56f + 26f * t, y + 252f + 70f * t, 0.5f + t)
+                smoke.draw(batch, x + 65f + 26f * t, y + 274f + 70f * t, 0.5f + t)
             }
         }
     }
@@ -229,7 +230,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     // Called every frame: do not create objects here. The batch must already have begun.
     fun draw(batch: Batch, camera: OrthographicCamera) {
         val halfWidth = camera.viewportWidth * camera.zoom / 2f + LARGEST_IMAGE / 2f
-        val top = camera.position.y + camera.viewportHeight * camera.zoom / 2f + 110f
+        val top = camera.position.y + camera.viewportHeight * camera.zoom / 2f + 130f
         val bottom = camera.position.y - camera.viewportHeight * camera.zoom / 2f - LARGEST_IMAGE
 
         batch.setColor(1f, 1f, 1f, 1f)
@@ -305,8 +306,8 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     companion object {
         const val GROUND_WIDTH = 2560f
         const val GROUND_HEIGHT = 1280f
-        val GRASS = Color(0.525f, 0.698f, 0.29f, 1f)
-        private const val LARGEST_IMAGE = 430f
+        val GRASS = Color(0.576f, 0.643f, 0.255f, 1f)
+        private const val LARGEST_IMAGE = 540f
         private const val WALK_SPEED = 0.55f
         private const val PECK_FRAME = 3
         private val WALK_FRAMES = intArrayOf(0, 1, 0, 2)

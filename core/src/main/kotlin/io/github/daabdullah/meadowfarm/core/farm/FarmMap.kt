@@ -20,7 +20,7 @@ class FarmMap(
     val roads: List<List<List<Float>>>,
 ) {
     @Serializable
-    class Place(val id: String, val x: Float, val y: Float)
+    class Place(val id: String, val x: Float, val y: Float, val size: Float = 1f)
 
     /** The plot at a grid position, or -1. */
     fun plotAt(gridX: Float, gridY: Float): Int {
