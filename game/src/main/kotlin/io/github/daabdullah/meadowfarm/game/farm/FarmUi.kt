@@ -47,6 +47,8 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
     private val windowLayer = UiLayer(images)
     private val touch = Vector2()
     private var left = 0f
+    val width get() = viewport.worldWidth
+    val height get() = viewport.worldHeight
     private var right = 1280f
     private var top = 720f
     private var bottom = 0f
@@ -182,7 +184,7 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         tools.forEachIndexed { index, (option, icon) ->
             val x = start + 14f + index * (SLOT + 8f)
             box(if (option == tool) "ui_slot_on" else "ui_slot", x, bottom + 12f, SLOT, SLOT)
-            icon(icon, x + SLOT / 2f, bottom + 12f + SLOT * 0.6f, 56f)
+            icon(icon, x + SLOT / 2f, bottom + 12f + SLOT * 0.62f, 60f)
             val label = when (option) {
                 Tool.Plow -> "Plow"
                 is Tool.Seed -> game.content.crop(option.crop).seedCost.toString()

@@ -12,10 +12,10 @@ class MeadowFarmGame(private val saveFolder: File) : Game() {
 
     override fun create() {
         session = FarmSession(saveFolder)
-        setScreen(TitleScreen(onTap = ::openFarm))
+        setScreen(FarmScreen(session, titleShown = true, onSpeedTest = ::openSpeedTest))
     }
 
-    private fun openFarm() = replaceScreen(FarmScreen(session, onSpeedTest = ::openSpeedTest))
+    private fun openFarm() = replaceScreen(FarmScreen(session, titleShown = false, onSpeedTest = ::openSpeedTest))
 
     private fun openSpeedTest() = replaceScreen(SpeedTestScreen(onLeave = ::openFarm))
 

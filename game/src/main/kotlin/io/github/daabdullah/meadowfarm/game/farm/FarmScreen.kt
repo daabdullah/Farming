@@ -6,9 +6,12 @@ import com.badlogic.gdx.InputMultiplexer
 import com.badlogic.gdx.ScreenAdapter
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.g2d.BitmapFontCache
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.input.GestureDetector
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.ScreenUtils
 import com.badlogic.gdx.utils.viewport.ExtendViewport
 import io.github.daabdullah.meadowfarm.core.farm.AnimalStatus
@@ -16,10 +19,11 @@ import io.github.daabdullah.meadowfarm.core.farm.FarmTimer
 import io.github.daabdullah.meadowfarm.core.farm.PlotStatus
 import io.github.daabdullah.meadowfarm.core.farm.Recipe
 import io.github.daabdullah.meadowfarm.game.CameraControls
+import kotlin.math.abs
 import kotlin.math.hypot
 
 /** The farm itself: turns touches into game actions and saves after each one. */
-class FarmScreen(private val session: FarmSession, private val onSpeedTest: () -> Unit) :
+class FarmScreen(private val session: FarmSession, private var titleShown: Boolean, private val onSpeedTest: () -> Unit) :
     ScreenAdapter(), FarmUi.Actions {
     private val game = session.game
     private val content = game.content
@@ -29,6 +33,13 @@ class FarmScreen(private val session: FarmSession, private val onSpeedTest: () -
     private val viewport = ExtendViewport(1280f, 720f, camera)
     private val view = FarmView(game, session.map, images)
     private val ui = FarmUi(game, images, this)
+    private val logo = images["logo"]
+    private val hint = BitmapFontCache(images.title)
+    private var seconds = 0f
+
+    /** True while the view glides from the title to the whole farm. */
+    private var zoomingOut = false
+    private var farmZoom = START_ZOOM
     private val controls = object : CameraControls(camera, view.area, 0.55f, 1.6f, keepViewInside = true) {
         override fun tap(x: Float, y: Float, count: Int, button: Int): Boolean {
             tapFarm(x, y)
@@ -52,6 +63,11 @@ class FarmScreen(private val session: FarmSession, private val onSpeedTest: () -
     override fun show() {
         val touches = object : InputAdapter() {
             override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+                if (titleShown) {
+                    startPlaying()
+                    return true
+                }
+                zoomingOut = false
                 if (stroking) return true
                 if (pointer == 0 && ui.touchDown(screenX, screenY)) {
                     if (ui.pressingTool) beginStroke(screenX, screenY)
@@ -82,8 +98,18 @@ class FarmScreen(private val session: FarmSession, private val onSpeedTest: () -
                 touchUp(screenX, screenY, pointer, button)
         }
         Gdx.input.inputProcessor = InputMultiplexer(touches, GestureDetector(controls))
+        if (!titleShown) showNotice()
+    }
+
+    private fun showNotice() {
         session.notice?.let { ui.open(Window.Message(it)) }
         session.notice = null
+    }
+
+    private fun startPlaying() {
+        titleShown = false
+        zoomingOut = true
+        showNotice()
     }
 
     override fun resize(width: Int, height: Int) {
@@ -95,8 +121,13 @@ class FarmScreen(private val session: FarmSession, private val onSpeedTest: () -
         } else {
             controls.reset(START_ZOOM)
             controls.pan(0f, 0f, 0f, -height * START_SHIFT)
+            farmZoom = camera.zoom
+            if (titleShown) camera.zoom = TITLE_ZOOM
             placed = true
         }
+        images.title.data.setScale(1.1f)
+        hint.setText("Tap to play", 0f, 92f, ui.width, Align.center, false)
+        images.title.data.setScale(1f)
     }
 
     // Called every frame: do not create objects here.
@@ -114,6 +145,12 @@ class FarmScreen(private val session: FarmSession, private val onSpeedTest: () -
         }
         ui.tick()
         view.update(delta.coerceAtMost(0.1f))
+        seconds += delta
+        if (zoomingOut) {
+            camera.zoom += (farmZoom - camera.zoom) * minOf(1f, delta * 3.5f)
+            if (abs(farmZoom - camera.zoom) < 0.004f) zoomingOut = false
+            controls.pan(0f, 0f, 0f, 0f)
+        }
         camera.update()
 
         ScreenUtils.clear(FarmView.GRASS)
@@ -121,10 +158,17 @@ class FarmScreen(private val session: FarmSession, private val onSpeedTest: () -
         batch.setBlendFunction(GL20.GL_ONE, GL20.GL_ONE_MINUS_SRC_ALPHA)
         batch.projectionMatrix = camera.combined
         batch.begin()
-        view.draw(batch, camera)
+        view.draw(batch, camera, showSigns = !titleShown)
         ui.useCamera(batch)
-        ui.draw(batch)
+        if (titleShown) drawTitle() else ui.draw(batch)
         batch.end()
+    }
+
+    private fun drawTitle() {
+        batch.setColor(1f, 1f, 1f, 1f)
+        logo.draw(batch, ui.width / 2f, ui.height - 150f + 5f * MathUtils.sin(seconds * 1.6f), 1f + 0.012f * MathUtils.sin(seconds * 2.3f))
+        hint.setPosition(0f, 4f * MathUtils.sin(seconds * 3.2f))
+        hint.draw(batch)
     }
 
     // Field tools
@@ -342,6 +386,7 @@ class FarmScreen(private val session: FarmSession, private val onSpeedTest: () -
 
     private companion object {
         const val START_ZOOM = 1.4f
+        const val TITLE_ZOOM = 0.95f
 
         /** Leaves room for the tools at the bottom of the screen. */
         const val START_SHIFT = 0.07f

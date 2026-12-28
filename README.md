@@ -69,7 +69,7 @@ Every push builds one automatically. To start a build yourself, open the [Build 
 
 To run the core tests on a computer with JDK 17: `./gradlew :core:test`
 
-To redraw the art with Python 3 and Pillow: `python tools/generate_farm_art.py` for the farm and `python tools/generate_placeholder_art.py` for the speed test. The buildings, crops, animals and top bar are cut from the project owner's own painting; the pieces are in [tools/parts](tools/parts).
+To redraw the art with Python 3, Pillow and NumPy: `python tools/render_icons.py` for the 3D icons, `python tools/generate_farm_art.py` for the farm and `python tools/generate_placeholder_art.py` for the speed test. Change the title in both `GameInfo.kt` and the `logo` function of the farm script. The buildings, crops, animals and top bar are cut from the project owner's own painting; the pieces are in [tools/parts](tools/parts).
 
 Prices, times and rewards are in the JSON files in `android/src/main/assets/content`.
 

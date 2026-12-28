@@ -17,6 +17,17 @@ class FarmMapTest {
     }
 
     @Test
+    fun wanderersStartInTheYardAndWalkersStayOffThePlots() {
+        for (animal in map.wanderers) {
+            assertTrue(animal.x in map.yard[0]..map.yard[2] && animal.y in map.yard[1]..map.yard[3], animal.id)
+        }
+        for (walker in map.walkers) {
+            assertTrue(walker.path.size >= 2)
+            for ((x, y) in walker.path) assertEquals(-1, map.plotAt(x, y))
+        }
+    }
+
+    @Test
     fun plotsDoNotOverlapAndCanBeFound() {
         map.plots.forEachIndexed { index, plot ->
             assertEquals(index, map.plotAt(plot[0], plot[1]))

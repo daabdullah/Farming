@@ -1,0 +1,2511 @@
+{
+ "version": 1,
+ "crops": {
+  "wheat": {
+   "level": 1,
+   "minutes": 2,
+   "seed_cost": 1,
+   "price": 2
+  },
+  "corn": {
+   "level": 1,
+   "minutes": 5,
+   "seed_cost": 1,
+   "price": 2
+  },
+  "radish": {
+   "level": 2,
+   "minutes": 3,
+   "seed_cost": 1,
+   "price": 2
+  },
+  "alfalfa": {
+   "level": 3,
+   "minutes": 10,
+   "seed_cost": 2,
+   "price": 3
+  },
+  "carrot": {
+   "level": 4,
+   "minutes": 15,
+   "seed_cost": 2,
+   "price": 3
+  },
+  "lettuce": {
+   "level": 5,
+   "minutes": 12,
+   "seed_cost": 2,
+   "price": 3
+  },
+  "strawberry": {
+   "level": 6,
+   "minutes": 30,
+   "seed_cost": 3,
+   "price": 5
+  },
+  "pea": {
+   "level": 7,
+   "minutes": 20,
+   "seed_cost": 3,
+   "price": 5
+  },
+  "oats": {
+   "level": 8,
+   "minutes": 20,
+   "seed_cost": 3,
+   "price": 5
+  },
+  "turnip": {
+   "level": 9,
+   "minutes": 25,
+   "seed_cost": 4,
+   "price": 6
+  },
+  "tomato": {
+   "level": 10,
+   "minutes": 45,
+   "seed_cost": 4,
+   "price": 7
+  },
+  "onion": {
+   "level": 10,
+   "minutes": 40,
+   "seed_cost": 4,
+   "price": 7
+  },
+  "potato": {
+   "level": 11,
+   "minutes": 60,
+   "seed_cost": 4,
+   "price": 8
+  },
+  "cabbage": {
+   "level": 12,
+   "minutes": 75,
+   "seed_cost": 5,
+   "price": 10
+  },
+  "spinach": {
+   "level": 13,
+   "minutes": 25,
+   "seed_cost": 5,
+   "price": 7
+  },
+  "cotton": {
+   "level": 14,
+   "minutes": 120,
+   "seed_cost": 5,
+   "price": 13
+  },
+  "barley": {
+   "level": 15,
+   "minutes": 50,
+   "seed_cost": 6,
+   "price": 10
+  },
+  "broccoli": {
+   "level": 16,
+   "minutes": 90,
+   "seed_cost": 6,
+   "price": 12
+  },
+  "flax": {
+   "level": 17,
+   "minutes": 150,
+   "seed_cost": 6,
+   "price": 16
+  },
+  "blueberry": {
+   "level": 18,
+   "minutes": 180,
+   "seed_cost": 7,
+   "price": 19
+  },
+  "watermelon": {
+   "level": 20,
+   "minutes": 240,
+   "seed_cost": 7,
+   "price": 23
+  },
+  "eggplant": {
+   "level": 21,
+   "minutes": 120,
+   "seed_cost": 8,
+   "price": 16
+  },
+  "cauliflower": {
+   "level": 22,
+   "minutes": 180,
+   "seed_cost": 8,
+   "price": 20
+  },
+  "bell_pepper": {
+   "level": 23,
+   "minutes": 120,
+   "seed_cost": 8,
+   "price": 16
+  },
+  "rice": {
+   "level": 24,
+   "minutes": 300,
+   "seed_cost": 9,
+   "price": 29
+  },
+  "okra": {
+   "level": 25,
+   "minutes": 60,
+   "seed_cost": 9,
+   "price": 13
+  },
+  "indigo": {
+   "level": 26,
+   "minutes": 360,
+   "seed_cost": 9,
+   "price": 33
+  },
+  "zucchini": {
+   "level": 27,
+   "minutes": 120,
+   "seed_cost": 10,
+   "price": 18
+  },
+  "pumpkin": {
+   "level": 28,
+   "minutes": 480,
+   "seed_cost": 10,
+   "price": 42
+  },
+  "jute": {
+   "level": 29,
+   "minutes": 240,
+   "seed_cost": 10,
+   "price": 26
+  },
+  "chickpea": {
+   "level": 30,
+   "minutes": 180,
+   "seed_cost": 11,
+   "price": 23
+  },
+  "sugarcane": {
+   "level": 31,
+   "minutes": 180,
+   "seed_cost": 11,
+   "price": 23
+  },
+  "raspberry": {
+   "level": 32,
+   "minutes": 90,
+   "seed_cost": 11,
+   "price": 17
+  },
+  "sunflower": {
+   "level": 33,
+   "minutes": 120,
+   "seed_cost": 12,
+   "price": 20
+  },
+  "sugar_beet": {
+   "level": 34,
+   "minutes": 210,
+   "seed_cost": 12,
+   "price": 26
+  },
+  "cucumber": {
+   "level": 35,
+   "minutes": 60,
+   "seed_cost": 12,
+   "price": 16
+  },
+  "mustard": {
+   "level": 36,
+   "minutes": 90,
+   "seed_cost": 13,
+   "price": 19
+  },
+  "garlic": {
+   "level": 37,
+   "minutes": 240,
+   "seed_cost": 13,
+   "price": 29
+  },
+  "chili": {
+   "level": 38,
+   "minutes": 150,
+   "seed_cost": 13,
+   "price": 23
+  },
+  "rose": {
+   "level": 39,
+   "minutes": 360,
+   "seed_cost": 14,
+   "price": 38
+  },
+  "tulip": {
+   "level": 40,
+   "minutes": 300,
+   "seed_cost": 14,
+   "price": 34
+  },
+  "lavender": {
+   "level": 41,
+   "minutes": 480,
+   "seed_cost": 14,
+   "price": 46
+  },
+  "celery": {
+   "level": 42,
+   "minutes": 120,
+   "seed_cost": 15,
+   "price": 23
+  },
+  "asparagus": {
+   "level": 43,
+   "minutes": 300,
+   "seed_cost": 15,
+   "price": 35
+  },
+  "artichoke": {
+   "level": 44,
+   "minutes": 360,
+   "seed_cost": 15,
+   "price": 39
+  },
+  "saffron": {
+   "level": 45,
+   "minutes": 600,
+   "seed_cost": 16,
+   "price": 56
+  },
+  "peanut": {
+   "level": 46,
+   "minutes": 120,
+   "seed_cost": 16,
+   "price": 24
+  },
+  "sweet_potato": {
+   "level": 46,
+   "minutes": 240,
+   "seed_cost": 16,
+   "price": 32
+  },
+  "millet": {
+   "level": 46,
+   "minutes": 180,
+   "seed_cost": 16,
+   "price": 28
+  },
+  "vanilla": {
+   "level": 47,
+   "minutes": 600,
+   "seed_cost": 16,
+   "price": 56
+  },
+  "pineapple": {
+   "level": 49,
+   "minutes": 720,
+   "seed_cost": 17,
+   "price": 65
+  },
+  "kale": {
+   "level": 50,
+   "minutes": 120,
+   "seed_cost": 17,
+   "price": 25
+  },
+  "quinoa": {
+   "level": 51,
+   "minutes": 300,
+   "seed_cost": 18,
+   "price": 38
+  },
+  "tea_leaf": {
+   "level": 52,
+   "minutes": 360,
+   "seed_cost": 18,
+   "price": 42
+  },
+  "mint": {
+   "level": 52,
+   "minutes": 60,
+   "seed_cost": 18,
+   "price": 22
+  },
+  "ginger": {
+   "level": 54,
+   "minutes": 300,
+   "seed_cost": 19,
+   "price": 39
+  },
+  "cranberry": {
+   "level": 55,
+   "minutes": 420,
+   "seed_cost": 19,
+   "price": 47
+  },
+  "turmeric": {
+   "level": 56,
+   "minutes": 480,
+   "seed_cost": 19,
+   "price": 51
+  },
+  "blackberry": {
+   "level": 57,
+   "minutes": 240,
+   "seed_cost": 20,
+   "price": 36
+  },
+  "dragon_fruit": {
+   "level": 58,
+   "minutes": 720,
+   "seed_cost": 20,
+   "price": 68
+  },
+  "grape": {
+   "level": 59,
+   "minutes": 540,
+   "seed_cost": 20,
+   "price": 56
+  },
+  "moonflower": {
+   "level": 60,
+   "minutes": 840,
+   "seed_cost": 21,
+   "price": 77
+  }
+ },
+ "trees": {
+  "apple": {
+   "level": 15,
+   "minutes": 240,
+   "seed_cost": 6,
+   "price": 22,
+   "sapling_cost": 600,
+   "yield": 3
+  },
+  "orange": {
+   "level": 18,
+   "minutes": 300,
+   "seed_cost": 7,
+   "price": 27,
+   "sapling_cost": 720,
+   "yield": 3
+  },
+  "banana": {
+   "level": 19,
+   "minutes": 240,
+   "seed_cost": 7,
+   "price": 23,
+   "sapling_cost": 760,
+   "yield": 3
+  },
+  "lemon": {
+   "level": 20,
+   "minutes": 360,
+   "seed_cost": 7,
+   "price": 31,
+   "sapling_cost": 800,
+   "yield": 3
+  },
+  "peach": {
+   "level": 35,
+   "minutes": 480,
+   "seed_cost": 12,
+   "price": 44,
+   "sapling_cost": 1400,
+   "yield": 3
+  },
+  "mango": {
+   "level": 38,
+   "minutes": 480,
+   "seed_cost": 13,
+   "price": 45,
+   "sapling_cost": 1520,
+   "yield": 3
+  },
+  "cocoa": {
+   "level": 48,
+   "minutes": 720,
+   "seed_cost": 17,
+   "price": 65,
+   "sapling_cost": 1920,
+   "yield": 3
+  },
+  "coffee_bean": {
+   "level": 53,
+   "minutes": 720,
+   "seed_cost": 18,
+   "price": 66,
+   "sapling_cost": 2120,
+   "yield": 3
+  }
+ },
+ "animals": {
+  "chicken": {
+   "level": 1,
+   "product": "egg",
+   "minutes": 20,
+   "feed": "poultry_feed",
+   "price": 10,
+   "first_price": 50,
+   "breeds": [
+    "Leghorn",
+    "Rhode Island Red",
+    "Plymouth Rock",
+    "Sussex",
+    "Silkie",
+    "Ayam Cemani"
+   ]
+  },
+  "cow": {
+   "level": 5,
+   "product": "milk",
+   "minutes": 60,
+   "feed": "livestock_feed",
+   "price": 25,
+   "first_price": 250,
+   "breeds": [
+    "Holstein",
+    "Jersey",
+    "Brown Swiss",
+    "Ayrshire",
+    "Red Chittagong",
+    "Highland"
+   ]
+  },
+  "sheep": {
+   "level": 9,
+   "product": "wool",
+   "minutes": 120,
+   "feed": "herd_feed",
+   "price": 45,
+   "first_price": 450,
+   "breeds": [
+    "Merino",
+    "Suffolk",
+    "Dorset",
+    "Texel",
+    "Jacob",
+    "Valais Blacknose"
+   ]
+  },
+  "goat": {
+   "level": 12,
+   "product": "goat_milk",
+   "minutes": 90,
+   "feed": "herd_feed",
+   "price": 35,
+   "first_price": 600,
+   "breeds": [
+    "Saanen",
+    "Alpine",
+    "Nubian",
+    "Boer",
+    "Black Bengal",
+    "Nigerian Dwarf"
+   ]
+  },
+  "pig": {
+   "level": 16,
+   "product": "truffle",
+   "minutes": 240,
+   "feed": "pig_feed",
+   "price": 90,
+   "first_price": 800,
+   "breeds": [
+    "Yorkshire",
+    "Duroc",
+    "Hampshire",
+    "Berkshire",
+    "Kunekune",
+    "Mangalica"
+   ]
+  },
+  "rabbit": {
+   "level": 22,
+   "product": "angora_wool",
+   "minutes": 180,
+   "feed": "rabbit_feed",
+   "price": 70,
+   "first_price": 1100,
+   "breeds": [
+    "English Angora",
+    "French Angora",
+    "Satin Angora",
+    "German Angora",
+    "Giant Angora",
+    "Jersey Wooly"
+   ]
+  },
+  "duck": {
+   "level": 31,
+   "product": "feather",
+   "minutes": 120,
+   "feed": "poultry_feed",
+   "price": 50,
+   "first_price": 1550,
+   "breeds": [
+    "Pekin",
+    "Khaki Campbell",
+    "Rouen",
+    "Indian Runner",
+    "Cayuga",
+    "Crested"
+   ]
+  },
+  "goose": {
+   "level": 34,
+   "product": "down",
+   "minutes": 240,
+   "feed": "poultry_feed",
+   "price": 95,
+   "first_price": 1700,
+   "breeds": [
+    "Embden",
+    "Toulouse",
+    "Chinese",
+    "African",
+    "Pilgrim",
+    "Sebastopol"
+   ]
+  },
+  "alpaca": {
+   "level": 42,
+   "product": "alpaca_fleece",
+   "minutes": 360,
+   "feed": "herd_feed",
+   "price": 140,
+   "first_price": 2100,
+   "breeds": [
+    "Huacaya White",
+    "Huacaya Fawn",
+    "Huacaya Brown",
+    "Huacaya Black",
+    "Suri White",
+    "Suri Rose Grey"
+   ]
+  },
+  "llama": {
+   "level": 46,
+   "product": "llama_wool",
+   "minutes": 360,
+   "feed": "herd_feed",
+   "price": 145,
+   "first_price": 2300,
+   "breeds": [
+    "Classic",
+    "Medium",
+    "Woolly",
+    "Silky",
+    "Argentine",
+    "Suri"
+   ]
+  },
+  "buffalo": {
+   "level": 49,
+   "product": "buffalo_milk",
+   "minutes": 180,
+   "feed": "livestock_feed",
+   "price": 80,
+   "first_price": 2450,
+   "breeds": [
+    "Murrah",
+    "Nili-Ravi",
+    "Surti",
+    "Jafarabadi",
+    "Mehsana",
+    "Mediterranean"
+   ]
+  },
+  "horse": {
+   "level": 38,
+   "product": null,
+   "minutes": null,
+   "feed": "livestock_feed",
+   "price": null,
+   "first_price": 1900,
+   "breeds": [
+    "Quarter Horse",
+    "Morgan",
+    "Appaloosa",
+    "Clydesdale",
+    "Friesian",
+    "Akhal-Teke"
+   ]
+  }
+ },
+ "beehive": {
+  "level": 41,
+  "product": "honeycomb",
+  "minutes": 240,
+  "price": 90
+ },
+ "sanctuary": [
+  {
+   "family": "fox",
+   "level": 33,
+   "feed": "forest_feed",
+   "types": [
+    "Red",
+    "Silver",
+    "Fennec",
+    "Arctic"
+   ]
+  },
+  {
+   "family": "deer",
+   "level": 36,
+   "feed": "forest_feed",
+   "types": [
+    "Spotted",
+    "Fallow",
+    "Sika",
+    "Red"
+   ]
+  },
+  {
+   "family": "squirrel",
+   "level": 39,
+   "feed": "forest_feed",
+   "types": [
+    "Grey",
+    "Red",
+    "Fox",
+    "Black Giant"
+   ]
+  },
+  {
+   "family": "owl",
+   "level": 43,
+   "feed": "forest_feed",
+   "types": [
+    "Barn",
+    "Tawny",
+    "Great Horned",
+    "Snowy"
+   ]
+  },
+  {
+   "family": "kangaroo",
+   "level": 47,
+   "feed": "savanna_feed",
+   "types": [
+    "Eastern Grey",
+    "Red",
+    "Antilopine",
+    "Tree"
+   ]
+  },
+  {
+   "family": "penguin",
+   "level": 50,
+   "feed": "cold_climate_feed",
+   "types": [
+    "Gentoo",
+    "Adelie",
+    "Rockhopper",
+    "Emperor"
+   ]
+  },
+  {
+   "family": "bear",
+   "level": 54,
+   "feed": "cold_climate_feed",
+   "types": [
+    "Black",
+    "Brown",
+    "Sun",
+    "Polar"
+   ]
+  },
+  {
+   "family": "big_cat",
+   "level": 58,
+   "feed": "savanna_feed",
+   "types": [
+    "Cheetah",
+    "Leopard",
+    "Lion",
+    "Bengal Tiger"
+   ]
+  }
+ ],
+ "workshops": {
+  "feed_mill": {
+   "level": 2,
+   "base_min": 5
+  },
+  "bakery": {
+   "level": 4,
+   "base_min": 15
+  },
+  "dairy": {
+   "level": 7,
+   "base_min": 20
+  },
+  "kitchen": {
+   "level": 10,
+   "base_min": 30
+  },
+  "textile_mill": {
+   "level": 14,
+   "base_min": 40
+  },
+  "juice_bar": {
+   "level": 18,
+   "base_min": 20
+  },
+  "sugar_mill": {
+   "level": 31,
+   "base_min": 25
+  },
+  "preserves": {
+   "level": 35,
+   "base_min": 60
+  },
+  "florist": {
+   "level": 39,
+   "base_min": 45
+  },
+  "craft_studio": {
+   "level": 43,
+   "base_min": 120
+  },
+  "ice_cream_parlour": {
+   "level": 47,
+   "base_min": 60
+  },
+  "tea_house": {
+   "level": 52,
+   "base_min": 30
+  }
+ },
+ "recipes": {
+  "poultry_feed": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "wheat": 2,
+    "corn": 1
+   },
+   "yield": 3,
+   "min_level": 0,
+   "minutes": 5,
+   "level": 2,
+   "price": 3
+  },
+  "livestock_feed": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "corn": 2,
+    "alfalfa": 1
+   },
+   "yield": 3,
+   "min_level": 0,
+   "minutes": 5,
+   "level": 3,
+   "price": 4
+  },
+  "herd_feed": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "alfalfa": 2,
+    "oats": 1
+   },
+   "yield": 3,
+   "min_level": 0,
+   "minutes": 5,
+   "level": 8,
+   "price": 6
+  },
+  "pig_feed": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "barley": 2,
+    "corn": 1
+   },
+   "yield": 3,
+   "min_level": 0,
+   "minutes": 5,
+   "level": 15,
+   "price": 10
+  },
+  "rabbit_feed": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "carrot": 2,
+    "alfalfa": 1
+   },
+   "yield": 3,
+   "min_level": 0,
+   "minutes": 5,
+   "level": 4,
+   "price": 5
+  },
+  "forest_feed": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "raspberry": 2,
+    "sunflower": 1
+   },
+   "yield": 3,
+   "min_level": 33,
+   "minutes": 5,
+   "level": 33,
+   "price": 24
+  },
+  "savanna_feed": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "sweet_potato": 2,
+    "millet": 1
+   },
+   "yield": 3,
+   "min_level": 46,
+   "minutes": 5,
+   "level": 46,
+   "price": 41
+  },
+  "cold_climate_feed": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "millet": 2,
+    "peanut": 1
+   },
+   "yield": 3,
+   "min_level": 50,
+   "minutes": 5,
+   "level": 50,
+   "price": 36
+  },
+  "bread": {
+   "workshop": "bakery",
+   "ingredients": {
+    "wheat": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 15,
+   "level": 4,
+   "price": 15
+  },
+  "corn_muffin": {
+   "workshop": "bakery",
+   "ingredients": {
+    "corn": 2,
+    "egg": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 15,
+   "level": 4,
+   "price": 26
+  },
+  "carrot_cake": {
+   "workshop": "bakery",
+   "ingredients": {
+    "carrot": 2,
+    "wheat": 2,
+    "egg": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 15,
+   "level": 4,
+   "price": 46
+  },
+  "strawberry_tart": {
+   "workshop": "bakery",
+   "ingredients": {
+    "strawberry": 2,
+    "wheat": 2,
+    "butter": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 22,
+   "level": 7,
+   "price": 127
+  },
+  "pumpkin_pie": {
+   "workshop": "bakery",
+   "ingredients": {
+    "pumpkin": 2,
+    "wheat": 2,
+    "egg": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 15,
+   "level": 28,
+   "price": 148
+  },
+  "butter": {
+   "workshop": "dairy",
+   "ingredients": {
+    "milk": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 7,
+   "price": 75
+  },
+  "cheese": {
+   "workshop": "dairy",
+   "ingredients": {
+    "milk": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 7,
+   "price": 108
+  },
+  "cream": {
+   "workshop": "dairy",
+   "ingredients": {
+    "milk": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 7,
+   "price": 42
+  },
+  "goat_cheese": {
+   "workshop": "dairy",
+   "ingredients": {
+    "goat_milk": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 12,
+   "price": 101
+  },
+  "strawberry_yogurt": {
+   "workshop": "dairy",
+   "ingredients": {
+    "milk": 1,
+    "strawberry": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 7,
+   "price": 56
+  },
+  "tomato_soup": {
+   "workshop": "kitchen",
+   "ingredients": {
+    "tomato": 3,
+    "onion": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 10,
+   "price": 51
+  },
+  "potato_salad": {
+   "workshop": "kitchen",
+   "ingredients": {
+    "potato": 2,
+    "egg": 1,
+    "spinach": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 13,
+   "price": 67
+  },
+  "vegetable_stew": {
+   "workshop": "kitchen",
+   "ingredients": {
+    "carrot": 2,
+    "potato": 2,
+    "cabbage": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 12,
+   "price": 70
+  },
+  "truffle_omelette": {
+   "workshop": "kitchen",
+   "ingredients": {
+    "egg": 3,
+    "cheese": 1,
+    "truffle": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 45,
+   "level": 16,
+   "price": 319
+  },
+  "stuffed_peppers": {
+   "workshop": "kitchen",
+   "ingredients": {
+    "bell_pepper": 2,
+    "rice": 2,
+    "onion": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 24,
+   "price": 141
+  },
+  "wool_yarn": {
+   "workshop": "textile_mill",
+   "ingredients": {
+    "wool": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 40,
+   "level": 14,
+   "price": 137
+  },
+  "cotton_cloth": {
+   "workshop": "textile_mill",
+   "ingredients": {
+    "cotton": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 40,
+   "level": 14,
+   "price": 71
+  },
+  "linen": {
+   "workshop": "textile_mill",
+   "ingredients": {
+    "flax": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 40,
+   "level": 17,
+   "price": 82
+  },
+  "indigo_scarf": {
+   "workshop": "textile_mill",
+   "ingredients": {
+    "wool_yarn": 1,
+    "indigo": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 60,
+   "level": 26,
+   "price": 294
+  },
+  "quilt": {
+   "workshop": "textile_mill",
+   "ingredients": {
+    "cotton_cloth": 2,
+    "angora_wool": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 60,
+   "level": 22,
+   "price": 306
+  },
+  "mountain_blanket": {
+   "workshop": "textile_mill",
+   "ingredients": {
+    "llama_wool": 2,
+    "linen": 1
+   },
+   "yield": 1,
+   "min_level": 46,
+   "minutes": 60,
+   "level": 46,
+   "price": 514
+  },
+  "apple_juice": {
+   "workshop": "juice_bar",
+   "ingredients": {
+    "apple": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 18,
+   "price": 96
+  },
+  "orange_juice": {
+   "workshop": "juice_bar",
+   "ingredients": {
+    "orange": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 18,
+   "price": 115
+  },
+  "carrot_juice": {
+   "workshop": "juice_bar",
+   "ingredients": {
+    "carrot": 4
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 18,
+   "price": 26
+  },
+  "berry_smoothie": {
+   "workshop": "juice_bar",
+   "ingredients": {
+    "strawberry": 2,
+    "blueberry": 2,
+    "banana": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 19,
+   "price": 102
+  },
+  "watermelon_cooler": {
+   "workshop": "juice_bar",
+   "ingredients": {
+    "watermelon": 2,
+    "lemon": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 20,
+   "price": 110
+  },
+  "sugar": {
+   "workshop": "sugar_mill",
+   "ingredients": {
+    "sugarcane": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 25,
+   "level": 31,
+   "price": 72
+  },
+  "beet_syrup": {
+   "workshop": "sugar_mill",
+   "ingredients": {
+    "sugar_beet": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 25,
+   "level": 34,
+   "price": 114
+  },
+  "strawberry_candy": {
+   "workshop": "sugar_mill",
+   "ingredients": {
+    "strawberry": 2,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 37,
+   "level": 31,
+   "price": 125
+  },
+  "toffee": {
+   "workshop": "sugar_mill",
+   "ingredients": {
+    "butter": 1,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 37,
+   "level": 31,
+   "price": 210
+  },
+  "caramel_apple": {
+   "workshop": "sugar_mill",
+   "ingredients": {
+    "apple": 2,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 37,
+   "level": 31,
+   "price": 169
+  },
+  "strawberry_jam": {
+   "workshop": "preserves",
+   "ingredients": {
+    "strawberry": 3,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 90,
+   "level": 35,
+   "price": 158
+  },
+  "peach_jam": {
+   "workshop": "preserves",
+   "ingredients": {
+    "peach": 3,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 90,
+   "level": 35,
+   "price": 310
+  },
+  "pickles": {
+   "workshop": "preserves",
+   "ingredients": {
+    "cucumber": 3,
+    "mustard": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 60,
+   "level": 36,
+   "price": 117
+  },
+  "tomato_sauce": {
+   "workshop": "preserves",
+   "ingredients": {
+    "tomato": 3,
+    "garlic": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 60,
+   "level": 37,
+   "price": 95
+  },
+  "mango_chutney": {
+   "workshop": "preserves",
+   "ingredients": {
+    "mango": 2,
+    "chili": 1,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 90,
+   "level": 38,
+   "price": 286
+  },
+  "rose_bouquet": {
+   "workshop": "florist",
+   "ingredients": {
+    "rose": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 45,
+   "level": 39,
+   "price": 171
+  },
+  "sunflower_bunch": {
+   "workshop": "florist",
+   "ingredients": {
+    "sunflower": 3,
+    "lavender": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 45,
+   "level": 41,
+   "price": 160
+  },
+  "tulip_basket": {
+   "workshop": "florist",
+   "ingredients": {
+    "tulip": 3,
+    "linen": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 67,
+   "level": 40,
+   "price": 273
+  },
+  "lavender_sachet": {
+   "workshop": "florist",
+   "ingredients": {
+    "lavender": 2,
+    "cotton_cloth": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 67,
+   "level": 41,
+   "price": 245
+  },
+  "honeycomb_candle": {
+   "workshop": "florist",
+   "ingredients": {
+    "honeycomb": 1,
+    "lavender": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 45,
+   "level": 41,
+   "price": 199
+  },
+  "down_pillow": {
+   "workshop": "craft_studio",
+   "ingredients": {
+    "down": 2,
+    "linen": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 180,
+   "level": 43,
+   "price": 444
+  },
+  "alpaca_sweater": {
+   "workshop": "craft_studio",
+   "ingredients": {
+    "alpaca_fleece": 2,
+    "indigo": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 120,
+   "level": 43,
+   "price": 467
+  },
+  "angora_mittens": {
+   "workshop": "craft_studio",
+   "ingredients": {
+    "angora_wool": 1,
+    "wool_yarn": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 180,
+   "level": 43,
+   "price": 359
+  },
+  "feather_hat": {
+   "workshop": "craft_studio",
+   "ingredients": {
+    "feather": 2,
+    "cotton_cloth": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 180,
+   "level": 43,
+   "price": 312
+  },
+  "vanilla_ice_cream": {
+   "workshop": "ice_cream_parlour",
+   "ingredients": {
+    "cream": 2,
+    "vanilla": 1,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 90,
+   "level": 47,
+   "price": 321
+  },
+  "pineapple_sundae": {
+   "workshop": "ice_cream_parlour",
+   "ingredients": {
+    "vanilla_ice_cream": 1,
+    "pineapple": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 90,
+   "level": 49,
+   "price": 547
+  },
+  "mango_sorbet": {
+   "workshop": "ice_cream_parlour",
+   "ingredients": {
+    "mango": 3,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 90,
+   "level": 47,
+   "price": 314
+  },
+  "peanut_swirl": {
+   "workshop": "ice_cream_parlour",
+   "ingredients": {
+    "cream": 2,
+    "peanut": 2,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 90,
+   "level": 47,
+   "price": 310
+  },
+  "chocolate_ice_cream": {
+   "workshop": "ice_cream_parlour",
+   "ingredients": {
+    "cream": 2,
+    "cocoa": 1,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 90,
+   "level": 48,
+   "price": 332
+  },
+  "milk_tea": {
+   "workshop": "tea_house",
+   "ingredients": {
+    "tea_leaf": 2,
+    "buffalo_milk": 1,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 45,
+   "level": 52,
+   "price": 329
+  },
+  "mint_tea": {
+   "workshop": "tea_house",
+   "ingredients": {
+    "mint": 2,
+    "honeycomb": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 52,
+   "price": 189
+  },
+  "ginger_tea": {
+   "workshop": "tea_house",
+   "ingredients": {
+    "tea_leaf": 1,
+    "ginger": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 54,
+   "price": 171
+  },
+  "turmeric_milk": {
+   "workshop": "tea_house",
+   "ingredients": {
+    "turmeric": 1,
+    "buffalo_milk": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 56,
+   "price": 289
+  },
+  "coffee": {
+   "workshop": "tea_house",
+   "ingredients": {
+    "coffee_bean": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 53,
+   "price": 272
+  }
+ },
+ "levels": [
+  {
+   "level": 1,
+   "xp_to_next": 10,
+   "fields": 6,
+   "crops": [
+    "wheat",
+    "corn"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "Chicken, villager quests",
+   "quest": [
+    "harvest 12 wheat",
+    "collect 3 eggs",
+    "plant 6 corn"
+   ]
+  },
+  {
+   "level": 2,
+   "xp_to_next": 20,
+   "fields": 8,
+   "crops": [
+    "radish"
+   ],
+   "area": "Mill Yard",
+   "area_cost": 100,
+   "other": "Feed Mill",
+   "quest": [
+    "open Mill Yard",
+    "repair the mill",
+    "make 2 batches of poultry feed"
+   ]
+  },
+  {
+   "level": 3,
+   "xp_to_next": 45,
+   "fields": 10,
+   "crops": [
+    "alfalfa"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "truck orders, grower",
+   "quest": [
+    "harvest 8 alfalfa",
+    "hire the grower",
+    "fill 3 truck orders"
+   ]
+  },
+  {
+   "level": 4,
+   "xp_to_next": 70,
+   "fields": 12,
+   "crops": [
+    "carrot"
+   ],
+   "area": "Baker's Corner",
+   "area_cost": 400,
+   "other": "Bakery, daily rewards",
+   "quest": [
+    "open Baker's Corner",
+    "repair the oven",
+    "bake 3 bread"
+   ]
+  },
+  {
+   "level": 5,
+   "xp_to_next": 105,
+   "fields": 14,
+   "crops": [
+    "lettuce"
+   ],
+   "area": "Cow Meadow",
+   "area_cost": 620,
+   "other": "Cow, lumberjack, achievements",
+   "quest": [
+    "open Cow Meadow",
+    "buy a cow",
+    "collect 3 milk"
+   ]
+  },
+  {
+   "level": 6,
+   "xp_to_next": 145,
+   "fields": 16,
+   "crops": [
+    "strawberry"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "market stall",
+   "quest": [
+    "harvest 12 strawberry",
+    "sell 5 items at the market",
+    "bake 3 corn muffin"
+   ]
+  },
+  {
+   "level": 7,
+   "xp_to_next": 195,
+   "fields": 18,
+   "crops": [
+    "pea"
+   ],
+   "area": "Dairy Lane",
+   "area_cost": 1220,
+   "other": "Dairy",
+   "quest": [
+    "open Dairy Lane",
+    "repair the dairy",
+    "make 3 butter"
+   ]
+  },
+  {
+   "level": 8,
+   "xp_to_next": 250,
+   "fields": 20,
+   "crops": [
+    "oats"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "Breeding Barn, collection book, animal keeper",
+   "quest": [
+    "build the Breeding Barn",
+    "breed 1 chicken",
+    "harvest 12 oats"
+   ]
+  },
+  {
+   "level": 9,
+   "xp_to_next": 315,
+   "fields": 22,
+   "crops": [
+    "turnip"
+   ],
+   "area": "Sheep Hill",
+   "area_cost": 2020,
+   "other": "Sheep",
+   "quest": [
+    "open Sheep Hill",
+    "buy 2 sheep",
+    "collect 4 wool"
+   ]
+  },
+  {
+   "level": 10,
+   "xp_to_next": 390,
+   "fields": 24,
+   "crops": [
+    "tomato",
+    "onion"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "Kitchen, cook, 10 Gems",
+   "quest": [
+    "build the Kitchen",
+    "hire the cook",
+    "make 3 tomato soup"
+   ]
+  },
+  {
+   "level": 11,
+   "xp_to_next": 470,
+   "fields": 25,
+   "crops": [
+    "potato"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "weather and forecast",
+   "quest": [
+    "harvest 16 potato",
+    "have 10 fields watered by rain",
+    "fill 6 orders"
+   ]
+  },
+  {
+   "level": 12,
+   "xp_to_next": 560,
+   "fields": 26,
+   "crops": [
+    "cabbage"
+   ],
+   "area": "Goat Rocks",
+   "area_cost": 3600,
+   "other": "Goat",
+   "quest": [
+    "open Goat Rocks",
+    "buy 2 goats",
+    "make 3 goat cheese"
+   ]
+  },
+  {
+   "level": 13,
+   "xp_to_next": 660,
+   "fields": 27,
+   "crops": [
+    "spinach"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "special decorations",
+   "quest": [
+    "harvest 16 spinach",
+    "make 3 potato salad",
+    "place 5 decorations"
+   ]
+  },
+  {
+   "level": 14,
+   "xp_to_next": 770,
+   "fields": 28,
+   "crops": [
+    "cotton"
+   ],
+   "area": "Weaver's Yard",
+   "area_cost": 4900,
+   "other": "Textile Mill, tailor",
+   "quest": [
+    "open Weaver's Yard",
+    "repair the loom",
+    "make 3 wool yarn"
+   ]
+  },
+  {
+   "level": 15,
+   "xp_to_next": 885,
+   "fields": 29,
+   "crops": [
+    "barley",
+    "apple tree"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "fruit trees",
+   "quest": [
+    "plant 2 apple trees",
+    "harvest 6 apple",
+    "make 2 batches of pig feed"
+   ]
+  },
+  {
+   "level": 16,
+   "xp_to_next": 1010,
+   "fields": 30,
+   "crops": [
+    "broccoli"
+   ],
+   "area": "Pig Hollow",
+   "area_cost": 6400,
+   "other": "Pig",
+   "quest": [
+    "open Pig Hollow",
+    "buy 2 pigs",
+    "make 2 truffle omelette"
+   ]
+  },
+  {
+   "level": 17,
+   "xp_to_next": 1150,
+   "fields": 31,
+   "crops": [
+    "flax"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "farmhand skills",
+   "quest": [
+    "harvest 16 flax",
+    "make 3 linen",
+    "raise a farmhand to level 3"
+   ]
+  },
+  {
+   "level": 18,
+   "xp_to_next": 1295,
+   "fields": 32,
+   "crops": [
+    "blueberry",
+    "orange tree"
+   ],
+   "area": "Orchard Grove",
+   "area_cost": 8100,
+   "other": "Juice Bar",
+   "quest": [
+    "open Orchard Grove",
+    "repair the juice press",
+    "make 4 orange juice"
+   ]
+  },
+  {
+   "level": 19,
+   "xp_to_next": 1450,
+   "fields": 33,
+   "crops": [
+    "banana tree"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "paths and fences",
+   "quest": [
+    "harvest 6 banana",
+    "make 3 berry smoothie",
+    "place 10 path tiles"
+   ]
+  },
+  {
+   "level": 20,
+   "xp_to_next": 1620,
+   "fields": 34,
+   "crops": [
+    "watermelon",
+    "lemon tree"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "2nd breeding pair, 10 Gems",
+   "quest": [
+    "breed 2 pairs at once",
+    "make 4 watermelon cooler",
+    "fill 10 orders"
+   ]
+  },
+  {
+   "level": 21,
+   "xp_to_next": 1800,
+   "fields": 35,
+   "crops": [
+    "eggplant"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "large orders",
+   "quest": [
+    "harvest 20 eggplant",
+    "finish 2 large orders",
+    "upgrade the barn"
+   ]
+  },
+  {
+   "level": 22,
+   "xp_to_next": 1990,
+   "fields": 36,
+   "crops": [
+    "cauliflower"
+   ],
+   "area": "Rabbit Dell",
+   "area_cost": 12100,
+   "other": "Rabbit",
+   "quest": [
+    "open Rabbit Dell",
+    "buy 2 rabbits",
+    "make 1 quilt"
+   ]
+  },
+  {
+   "level": 23,
+   "xp_to_next": 2190,
+   "fields": 37,
+   "crops": [
+    "bell pepper"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "more market shelves",
+   "quest": [
+    "harvest 20 bell pepper",
+    "sell 20 market items",
+    "own an uncommon breed"
+   ]
+  },
+  {
+   "level": 24,
+   "xp_to_next": 2400,
+   "fields": 38,
+   "crops": [
+    "rice"
+   ],
+   "area": "Rice Flats",
+   "area_cost": 14400,
+   "other": "-",
+   "quest": [
+    "open Rice Flats",
+    "harvest 20 rice",
+    "make 3 stuffed peppers"
+   ]
+  },
+  {
+   "level": 25,
+   "xp_to_next": 2625,
+   "fields": 39,
+   "crops": [
+    "okra"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "farmhouse 1",
+   "quest": [
+    "upgrade the farmhouse",
+    "harvest 20 okra",
+    "own 20 animals"
+   ]
+  },
+  {
+   "level": 26,
+   "xp_to_next": 2860,
+   "fields": 40,
+   "crops": [
+    "indigo"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "barn styles",
+   "quest": [
+    "harvest 20 indigo",
+    "make 3 indigo scarf",
+    "change the barn style"
+   ]
+  },
+  {
+   "level": 27,
+   "xp_to_next": 3110,
+   "fields": 41,
+   "crops": [
+    "zucchini"
+   ],
+   "area": "Old Oak Field",
+   "area_cost": 18200,
+   "other": "-",
+   "quest": [
+    "open Old Oak Field",
+    "clear 10 trees",
+    "harvest 20 zucchini"
+   ]
+  },
+  {
+   "level": 28,
+   "xp_to_next": 3370,
+   "fields": 42,
+   "crops": [
+    "pumpkin"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "autumn decorations",
+   "quest": [
+    "harvest 20 pumpkin",
+    "make 4 pumpkin pie",
+    "place 5 autumn decorations"
+   ]
+  },
+  {
+   "level": 29,
+   "xp_to_next": 3645,
+   "fields": 43,
+   "crops": [
+    "jute"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "weekly challenge",
+   "quest": [
+    "harvest 24 jute",
+    "finish a weekly challenge",
+    "do 5 breedings"
+   ]
+  },
+  {
+   "level": 30,
+   "xp_to_next": 3930,
+   "fields": 44,
+   "crops": [
+    "chickpea"
+   ],
+   "area": "Harvest Square",
+   "area_cost": 22500,
+   "other": "farmhouse 2, 10 Gems",
+   "quest": [
+    "open Harvest Square",
+    "upgrade the farmhouse",
+    "fill 15 orders"
+   ]
+  },
+  {
+   "level": 31,
+   "xp_to_next": 4230,
+   "fields": 45,
+   "crops": [
+    "sugarcane"
+   ],
+   "area": "Duck Pond",
+   "area_cost": 25000,
+   "other": "Duck, Sugar Mill",
+   "quest": [
+    "open Duck Pond",
+    "build the Sugar Mill",
+    "make 5 sugar"
+   ]
+  },
+  {
+   "level": 32,
+   "xp_to_next": 4545,
+   "fields": 46,
+   "crops": [
+    "raspberry"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "seasonal events",
+   "quest": [
+    "harvest 24 raspberry",
+    "make 4 toffee",
+    "finish 5 event or villager tasks"
+   ]
+  },
+  {
+   "level": 33,
+   "xp_to_next": 4870,
+   "fields": 47,
+   "crops": [
+    "sunflower"
+   ],
+   "area": "Forest Edge",
+   "area_cost": 30000,
+   "other": "sanctuary, Fox, ranger",
+   "quest": [
+    "open Forest Edge",
+    "make 2 batches of forest feed",
+    "attract a fox"
+   ]
+  },
+  {
+   "level": 34,
+   "xp_to_next": 5210,
+   "fields": 48,
+   "crops": [
+    "sugar beet"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "Goose, farm pets",
+   "quest": [
+    "buy 2 geese",
+    "collect 4 down",
+    "make 4 beet syrup"
+   ]
+  },
+  {
+   "level": 35,
+   "xp_to_next": 5565,
+   "fields": 49,
+   "crops": [
+    "cucumber",
+    "peach tree"
+   ],
+   "area": "Cellar Hill",
+   "area_cost": 35500,
+   "other": "Preserves",
+   "quest": [
+    "open Cellar Hill",
+    "repair the cellar",
+    "make 4 strawberry jam"
+   ]
+  },
+  {
+   "level": 36,
+   "xp_to_next": 5935,
+   "fields": 50,
+   "crops": [
+    "mustard"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "Deer, storms",
+   "quest": [
+    "attract a deer",
+    "make 4 pickles",
+    "collect 10 wood"
+   ]
+  },
+  {
+   "level": 37,
+   "xp_to_next": 6320,
+   "fields": 51,
+   "crops": [
+    "garlic"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "county fair",
+   "quest": [
+    "enter the county fair",
+    "harvest 24 garlic",
+    "make 4 tomato sauce"
+   ]
+  },
+  {
+   "level": 38,
+   "xp_to_next": 6715,
+   "fields": 52,
+   "crops": [
+    "chili",
+    "mango tree"
+   ],
+   "area": "Horse Paddock",
+   "area_cost": 45500,
+   "other": "Horse",
+   "quest": [
+    "open Horse Paddock",
+    "buy a horse",
+    "make 4 toffee"
+   ]
+  },
+  {
+   "level": 39,
+   "xp_to_next": 7130,
+   "fields": 53,
+   "crops": [
+    "rose"
+   ],
+   "area": "Flower Terrace",
+   "area_cost": 49500,
+   "other": "Florist, Squirrel",
+   "quest": [
+    "open Flower Terrace",
+    "build the Florist",
+    "make 3 rose bouquet"
+   ]
+  },
+  {
+   "level": 40,
+   "xp_to_next": 7560,
+   "fields": 54,
+   "crops": [
+    "tulip"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "rainbows, 3rd breeding pair, 10 Gems",
+   "quest": [
+    "breed 3 pairs at once",
+    "make 4 tulip basket",
+    "fill 20 orders"
+   ]
+  },
+  {
+   "level": 41,
+   "xp_to_next": 8005,
+   "fields": 55,
+   "crops": [
+    "lavender"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "beehive",
+   "quest": [
+    "build the beehive",
+    "collect 4 honeycomb",
+    "make 3 honeycomb candle"
+   ]
+  },
+  {
+   "level": 42,
+   "xp_to_next": 8465,
+   "fields": 56,
+   "crops": [
+    "celery"
+   ],
+   "area": "Alpaca Ridge",
+   "area_cost": 61500,
+   "other": "Alpaca",
+   "quest": [
+    "open Alpaca Ridge",
+    "buy 2 alpacas",
+    "collect 4 alpaca fleece"
+   ]
+  },
+  {
+   "level": 43,
+   "xp_to_next": 8940,
+   "fields": 57,
+   "crops": [
+    "asparagus"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "Craft Studio, Owl",
+   "quest": [
+    "build the Craft Studio",
+    "make 2 alpaca sweater",
+    "attract an owl"
+   ]
+  },
+  {
+   "level": 44,
+   "xp_to_next": 9435,
+   "fields": 58,
+   "crops": [
+    "artichoke"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "farmhand outfits",
+   "quest": [
+    "harvest 28 artichoke",
+    "dress a farmhand",
+    "make 3 feather hat"
+   ]
+  },
+  {
+   "level": 45,
+   "xp_to_next": 9945,
+   "fields": 59,
+   "crops": [
+    "saffron"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "farmhouse 3",
+   "quest": [
+    "upgrade the farmhouse",
+    "harvest 28 saffron",
+    "own 50 animals"
+   ]
+  },
+  {
+   "level": 46,
+   "xp_to_next": 10470,
+   "fields": 60,
+   "crops": [
+    "peanut",
+    "sweet potato",
+    "millet"
+   ],
+   "area": "Valley Gate",
+   "area_cost": 81000,
+   "other": "second farm, Llama",
+   "quest": [
+    "open Valley Gate",
+    "buy 2 llamas",
+    "make 2 mountain blanket"
+   ]
+  },
+  {
+   "level": 47,
+   "xp_to_next": 11015,
+   "fields": 61,
+   "crops": [
+    "vanilla"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "Ice Cream Parlour, Kangaroo",
+   "quest": [
+    "build the Ice Cream Parlour",
+    "make 4 vanilla ice cream",
+    "attract a kangaroo"
+   ]
+  },
+  {
+   "level": 48,
+   "xp_to_next": 11575,
+   "fields": 62,
+   "crops": [
+    "cocoa tree"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "free prize wheel",
+   "quest": [
+    "harvest 6 cocoa",
+    "make 4 chocolate ice cream",
+    "spin the free wheel"
+   ]
+  },
+  {
+   "level": 49,
+   "xp_to_next": 12155,
+   "fields": 63,
+   "crops": [
+    "pineapple"
+   ],
+   "area": "Buffalo Marsh",
+   "area_cost": 98000,
+   "other": "Buffalo",
+   "quest": [
+    "open Buffalo Marsh",
+    "buy 2 buffalo",
+    "make 4 pineapple sundae"
+   ]
+  },
+  {
+   "level": 50,
+   "xp_to_next": 12750,
+   "fields": 64,
+   "crops": [
+    "kale"
+   ],
+   "area": "Snow Shore",
+   "area_cost": 104000,
+   "other": "Penguin, 10 Gems",
+   "quest": [
+    "open Snow Shore",
+    "make 2 batches of cold climate feed",
+    "attract a penguin"
+   ]
+  },
+  {
+   "level": 51,
+   "xp_to_next": 13365,
+   "fields": 65,
+   "crops": [
+    "quinoa"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "snow",
+   "quest": [
+    "harvest 30 quinoa",
+    "collect 10 wool",
+    "fill 20 orders"
+   ]
+  },
+  {
+   "level": 52,
+   "xp_to_next": 13995,
+   "fields": 66,
+   "crops": [
+    "tea leaf",
+    "mint"
+   ],
+   "area": "Tea Hills",
+   "area_cost": 117000,
+   "other": "Tea House",
+   "quest": [
+    "open Tea Hills",
+    "repair the tea house",
+    "make 5 mint tea"
+   ]
+  },
+  {
+   "level": 53,
+   "xp_to_next": 14645,
+   "fields": 67,
+   "crops": [
+    "coffee bean tree"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "valley orders",
+   "quest": [
+    "harvest 6 coffee bean",
+    "make 3 coffee",
+    "fill 5 valley orders"
+   ]
+  },
+  {
+   "level": 54,
+   "xp_to_next": 15315,
+   "fields": 68,
+   "crops": [
+    "ginger"
+   ],
+   "area": "Bear Wood",
+   "area_cost": 131000,
+   "other": "Bear",
+   "quest": [
+    "open Bear Wood",
+    "attract a bear",
+    "make 5 ginger tea"
+   ]
+  },
+  {
+   "level": 55,
+   "xp_to_next": 16005,
+   "fields": 69,
+   "crops": [
+    "cranberry"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "farmhouse 4",
+   "quest": [
+    "upgrade the farmhouse",
+    "harvest 32 cranberry",
+    "complete 1 breed collection"
+   ]
+  },
+  {
+   "level": 56,
+   "xp_to_next": 16715,
+   "fields": 70,
+   "crops": [
+    "turmeric"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "rare decorations",
+   "quest": [
+    "harvest 32 turmeric",
+    "make 5 turmeric milk",
+    "place a rare decoration"
+   ]
+  },
+  {
+   "level": 57,
+   "xp_to_next": 17440,
+   "fields": 71,
+   "crops": [
+    "blackberry"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "master orders",
+   "quest": [
+    "finish 3 master orders",
+    "harvest 32 blackberry",
+    "raise a farmhand to level 10"
+   ]
+  },
+  {
+   "level": 58,
+   "xp_to_next": 18185,
+   "fields": 72,
+   "crops": [
+    "dragon fruit"
+   ],
+   "area": "Wild Plains",
+   "area_cost": 162500,
+   "other": "Big cat",
+   "quest": [
+    "open Wild Plains",
+    "make 3 batches of savanna feed",
+    "attract a big cat"
+   ]
+  },
+  {
+   "level": 59,
+   "xp_to_next": 18955,
+   "fields": 73,
+   "crops": [
+    "grape"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "golden tool decorations",
+   "quest": [
+    "harvest 32 grape",
+    "fill 30 orders",
+    "complete 2 breed collections"
+   ]
+  },
+  {
+   "level": 60,
+   "xp_to_next": null,
+   "fields": 74,
+   "crops": [
+    "moonflower"
+   ],
+   "area": null,
+   "area_cost": null,
+   "other": "farm statue, 10 Gems",
+   "quest": [
+    "harvest 40 moonflower",
+    "own one epic breed",
+    "build the farm statue"
+   ]
+  }
+ ]
+}

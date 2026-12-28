@@ -1,6 +1,7 @@
 package io.github.daabdullah.meadowfarm.game.farm
 
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.graphics.Pixmap
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.BitmapFont
@@ -21,10 +22,43 @@ class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Fl
         batch.draw(region, left, y - anchorY * scale, if (flip) -w else w, height * scale)
     }
 
+    /** Like [draw], but the top leans sideways by [lean] units while the ground point stays. */
+    fun drawLeaning(batch: Batch, x: Float, y: Float, lean: Float, scale: Float = 1f, flip: Boolean = false) {
+        val left = x - (if (flip) width - anchorX else anchorX) * scale
+        val right = left + width * scale
+        val bottom = y - anchorY * scale
+        val top = bottom + height * scale
+        val below = -lean * anchorY / (height - anchorY)
+        val u = if (flip) region.u2 else region.u
+        val u2 = if (flip) region.u else region.u2
+        corner(0, left + below, bottom, batch.packedColor, u, region.v2)
+        corner(5, left + lean, top, batch.packedColor, u, region.v)
+        corner(10, right + lean, top, batch.packedColor, u2, region.v)
+        corner(15, right + below, bottom, batch.packedColor, u2, region.v2)
+        batch.draw(region.texture, CORNERS, 0, CORNERS.size)
+    }
+
+    private fun corner(at: Int, x: Float, y: Float, color: Float, u: Float, v: Float) {
+        CORNERS[at] = x
+        CORNERS[at + 1] = y
+        CORNERS[at + 2] = color
+        CORNERS[at + 3] = u
+        CORNERS[at + 4] = v
+    }
+
+    /** Stretches the image around its ground point. */
+    fun drawStretched(batch: Batch, x: Float, y: Float, scaleX: Float, scaleY: Float) =
+        batch.draw(region, x - anchorX * scaleX, y - anchorY * scaleY, width * scaleX, height * scaleY)
+
     /** Fits the image in a square around [centerX], [centerY]. */
     fun drawIcon(batch: Batch, centerX: Float, centerY: Float, size: Float) {
         val scale = size / maxOf(width, height)
         batch.draw(region, centerX - width * scale / 2f, centerY - height * scale / 2f, width * scale, height * scale)
+    }
+
+    private companion object {
+        /** Shared by all images, so drawing creates no objects. Drawing happens on one thread. */
+        val CORNERS = FloatArray(20)
     }
 }
 
@@ -36,7 +70,10 @@ class FarmImages : Disposable {
     private val images = HashMap<String, FarmImage>()
     private val patches = HashMap<String, NinePatch>()
 
-    val ground = Texture(Gdx.files.internal("farm/ground.jpg"), true).apply {
+    // 16-bit colours halve the memory of this very large picture.
+    val ground = Texture(
+        Gdx.files.internal(if (scale == 1f) "farm/ground_1x.jpg" else "farm/ground_1.5x.jpg"), Pixmap.Format.RGB565, true,
+    ).apply {
         setFilter(Texture.TextureFilter.MipMapLinearNearest, Texture.TextureFilter.Linear)
     }
 

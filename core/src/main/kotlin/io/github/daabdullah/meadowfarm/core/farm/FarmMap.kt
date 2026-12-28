@@ -16,11 +16,20 @@ class FarmMap(
     val yard: List<Float>,
     val buildings: List<Place>,
     val decorations: List<Place>,
-    /** Only used by the script that draws the ground. */
+    /** Animals that walk around the yard just for fun. */
+    val wanderers: List<Place>,
+    /** People who walk along a path, over and over. */
+    val walkers: List<Walker>,
+    /** Only used by the script that draws the ground, like [bare]. */
     val roads: List<List<List<Float>>>,
+    /** Spots without grass, as x, y and radius. */
+    val bare: List<List<Float>>,
 ) {
     @Serializable
     class Place(val id: String, val x: Float, val y: Float, val size: Float = 1f)
+
+    @Serializable
+    class Walker(val id: String, val path: List<List<Float>>)
 
     /** The plot at a grid position, or -1. */
     fun plotAt(gridX: Float, gridY: Float): Int {

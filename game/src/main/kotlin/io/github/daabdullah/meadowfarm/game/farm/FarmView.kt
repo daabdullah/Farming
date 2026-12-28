@@ -29,7 +29,10 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     private inner class Decoration(place: FarmMap.Place) : Thing(place.x, place.y) {
         private val image = images[place.id]
         private val size = place.size
-        override fun draw(batch: Batch) = image.draw(batch, x, y, size)
+        private val sway = SWAY[place.id.substringBefore('_')] ?: 0f
+        override fun draw(batch: Batch) {
+            if (sway == 0f) image.draw(batch, x, y, size) else image.drawLeaning(batch, x, y, sway * wind(x, y), size)
+        }
     }
 
     private inner class Fence(name: String, gridX: Float, gridY: Float) : Thing(gridX, gridY) {
@@ -55,7 +58,13 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
                 growth >= 0.35f -> youngCrops.getValue(crop)
                 else -> sprout
             }
-            image.draw(batch, x, y)
+            // Plants grow a little all the time, not only when the picture changes.
+            val size = when {
+                growth >= 1f -> 1f
+                growth >= 0.35f -> 0.86f + 0.14f * (growth - 0.35f) / 0.65f
+                else -> 0.9f + 0.1f * growth / 0.35f
+            }
+            image.drawLeaning(batch, x, y, (if (growth < 0.35f) 0.8f else 3.2f) * wind(x, y), size)
         }
 
         override fun drawSign(batch: Batch) {
@@ -72,28 +81,27 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         init {
             if (workshop != null) {
                 images.title.data.setScale(0.8f)
-                levelText.setText("Level ${workshop.level}", x - 100f, y + 62f, 200f, Align.center, false)
+                levelText.setText("Level ${workshop.level}", x - 100f, y + 68f + images.title.capHeight / 2f, 200f, Align.center, false)
                 images.title.data.setScale(1f)
             }
         }
 
         override fun draw(batch: Batch) {
-            if (!open) batch.setColor(0.62f, 0.62f, 0.62f, 1f)
             image.draw(batch, x, y)
-            batch.setColor(1f, 1f, 1f, 1f)
-            if (id == "bakery" && open && isWorking()) drawSmoke(batch)
+            if (id == "bakery" && open) drawSmoke(batch, if (isWorking()) 1f else 0.35f)
         }
 
         override fun drawSign(batch: Batch) {
             if (workshop == null) return
             if (!open) {
-                lockIcon.drawIcon(batch, x, y + 100f, 64f)
+                signPatch.draw(batch, x - 66f, y + 46f, 132f, 44f)
+                lockIcon.drawIcon(batch, x, y + 112f, 58f)
                 levelText.draw(batch)
                 return
             }
             val jobs = game.jobs(id)
             if (jobs.isNotEmpty() && game.isDone(jobs[0])) {
-                drawBubble(batch, itemIcons.getValue(jobs[0].recipe), x, y + image.height * 0.55f, 1.4f)
+                drawBubble(batch, itemIcons.getValue(jobs[0].recipe), x, y + image.height * 0.55f, 1.4f, ready = true)
             }
         }
 
@@ -102,20 +110,23 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
             return jobs.isNotEmpty() && !game.isDone(jobs[jobs.size - 1])
         }
 
-        private fun drawSmoke(batch: Batch) {
-            for (puff in 0 until 3) {
-                val t = (seconds * 0.35f + puff / 3f) % 1f
-                smoke.draw(batch, x + 65f + 26f * t, y + 274f + 70f * t, 0.5f + t)
+        private fun drawSmoke(batch: Batch, strength: Float) {
+            for (puff in 0 until 6) {
+                val t = (seconds * 0.16f + puff / 6f) % 1f
+                val light = strength * (1f - t) * minOf(1f, t * 8f)
+                batch.setColor(light, light, light, light)
+                smoke.draw(batch, x + 65f + 60f * t * t + 5f * MathUtils.sin(seconds + puff * 2f), y + 268f + 105f * t, 0.45f + 1.5f * t)
             }
+            batch.setColor(1f, 1f, 1f, 1f)
         }
     }
 
-    private inner class Chicken(val index: Int) : Thing(randomX(), randomY()) {
-        private val frames = Array(4) { images["${pictureOf(game.state.animals[index].breed)}_$it"] }
+    /** Walks to a random place in the yard, rests and walks on. */
+    private abstract inner class Wanderer(x: Float, y: Float, private val speed: Float) : Thing(x, y) {
         private var targetX = gridX
         private var targetY = gridY
-        private var rest = MathUtils.random(0f, 3f)
-        private var left = MathUtils.randomBoolean()
+        protected var rest = MathUtils.random(0f, 3f)
+        protected var left = MathUtils.randomBoolean()
 
         fun move(delta: Float) {
             if (rest > 0f) {
@@ -130,7 +141,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
             val dx = targetX - gridX
             val dy = targetY - gridY
             val distance = hypot(dx, dy)
-            val step = WALK_SPEED * delta
+            val step = speed * delta
             if (distance <= step) {
                 rest = MathUtils.random(1.5f, 5f)
             } else {
@@ -138,6 +149,10 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
                 gridY += dy / distance * step
             }
         }
+    }
+
+    private inner class Chicken(val index: Int) : Wanderer(randomX(), randomY(), 0.55f) {
+        private val frames = Array(4) { images["${pictureOf(game.state.animals[index].breed)}_$it"] }
 
         override fun draw(batch: Batch) {
             val frame = if (rest > 0f) {
@@ -151,9 +166,59 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         override fun drawSign(batch: Batch) {
             when (game.animalStatus(index)) {
                 AnimalStatus.HUNGRY -> drawBubble(batch, feedIcon, x, y + 40f, 0.8f)
-                AnimalStatus.READY -> drawBubble(batch, eggIcon, x, y + 40f, 0.95f)
+                AnimalStatus.READY -> drawBubble(batch, eggIcon, x, y + 40f, 0.95f, ready = true)
                 AnimalStatus.BUSY -> Unit
             }
+        }
+    }
+
+    /** The rooster and the chicks. They hop along. */
+    private inner class Visitor(place: FarmMap.Place) : Wanderer(place.x, place.y, if (place.id == "chick") 0.8f else 0.5f) {
+        private val image = images[place.id]
+        private val phase = place.x * 5f
+
+        override fun draw(batch: Batch) {
+            val walking = rest <= 0f
+            val swing = MathUtils.sin(seconds * 16f + phase)
+            val lean = if (walking) 2f * swing else 1.2f * MathUtils.sin(seconds * 2f + phase)
+            image.drawLeaning(batch, x, if (walking) y + 2f * abs(swing) else y, lean, 1f, left)
+        }
+    }
+
+    /** A person who walks along a path and stops now and then. */
+    private inner class Walker(place: FarmMap.Walker) : Thing(place.path[0][0], place.path[0][1]) {
+        private val image = images[place.id]
+        private val pathX = FloatArray(place.path.size) { place.path[it][0] }
+        private val pathY = FloatArray(place.path.size) { place.path[it][1] }
+        private val phase = gridX
+        private var next = 1
+        private var rest = 1f
+        private var right = false
+
+        fun move(delta: Float) {
+            if (rest > 0f) {
+                rest -= delta
+                return
+            }
+            val dx = pathX[next] - gridX
+            val dy = pathY[next] - gridY
+            right = dx - dy > 0f
+            val distance = hypot(dx, dy)
+            val step = 0.5f * delta
+            if (distance <= step) {
+                next = (next + 1) % pathX.size
+                rest = MathUtils.random(0.5f, 4f)
+            } else {
+                gridX += dx / distance * step
+                gridY += dy / distance * step
+            }
+        }
+
+        override fun draw(batch: Batch) {
+            val walking = rest <= 0f
+            val swing = MathUtils.sin(seconds * 7f + phase)
+            if (walking) image.drawLeaning(batch, x, y + 2.6f * abs(swing), 2.4f * swing, 1f, right)
+            else image.drawLeaning(batch, x, y, 1.2f * MathUtils.sin(seconds * 1.7f + phase), 1f, right)
         }
     }
 
@@ -179,6 +244,11 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     private val itemIcons = game.content.items.keys.associateWith { images["icon_$it"] }
     private val bubble = images["bubble"]
     private val smoke = images["smoke"]
+    private val glow = images["glow"]
+    private val cloudShadow = images["cloud_shadow"]
+    private val fallingLeaf = images["falling_leaf"]
+    private val butterflies = Array(6) { images[if (it % 2 == 0) "butterfly_a" else "butterfly_b"] }
+    private val signPatch = images.patch("ui_wood", 20)
     private val dropIcon = images["icon_drop"]
     private val lockIcon = images["icon_lock"]
     private val feedIcon = images["icon_poultry_feed"]
@@ -187,8 +257,16 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     private val plots = Array(map.plots.size) { CropPlot(it, map.plots[it][0], map.plots[it][1]) }
     private val buildings = Array(map.buildings.size) { map.buildings[it].let { b -> Building(b.id, b.x, b.y) } }
     private val chickens = Array(game.state.animals.size) { Chicken(it) }
+    private val visitors = Array(map.wanderers.size) { Visitor(map.wanderers[it]) }
+    private val walkers = Array(map.walkers.size) { Walker(map.walkers[it]) }
+    private val flowers = map.decorations.filter { it.id.startsWith("flowers") }
+    private val flowerX = FloatArray(flowers.size) { Iso.worldX(flowers[it].x, flowers[it].y) }
+    private val flowerY = FloatArray(flowers.size) { Iso.worldY(flowers[it].x, flowers[it].y) }
+    private val trees = map.decorations.filter { it.id.startsWith("tree") }
+    private val treeX = FloatArray(trees.size) { Iso.worldX(trees[it].x, trees[it].y) }
+    private val treeY = FloatArray(trees.size) { Iso.worldY(trees[it].x, trees[it].y) }
     private val things: Array<Thing> =
-        (plots.toList() + buildings + chickens + map.decorations.map { Decoration(it) } + fences())
+        (plots.toList() + buildings + chickens + visitors + walkers + map.decorations.map { Decoration(it) } + fences())
             .sortedBy { it.gridX + it.gridY }.toTypedArray()
     private val floating = Array(12) { FloatingText() }
     private var nextFloating = 0
@@ -208,7 +286,9 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     fun update(delta: Float) {
         seconds += delta
         for (chicken in chickens) chicken.move(delta)
-        // Only chickens move, so the list is almost sorted and this is very quick.
+        for (visitor in visitors) visitor.move(delta)
+        for (walker in walkers) walker.move(delta)
+        // Only a few things move, so the list is almost sorted and this is very quick.
         for (i in 1 until things.size) {
             val thing = things[i]
             val depth = thing.gridX + thing.gridY
@@ -228,7 +308,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     }
 
     // Called every frame: do not create objects here. The batch must already have begun.
-    fun draw(batch: Batch, camera: OrthographicCamera) {
+    fun draw(batch: Batch, camera: OrthographicCamera, showSigns: Boolean) {
         val halfWidth = camera.viewportWidth * camera.zoom / 2f + LARGEST_IMAGE / 2f
         val top = camera.position.y + camera.viewportHeight * camera.zoom / 2f + 130f
         val bottom = camera.position.y - camera.viewportHeight * camera.zoom / 2f - LARGEST_IMAGE
@@ -239,8 +319,46 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         for (thing in things) {
             if (abs(thing.x - camera.position.x) < halfWidth && thing.y < top && thing.y > bottom) thing.draw(batch)
         }
-        for (thing in things) thing.drawSign(batch)
+        drawFallingLeaves(batch)
+        drawButterflies(batch)
+        drawCloudShadows(batch)
+        if (showSigns) for (thing in things) thing.drawSign(batch)
         for (item in floating) if (item.left > 0f) item.text.draw(batch)
+    }
+
+    /** The wind between -1 and 1. It rolls over the farm in waves. */
+    private fun wind(x: Float, y: Float): Float =
+        0.7f * MathUtils.sin(seconds * 1.5f - x * 0.006f + y * 0.004f) + 0.3f * MathUtils.sin(seconds * 3.7f + x * 0.03f)
+
+    private fun drawButterflies(batch: Batch) {
+        for (i in butterflies.indices) {
+            val home = i * 3 % flowerX.size
+            val t = seconds * 0.45f + i * 7f
+            val x = flowerX[home] + 62f * MathUtils.sin(t) + 18f * MathUtils.sin(t * 2.7f)
+            val y = flowerY[home] + 34f + 24f * MathUtils.sin(t * 1.6f + 1f) + 5f * MathUtils.sin(seconds * 7f + i)
+            butterflies[i].drawStretched(batch, x, y, 0.25f + 0.65f * abs(MathUtils.sin(seconds * 11f + i)), 0.9f)
+        }
+    }
+
+    private fun drawFallingLeaves(batch: Batch) {
+        for (i in 0 until 9) {
+            val time = seconds * 0.13f + i * 0.37f
+            val t = time % 1f
+            val tree = (time.toInt() * 5 + i * 11) % treeX.size
+            val light = minOf(1f, (1f - t) * 6f, t * 8f)
+            batch.setColor(light, light, light, light)
+            val x = treeX[tree] + 20f * MathUtils.sin(i * 2f) + 70f * t + 14f * MathUtils.sin(seconds * 2.2f + i)
+            fallingLeaf.drawStretched(batch, x, treeY[tree] + 95f * (1f - t), 0.9f * MathUtils.sin(seconds * 2.8f + i), 0.9f)
+        }
+        batch.setColor(1f, 1f, 1f, 1f)
+    }
+
+    private fun drawCloudShadows(batch: Batch) {
+        val span = area.width + 1000f
+        for (i in 0 until 3) {
+            val x = area.x - 500f + (seconds * 17f + i * span / 3f) % span
+            cloudShadow.drawStretched(batch, x, area.y + area.height * (0.25f + 0.27f * i), 8.5f, 4.2f)
+        }
     }
 
     fun showText(text: String, x: Float, y: Float) {
@@ -290,8 +408,9 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         return best?.id
     }
 
-    private fun drawBubble(batch: Batch, icon: FarmImage, x: Float, y: Float, scale: Float = 1f) {
+    private fun drawBubble(batch: Batch, icon: FarmImage, x: Float, y: Float, scale: Float = 1f, ready: Boolean = false) {
         val lifted = y + 3f * MathUtils.sin(seconds * 3f + x)
+        if (ready) glow.drawIcon(batch, x, lifted + 26f * scale, (84f + 10f * MathUtils.sin(seconds * 4f)) * scale)
         bubble.draw(batch, x, lifted, scale)
         icon.drawIcon(batch, x, lifted + 26f * scale, 30f * scale)
     }
@@ -308,7 +427,9 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         const val GROUND_HEIGHT = 1280f
         val GRASS = Color(0.576f, 0.643f, 0.255f, 1f)
         private const val LARGEST_IMAGE = 540f
-        private const val WALK_SPEED = 0.55f
+
+        /** How far the top of a plant leans in the wind. */
+        private val SWAY = mapOf("tree" to 4.5f, "bush" to 1.6f, "sunflowers" to 3.5f, "flowers" to 1.8f, "tuft" to 1.8f)
         private const val PECK_FRAME = 3
         private val WALK_FRAMES = intArrayOf(0, 1, 0, 2)
     }
