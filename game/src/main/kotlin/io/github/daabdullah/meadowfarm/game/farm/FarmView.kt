@@ -241,7 +241,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     private val wildSoil = images["soil_wild"]
     private val plowedSoil = images["soil_plowed"]
     private val wetSoil = images["soil_wet"]
-    private val sprouts = game.content.crops.keys.associateWith { images["${it}_young"] }
+    private val sprouts = game.content.crops.keys.associateWith { images[if ("${it}_young" in images) "${it}_young" else "crop_young"] }
     private val youngCrops = game.content.crops.keys.associateWith { images["${it}_mid"] }
     private val ripeCrops = game.content.crops.keys.associateWith { images["${it}_ripe"] }
     private val itemIcons = game.content.items.keys.associateWith { images["icon_$it"] }

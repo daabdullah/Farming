@@ -1,7 +1,17 @@
 {
   "crops": {
     "wheat": { "harvest": 3, "xp": 2 },
-    "corn": { "harvest": 3, "xp": 4 }
+    "corn": { "harvest": 3, "xp": 4 },
+    "radish": { "harvest": 3, "xp": 1 },
+    "alfalfa": { "harvest": 3, "xp": 1 },
+    "carrot": { "harvest": 3, "xp": 1 },
+    "lettuce": { "harvest": 3, "xp": 1 },
+    "strawberry": { "harvest": 3, "xp": 2 },
+    "pea": { "harvest": 3, "xp": 1 },
+    "oats": { "harvest": 3, "xp": 1 },
+    "turnip": { "harvest": 3, "xp": 1 },
+    "tomato": { "harvest": 3, "xp": 2 },
+    "onion": { "harvest": 3, "xp": 2 }
   },
   "animals": {
     "chicken": { "xp": 3 }
@@ -18,6 +28,16 @@
   "names": {
     "wheat": "Wheat",
     "corn": "Corn",
+    "radish": "Radish",
+    "alfalfa": "Alfalfa",
+    "carrot": "Carrot",
+    "lettuce": "Lettuce",
+    "strawberry": "Strawberry",
+    "pea": "Pea",
+    "oats": "Oats",
+    "turnip": "Turnip",
+    "tomato": "Tomato",
+    "onion": "Onion",
     "egg": "Egg",
     "poultry_feed": "Poultry feed",
     "bread": "Bread",

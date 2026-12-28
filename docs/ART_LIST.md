@@ -1,6 +1,6 @@
 # Art list
 
-Pictures the game needs, in the style of the four new design pictures. Set A is in the game. Set B is needed next.
+Pictures the game needs, in the style of the four new design pictures. Sets A and B have arrived. The list for levels 11 to 20 comes next.
 
 ## Rules for every picture
 
@@ -33,7 +33,11 @@ Give the generator one of the design pictures as a style reference each time, so
 
 **Icons (13):** `icon_wheat`, `icon_corn`, `icon_egg`, `icon_poultry_feed` (sack), `icon_bread`, `icon_corn_muffin`, `icon_coin` (star or leaf on it, no money sign), `icon_gem`, `icon_shovel`, `icon_watering_can`, `icon_sickle`, `icon_lock`, `icon_storage` (crate)
 
-## Set B: needed next, for levels 2 to 10
+## Set B: received (70 pictures), for levels 2 to 10
+
+All pieces are cut out and stored in `tools/parts`. The ten crops are in the game. The other pictures wait for the feature that needs them.
+
+`radish`, `carrot`, `lettuce`, `turnip`, `onion` and `pea` arrived with the same picture for half and ripe. The half-grown version was made from the ripe one: roots hidden, or the plants smaller.
 
 **Crop icons (10):** `icon_radish`, `icon_alfalfa`, `icon_carrot`, `icon_lettuce`, `icon_strawberry`, `icon_pea`, `icon_oats`, `icon_turnip`, `icon_tomato`, `icon_onion`
 

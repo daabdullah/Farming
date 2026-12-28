@@ -27,7 +27,7 @@ sealed interface Window {
 
     /** Asks before Gems are spent. */
     data class ConfirmGems(val timer: FarmTimer, val back: Window?) : Window
-    data class LevelUp(val level: Int, val gems: Int) : Window
+    data class LevelUp(val level: Int, val gems: Int, val from: Int) : Window
     data class Message(val text: String) : Window
     data object Menu : Window
 }
@@ -54,10 +54,9 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
     private var bottom = 0f
     private var shownSecond = -1L
 
-    private val tools: List<Pair<Tool, String>> =
-        listOf(Tool.Plow to "icon_plow") +
-            game.content.crops.keys.map { Tool.Seed(it) to "icon_$it" } +
-            listOf(Tool.Water to "icon_water", Tool.Harvest to "icon_harvest")
+    /** The first seed in the toolbar and the page of the market. */
+    private var firstSeed = 0
+    private var marketPage = 0
 
     var tool: Tool? = null
         private set
@@ -71,6 +70,9 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         private set
 
     fun open(next: Window?) {
+        if (next == Window.Market && window != Window.Market) marketPage = 0
+        // The newest seeds come into view.
+        if (next is Window.LevelUp) firstSeed = game.content.crops.size
         window = next
         refresh()
     }
@@ -176,12 +178,21 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         squareButton("icon_storage", 50f, right - 144f) { open(Window.Market) }
         squareButton("ui_gear", 46f, right - 68f) { open(Window.Menu) }
 
-        // Tools
-        val width = tools.size * (SLOT + 8f) + 20f
+        // Tools. Arrows beside the seeds show the others when there are many.
+        val seeds = game.openCrops()
+        firstSeed = firstSeed.coerceIn(0, maxOf(0, seeds.size - SEEDS_SHOWN))
+        val lastSeed = minOf(seeds.size, firstSeed + SEEDS_SHOWN)
+        val arrows = seeds.size > SEEDS_SHOWN
+        val tools = listOf(Tool.Plow to "icon_plow") +
+            seeds.subList(firstSeed, lastSeed).map { Tool.Seed(it.id) to "icon_${it.id}" } +
+            listOf(Tool.Water to "icon_water", Tool.Harvest to "icon_harvest")
+        val width = tools.size * (SLOT + 8f) + 20f + if (arrows) 2 * ARROW else 0f
         val start = (viewport.worldWidth - width) / 2f
         box("ui_glass", start, bottom, width, TOOLBAR_HEIGHT)
         tools.forEachIndexed { index, (option, icon) ->
-            val x = start + 14f + index * (SLOT + 8f)
+            var x = start + 14f + index * (SLOT + 8f)
+            if (arrows && index > 0) x += ARROW
+            if (arrows && index > SEEDS_SHOWN) x += ARROW
             box(if (option == tool) "ui_slot_on" else "ui_slot", x, bottom + 12f, SLOT, SLOT)
             icon(icon, x + SLOT / 2f, bottom + 12f + SLOT * 0.62f, 60f)
             val label = when (option) {
@@ -198,6 +209,19 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
             }
             touchArea(x, bottom, SLOT + 8f, TOOLBAR_HEIGHT) { press(option) }
         }
+        if (arrows) {
+            seedArrow("<", start + 14f + SLOT + 8f, firstSeed > 0, -SEEDS_SHOWN)
+            seedArrow(">", start + 14f + (SEEDS_SHOWN + 1) * (SLOT + 8f) + ARROW, lastSeed < seeds.size, SEEDS_SHOWN)
+        }
+    }
+
+    private fun UiLayer.seedArrow(label: String, x: Float, enabled: Boolean, move: Int) {
+        button(label, x, bottom + 12f, ARROW - 8f, SLOT, enabled) {
+            firstSeed += move
+            buildBars()
+        }
+        // A finger that misses the arrow must not plow the field behind it.
+        if (!enabled) touchArea(x, bottom, ARROW, TOOLBAR_HEIGHT) {}
     }
 
     private fun UiLayer.amount(icon: String, value: String, x: Float, width: Float) {
@@ -298,11 +322,19 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
     }
 
     private fun buildMarket() = with(windowLayer) {
-        val items = game.content.items.values.toList()
-        val rows = (items.size + 2) / 3
+        val all = game.marketItems()
+        val pages = (all.size + MARKET_PAGE - 1) / MARKET_PAGE
+        marketPage = marketPage.coerceIn(0, pages - 1)
+        val items = all.drop(marketPage * MARKET_PAGE).take(MARKET_PAGE)
+        val rows = 2
         val w = 1010f
         val h = 100f + rows * 206f
         val (x, y) = frame("Market stall", w, h)
+        if (pages > 1) {
+            button("<", x - 84f, y + h / 2f - 45f, 72f, 90f, marketPage > 0) { turnMarket(-1) }
+            button(">", x + w + 12f, y + h / 2f - 45f, 72f, 90f, marketPage < pages - 1) { turnMarket(1) }
+            text("${marketPage + 1} / $pages", x, y + 32f, 0.56f, w, Align.center, UiLayer.SOFT_INK)
+        }
         items.forEachIndexed { index, item ->
             val cardX = x + 28f + index % 3 * 320f
             val cardY = y + h - 252f - index / 3 * 206f
@@ -316,6 +348,11 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
             button("SELL 1", cardX + 14f, cardY + 14f, 138f, 58f, owned > 0) { actions.sell(item.id, 1) }
             button("SELL ALL", cardX + 160f, cardY + 14f, 138f, 58f, owned > 0) { actions.sell(item.id, owned) }
         }
+    }
+
+    private fun turnMarket(by: Int) {
+        marketPage += by
+        buildWindow()
     }
 
     private fun buildTimer(timer: FarmTimer) = with(windowLayer) {
@@ -344,7 +381,10 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
     }
 
     private fun buildLevelUp(levelUp: Window.LevelUp) = with(windowLayer) {
-        val opened = game.content.workshops.values.filter { it.level == levelUp.level }
+        // Picture and name of everything that opened
+        val levels = levelUp.from + 1..levelUp.level
+        val opened = game.content.workshops.values.filter { it.level in levels }.map { Triple(it.id, it.name, 122f) } +
+            levels.flatMap { game.content.newCrops(it) }.map { Triple("icon_${it.id}", game.content.item(it.id).name, 100f) }
         val w = 700f
         val h = 380f
         val x = (viewport.worldWidth - w) / 2f
@@ -360,18 +400,18 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
         for ((image, place) in PARTY) icon(image, center + place[0], y + h + place[1], place[2])
         text("You reached level ${levelUp.level}! Your rewards:", x, y + h - 108f, 0.68f, w, Align.center)
 
-        // One card for the Gems and one for each new building
+        // One card for the Gems and one for each new building or crop
         val step = CARD_WIDTH + 18f
         var cardX = center - (step * (opened.size + 1) - 18f) / 2f
         val cardY = y + 62f
         box("ui_card_violet", cardX, cardY, CARD_WIDTH, CARD_HEIGHT)
         icon("icon_gem", cardX + CARD_WIDTH / 2f, cardY + 108f, 92f)
         text("+${levelUp.gems} ${plural(levelUp.gems)}", cardX, cardY + 28f, 0.74f, CARD_WIDTH, Align.center)
-        for (workshop in opened) {
+        for ((image, name, size) in opened) {
             cardX += step
             box("ui_card_gold", cardX, cardY, CARD_WIDTH, CARD_HEIGHT)
-            icon(workshop.id, cardX + CARD_WIDTH / 2f, cardY + 108f, 122f)
-            text(workshop.name, cardX, cardY + 28f, 0.74f, CARD_WIDTH, Align.center)
+            icon(image, cardX + CARD_WIDTH / 2f, cardY + 108f, size)
+            text(name, cardX, cardY + 28f, 0.74f, CARD_WIDTH, Align.center)
             icon("ui_new", cardX + 30f, cardY + CARD_HEIGHT - 14f, 76f)
             text("NEW!", cardX - 8f, cardY + CARD_HEIGHT - 14f, 0.5f, 70f, Align.center, outlined = true)
         }
@@ -411,6 +451,9 @@ class FarmUi(private val game: FarmGame, images: FarmImages, private val actions
     private companion object {
         const val SLOT = 88f
         const val TOOLBAR_HEIGHT = 112f
+        const val SEEDS_SHOWN = 6
+        const val ARROW = 52f
+        const val MARKET_PAGE = 6
         const val CARD_WIDTH = 178f
         const val CARD_HEIGHT = 180f
 

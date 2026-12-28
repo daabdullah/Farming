@@ -102,6 +102,9 @@ class GameContent(
 
     fun item(id: String): Item = requireNotNull(items[id]) { "Unknown item: $id" }
     fun crop(id: String): Crop = requireNotNull(crops[id]) { "Unknown crop: $id" }
+    /** The crops that open at [level], in the order of the design. */
+    fun newCrops(level: Int): List<Crop> = crops.values.filter { it.level == level }
+
     fun animal(id: String): AnimalType = requireNotNull(animals[id]) { "Unknown animal: $id" }
     fun workshop(id: String): Workshop = requireNotNull(workshops[id]) { "Unknown workshop: $id" }
     fun recipe(id: String): Recipe = requireNotNull(recipes[id]) { "Unknown recipe: $id" }

@@ -85,12 +85,15 @@ class FarmImages : Disposable {
 
     init {
         for (region in atlas.regions) {
+            // In hundredths of a unit, because the atlas only holds whole numbers.
             val anchor = requireNotNull(region.findValue("anchor")) { "No anchor for ${region.name}" }
-            images[region.name] = FarmImage(region, scale, anchor[0].toFloat(), anchor[1].toFloat())
+            images[region.name] = FarmImage(region, scale, anchor[0] / 100f, anchor[1] / 100f)
         }
     }
 
     operator fun get(name: String): FarmImage = requireNotNull(images[name]) { "Missing image: $name" }
+
+    operator fun contains(name: String) = name in images
 
     /** A stretchable box. [corner] is the size of the corners that keep their shape. */
     fun patch(name: String, corner: Int): NinePatch = patches.getOrPut(name) {

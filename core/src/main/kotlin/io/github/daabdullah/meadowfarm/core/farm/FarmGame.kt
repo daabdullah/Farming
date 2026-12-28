@@ -60,6 +60,13 @@ class FarmGame(val content: GameContent, val state: GameState) {
         return 1f - plotMillisLeft(plot).toFloat() / (crop.growSeconds * 1000L)
     }
 
+    /** The crops the player may plant. */
+    fun openCrops(): List<Crop> = content.crops.values.filter { it.level <= state.level }
+
+    /** Everything the market shows: crops that are still locked are left out unless the player has some. */
+    fun marketItems(): List<Item> =
+        content.items.values.filter { item -> count(item.id) > 0 || (content.crops[item.id]?.level ?: 0) <= state.level }
+
     fun plow(index: Int): Boolean {
         if (plotStatus(index) != PlotStatus.WILD) return false
         state.plots[index].plowed = true

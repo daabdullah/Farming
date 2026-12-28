@@ -304,6 +304,14 @@ def single(c, name, shadow, size):
     c.put(name, 0, 0, size)
 
 
+def sprouts(c):
+    """Rows of small plants, for every crop without its own picture of young plants."""
+    for i in range(4):
+        for j in range(4):
+            x, y = P((i - 1.5) * .46, (j - 1.5) * .46)
+            c.put("seedling", x, y + 3, c.rng.choice((.9, 1, 1.1)), flip=c.rng.random() < .5)
+
+
 # Fields
 
 def patch(c, base, dark, light, rows):
@@ -442,6 +450,9 @@ def picture(result, scale, name, part, size):
     result[name] = (Image.frombytes("RGBA", small.size, small.tobytes()), (0, 0))
 
 
+NEW_CROPS = ("radish", "alfalfa", "carrot", "lettuce", "strawberry", "pea", "oats", "turnip", "tomato", "onion")
+
+
 def images(scale):
     result = {}
 
@@ -469,6 +480,10 @@ def images(scale):
                  "tree", "tree_b", "tree_c", "bush", "bush_pink", "bush_white", "sunflowers", "fence_x", "fence_y",
                  "wheat_young", "wheat_mid", "wheat_ripe", "corn_young", "corn_mid", "corn_ripe"):
         alone(build, name, None)
+    for crop in NEW_CROPS:
+        alone(build, f"{crop}_mid", None)
+        alone(build, f"{crop}_ripe", None)
+    build("crop_young", sprouts, 132, 132, 90, 68)
     for name, size, room in (("leghorn", 1, (27, 33, 52, 8)), ("rhode_island_red", 1, (27, 33, 52, 8)), ("rooster", 1.15, (34, 44, 72, 8)), ("chick", .55, (14, 17, 32, 5))):
         for frame in range(WALK + 3):
             build(f"{name}_{frame}", bird, *room, name, frame, size, fine=4)
@@ -486,7 +501,7 @@ def images(scale):
     grow("flowers_white", flowers, 28, 28, 30, 8, 3, ["#FFFFFF", "#FFF3D0", "#FFE56B"])
     grow("tuft", tuft, 18, 18, 20, 4, 4)
 
-    for name in ("wheat", "corn", "egg", "poultry_feed", "bread", "corn_muffin", "coin", "gem", "plow", "water", "harvest", "lock", "storage", "drop"):
+    for name in ("wheat", "corn", "egg", "poultry_feed", "bread", "corn_muffin", "coin", "gem", "plow", "water", "harvest", "lock", "storage", "drop", *NEW_CROPS):
         picture(result, scale, f"icon_{name}", f"icon_{name}", .92)
     stone = Image.open(PARTS / "icon_rock.png")
     picture(result, scale, "rock", "icon_rock", .5)
@@ -532,7 +547,7 @@ def pack(images, width, height):
     return places
 
 
-# Pictures for menus and signs have their own page, so both pages stay small.
+# Pictures for menus and signs have their own page, and so do the crops, so all pages stay small.
 MENU = ("ui_", "icon_", "logo", "sparkle", "confetti", "bubble", "glow", "white")
 MENU_SIZES = [(1024, 512), (1024, 1024), (2048, 1024)]
 
@@ -540,8 +555,10 @@ MENU_SIZES = [(1024, 512), (1024, 1024), (2048, 1024)]
 def write_atlas(label, scale):
     drawn = images(scale)
     menu = {name for name in drawn if name.startswith(MENU)}
+    crops = {name for name in drawn if name.endswith(("_young", "_mid", "_ripe"))}
     lines = []
-    for file, names, sizes in ((f"farm_{label}.png", drawn.keys() - menu, PAGE_SIZES), (f"menu_{label}.png", menu, MENU_SIZES)):
+    for file, names, sizes in ((f"farm_{label}.png", drawn.keys() - menu - crops, PAGE_SIZES), (f"crops_{label}.png", crops, PAGE_SIZES),
+                               (f"menu_{label}.png", menu, MENU_SIZES)):
         for width, height in sizes:
             places = pack({name: drawn[name][0] for name in names}, width, height)
             if places:
@@ -557,7 +574,7 @@ def write_atlas(label, scale):
             if name == "white":  # stay away from the soft edge
                 lines += [name, f"bounds:{x + 2},{y + 2},4,4", "anchor:0,0"]
             else:
-                lines += [name, f"bounds:{x},{y},{image.width},{image.height}", f"anchor:{anchor[0]},{anchor[1]}"]
+                lines += [name, f"bounds:{x},{y},{image.width},{image.height}", f"anchor:{round(anchor[0] * 100)},{round(anchor[1] * 100)}"]  # hundredths: libGDX only reads whole numbers
         lines.append("")
         page.save(OUT / file, optimize=True)
         print(f"{file}: {width}x{height}, {len(places)} images")

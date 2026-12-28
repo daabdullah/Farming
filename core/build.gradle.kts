@@ -24,5 +24,7 @@ dependencies {
 }
 
 tasks.test {
+    // FarmPicturesTest reads the picture lists.
+    inputs.dir("../android/src/main/assets/farm")
     useJUnitPlatform()
 }

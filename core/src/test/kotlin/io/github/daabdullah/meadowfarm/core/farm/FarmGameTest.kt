@@ -67,6 +67,45 @@ class FarmGameTest {
         for (crop in content.crops.values) assertTrue(content.item(crop.id).sellPrice * crop.harvest > crop.seedCost)
     }
 
+    // Crops that open with the level
+
+    @Test
+    fun everyLevelUpToTenHasItsCrops() {
+        val opened = (1..10).map { level -> content.newCrops(level).map { it.id } }
+        assertEquals(
+            listOf(
+                listOf("wheat", "corn"), listOf("radish"), listOf("alfalfa"), listOf("carrot"), listOf("lettuce"),
+                listOf("strawberry"), listOf("pea"), listOf("oats"), listOf("turnip"), listOf("tomato", "onion"),
+            ),
+            opened,
+        )
+    }
+
+    @Test
+    fun onlySeedsOfReachedLevelsAreOffered() {
+        assertEquals(listOf("wheat", "corn"), game.openCrops().map { it.id })
+        state.level = 3
+        assertEquals(listOf("wheat", "corn", "radish", "alfalfa"), game.openCrops().map { it.id })
+    }
+
+    @Test
+    fun aCropCannotBePlantedBeforeItsLevel() {
+        game.plow(0)
+        assertFalse(game.plant(0, "radish"))
+        assertEquals(200, state.coins)
+        state.level = 2
+        assertTrue(game.plant(0, "radish"))
+    }
+
+    @Test
+    fun theMarketHidesLockedCropsUnlessThePlayerHasSome() {
+        val shown = game.marketItems().map { it.id }
+        assertTrue("wheat" in shown && "egg" in shown && "bread" in shown)
+        assertFalse("tomato" in shown)
+        give("tomato", 1)
+        assertTrue("tomato" in game.marketItems().map { it.id })
+    }
+
     // Growth
 
     @Test

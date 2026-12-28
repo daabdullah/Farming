@@ -359,7 +359,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
         session.save()
         val state = game.state
         if (before != null && state.level > before.level) {
-            ui.open(Window.LevelUp(state.level, state.gems - before.gems))
+            ui.open(Window.LevelUp(state.level, state.gems - before.gems, before.level))
         } else {
             ui.refresh()
         }
