@@ -1,13 +1,16 @@
 # CLAUDE.md
 
-Read docs/GAME_DESIGN.md before gameplay work. docs/content.json holds the exact numbers; load game content from it and never retype numbers in code. If a prompt mentions GAME_PLAN, PROGRESSION or SYSTEMS, use GAME_DESIGN.md.
+Read docs/GAME_DESIGN.md before gameplay work. docs/content.json holds the exact numbers; load content from it and never retype numbers in code. If a prompt mentions GAME_PLAN, PROGRESSION or SYSTEMS, use GAME_DESIGN.md.
 
 ## Game
 - Original offline 2D isometric farming game for Android.
 - Never use FarmVille names, characters or art.
 - Everything works in airplane mode.
-- No ads in any release.
+- No ads, no internet permission, no real-money purchases.
 - Crops and animals never die.
+- Farmhands unlock strictly in order. There are no pigs. Special animals are befriended, not bred, and give goods. No animal is ever harmed.
+- Prices stay low. A casual player should afford new land within about a day of unlocking it. Never raise a price without asking me.
+- A main quest becomes active only when every feature it needs exists.
 
 ## Technology
 - Kotlin + libGDX 1.14.2. No KTX, no React Native, no Godot.

@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 3,
  "crops": {
   "wheat": {
    "level": 1,
@@ -380,7 +380,7 @@
    "minutes": 240,
    "seed_cost": 6,
    "price": 22,
-   "sapling_cost": 600,
+   "sapling_cost": 300,
    "yield": 3
   },
   "orange": {
@@ -388,7 +388,7 @@
    "minutes": 300,
    "seed_cost": 7,
    "price": 27,
-   "sapling_cost": 720,
+   "sapling_cost": 360,
    "yield": 3
   },
   "banana": {
@@ -396,7 +396,7 @@
    "minutes": 240,
    "seed_cost": 7,
    "price": 23,
-   "sapling_cost": 760,
+   "sapling_cost": 380,
    "yield": 3
   },
   "lemon": {
@@ -404,7 +404,7 @@
    "minutes": 360,
    "seed_cost": 7,
    "price": 31,
-   "sapling_cost": 800,
+   "sapling_cost": 400,
    "yield": 3
   },
   "peach": {
@@ -412,7 +412,7 @@
    "minutes": 480,
    "seed_cost": 12,
    "price": 44,
-   "sapling_cost": 1400,
+   "sapling_cost": 700,
    "yield": 3
   },
   "mango": {
@@ -420,7 +420,7 @@
    "minutes": 480,
    "seed_cost": 13,
    "price": 45,
-   "sapling_cost": 1520,
+   "sapling_cost": 760,
    "yield": 3
   },
   "cocoa": {
@@ -428,7 +428,7 @@
    "minutes": 720,
    "seed_cost": 17,
    "price": 65,
-   "sapling_cost": 1920,
+   "sapling_cost": 960,
    "yield": 3
   },
   "coffee_bean": {
@@ -436,7 +436,7 @@
    "minutes": 720,
    "seed_cost": 18,
    "price": 66,
-   "sapling_cost": 2120,
+   "sapling_cost": 1060,
    "yield": 3
   }
  },
@@ -447,7 +447,7 @@
    "minutes": 20,
    "feed": "poultry_feed",
    "price": 10,
-   "first_price": 50,
+   "first_price": 30,
    "breeds": [
     "Leghorn",
     "Rhode Island Red",
@@ -463,7 +463,7 @@
    "minutes": 60,
    "feed": "livestock_feed",
    "price": 25,
-   "first_price": 250,
+   "first_price": 150,
    "breeds": [
     "Holstein",
     "Jersey",
@@ -479,7 +479,7 @@
    "minutes": 120,
    "feed": "herd_feed",
    "price": 45,
-   "first_price": 450,
+   "first_price": 270,
    "breeds": [
     "Merino",
     "Suffolk",
@@ -495,7 +495,7 @@
    "minutes": 90,
    "feed": "herd_feed",
    "price": 35,
-   "first_price": 600,
+   "first_price": 360,
    "breeds": [
     "Saanen",
     "Alpine",
@@ -505,20 +505,20 @@
     "Nigerian Dwarf"
    ]
   },
-  "pig": {
+  "horse": {
    "level": 16,
-   "product": "truffle",
-   "minutes": 240,
-   "feed": "pig_feed",
-   "price": 90,
-   "first_price": 800,
+   "product": "horsehair",
+   "minutes": 150,
+   "feed": "livestock_feed",
+   "price": 60,
+   "first_price": 480,
    "breeds": [
-    "Yorkshire",
-    "Duroc",
-    "Hampshire",
-    "Berkshire",
-    "Kunekune",
-    "Mangalica"
+    "Quarter Horse",
+    "Morgan",
+    "Appaloosa",
+    "Clydesdale",
+    "Friesian",
+    "Akhal-Teke"
    ]
   },
   "rabbit": {
@@ -527,7 +527,7 @@
    "minutes": 180,
    "feed": "rabbit_feed",
    "price": 70,
-   "first_price": 1100,
+   "first_price": 660,
    "breeds": [
     "English Angora",
     "French Angora",
@@ -543,7 +543,7 @@
    "minutes": 120,
    "feed": "poultry_feed",
    "price": 50,
-   "first_price": 1550,
+   "first_price": 930,
    "breeds": [
     "Pekin",
     "Khaki Campbell",
@@ -559,7 +559,7 @@
    "minutes": 240,
    "feed": "poultry_feed",
    "price": 95,
-   "first_price": 1700,
+   "first_price": 1020,
    "breeds": [
     "Embden",
     "Toulouse",
@@ -569,13 +569,29 @@
     "Sebastopol"
    ]
   },
+  "camel": {
+   "level": 38,
+   "product": "camel_milk",
+   "minutes": 240,
+   "feed": "savanna_feed",
+   "price": 120,
+   "first_price": 1140,
+   "breeds": [
+    "Bikaneri",
+    "Jaisalmeri",
+    "Kachchhi",
+    "Majaheem",
+    "Bactrian",
+    "Kalmyk"
+   ]
+  },
   "alpaca": {
    "level": 42,
    "product": "alpaca_fleece",
    "minutes": 360,
    "feed": "herd_feed",
    "price": 140,
-   "first_price": 2100,
+   "first_price": 1260,
    "breeds": [
     "Huacaya White",
     "Huacaya Fawn",
@@ -591,7 +607,7 @@
    "minutes": 360,
    "feed": "herd_feed",
    "price": 145,
-   "first_price": 2300,
+   "first_price": 1380,
    "breeds": [
     "Classic",
     "Medium",
@@ -607,7 +623,7 @@
    "minutes": 180,
    "feed": "livestock_feed",
    "price": 80,
-   "first_price": 2450,
+   "first_price": 1470,
    "breeds": [
     "Murrah",
     "Nili-Ravi",
@@ -616,21 +632,187 @@
     "Mehsana",
     "Mediterranean"
    ]
+  }
+ },
+ "special_animals": {
+  "deer": {
+   "level": 13,
+   "product": "shed_antler",
+   "minutes": 240,
+   "feed": "forest_feed",
+   "price": 80,
+   "home": "Whispering Wood",
+   "types": [
+    "Spotted",
+    "Fallow",
+    "Sika",
+    "Red"
+   ],
+   "feed_to_befriend": [
+    5,
+    10,
+    20,
+    40
+   ]
   },
-  "horse": {
-   "level": 38,
-   "product": null,
-   "minutes": null,
-   "feed": "livestock_feed",
-   "price": null,
-   "first_price": 1900,
-   "breeds": [
-    "Quarter Horse",
-    "Morgan",
-    "Appaloosa",
-    "Clydesdale",
-    "Friesian",
-    "Akhal-Teke"
+  "squirrel": {
+   "level": 17,
+   "product": "hazelnut",
+   "minutes": 120,
+   "feed": "forest_feed",
+   "price": 50,
+   "home": "Whispering Wood",
+   "types": [
+    "Grey",
+    "Red",
+    "Fox",
+    "Black Giant"
+   ],
+   "feed_to_befriend": [
+    5,
+    10,
+    20,
+    40
+   ]
+  },
+  "fox": {
+   "level": 20,
+   "product": "truffle",
+   "minutes": 240,
+   "feed": "forest_feed",
+   "price": 90,
+   "home": "Whispering Wood",
+   "types": [
+    "Red",
+    "Silver",
+    "Fennec",
+    "Arctic"
+   ],
+   "feed_to_befriend": [
+    5,
+    10,
+    20,
+    40
+   ]
+  },
+  "owl": {
+   "level": 25,
+   "product": "silver_feather",
+   "minutes": 360,
+   "feed": "forest_feed",
+   "price": 110,
+   "home": "Whispering Wood",
+   "types": [
+    "Barn",
+    "Tawny",
+    "Great Horned",
+    "Snowy"
+   ],
+   "feed_to_befriend": [
+    5,
+    10,
+    20,
+    40
+   ]
+  },
+  "reindeer": {
+   "level": 28,
+   "product": "reindeer_milk",
+   "minutes": 180,
+   "feed": "cold_climate_feed",
+   "price": 85,
+   "home": "Old Oak Field",
+   "types": [
+    "Forest",
+    "Tundra",
+    "Mountain",
+    "Svalbard"
+   ],
+   "feed_to_befriend": [
+    5,
+    10,
+    20,
+    40
+   ]
+  },
+  "kangaroo": {
+   "level": 36,
+   "product": "wild_lime",
+   "minutes": 180,
+   "feed": "savanna_feed",
+   "price": 90,
+   "home": "Old Oak Field",
+   "types": [
+    "Eastern Grey",
+    "Red",
+    "Antilopine",
+    "Tree"
+   ],
+   "feed_to_befriend": [
+    5,
+    10,
+    20,
+    40
+   ]
+  },
+  "penguin": {
+   "level": 50,
+   "product": "smooth_pebble",
+   "minutes": 360,
+   "feed": "cold_climate_feed",
+   "price": 150,
+   "home": "Snow Shore",
+   "types": [
+    "Gentoo",
+    "Adelie",
+    "Rockhopper",
+    "Emperor"
+   ],
+   "feed_to_befriend": [
+    5,
+    10,
+    20,
+    40
+   ]
+  },
+  "bear": {
+   "level": 54,
+   "product": "wild_honey",
+   "minutes": 300,
+   "feed": "forest_feed",
+   "price": 140,
+   "home": "Bear Wood",
+   "types": [
+    "Black",
+    "Brown",
+    "Sun",
+    "Polar"
+   ],
+   "feed_to_befriend": [
+    5,
+    10,
+    20,
+    40
+   ]
+  },
+  "big_cat": {
+   "level": 58,
+   "product": "golden_whisker",
+   "minutes": 480,
+   "feed": "savanna_feed",
+   "price": 220,
+   "home": "Wild Plains",
+   "types": [
+    "Cheetah",
+    "Leopard",
+    "Lion",
+    "Bengal Tiger"
+   ],
+   "feed_to_befriend": [
+    5,
+    10,
+    20,
+    40
    ]
   }
  },
@@ -640,144 +822,236 @@
   "minutes": 240,
   "price": 90
  },
- "sanctuary": [
-  {
-   "family": "fox",
-   "level": 33,
-   "feed": "forest_feed",
-   "types": [
-    "Red",
-    "Silver",
-    "Fennec",
-    "Arctic"
-   ]
+ "fishing": {
+  "waters": {
+   "shallow": {
+    "level": 10,
+    "minutes": 15,
+    "bait": "simple_bait"
+   },
+   "river": {
+    "level": 12,
+    "minutes": 60,
+    "bait": "river_bait"
+   },
+   "deep": {
+    "level": 33,
+    "minutes": 240,
+    "bait": "deep_bait"
+   }
   },
-  {
-   "family": "deer",
-   "level": 36,
-   "feed": "forest_feed",
-   "types": [
-    "Spotted",
-    "Fallow",
-    "Sika",
-    "Red"
-   ]
+  "catch_per_trip": 3,
+  "rarity_weights": {
+   "common": 60,
+   "uncommon": 28,
+   "rare": 10,
+   "legendary": 2
   },
-  {
-   "family": "squirrel",
-   "level": 39,
-   "feed": "forest_feed",
-   "types": [
-    "Grey",
-    "Red",
-    "Fox",
-    "Black Giant"
-   ]
-  },
-  {
-   "family": "owl",
-   "level": 43,
-   "feed": "forest_feed",
-   "types": [
-    "Barn",
-    "Tawny",
-    "Great Horned",
-    "Snowy"
-   ]
-  },
-  {
-   "family": "kangaroo",
-   "level": 47,
-   "feed": "savanna_feed",
-   "types": [
-    "Eastern Grey",
-    "Red",
-    "Antilopine",
-    "Tree"
-   ]
-  },
-  {
-   "family": "penguin",
-   "level": 50,
-   "feed": "cold_climate_feed",
-   "types": [
-    "Gentoo",
-    "Adelie",
-    "Rockhopper",
-    "Emperor"
-   ]
-  },
-  {
-   "family": "bear",
-   "level": 54,
-   "feed": "cold_climate_feed",
-   "types": [
-    "Black",
-    "Brown",
-    "Sun",
-    "Polar"
-   ]
-  },
-  {
-   "family": "big_cat",
-   "level": 58,
-   "feed": "savanna_feed",
-   "types": [
-    "Cheetah",
-    "Leopard",
-    "Lion",
-    "Bengal Tiger"
-   ]
+  "fish": {
+   "puti": {
+    "level": 10,
+    "water": "shallow",
+    "price": 10,
+    "rarity": "common"
+   },
+   "tilapia": {
+    "level": 10,
+    "water": "shallow",
+    "price": 16,
+    "rarity": "common"
+   },
+   "mola": {
+    "level": 11,
+    "water": "shallow",
+    "price": 12,
+    "rarity": "common"
+   },
+   "crayfish": {
+    "level": 13,
+    "water": "shallow",
+    "price": 30,
+    "rarity": "uncommon"
+   },
+   "climbing_perch": {
+    "level": 15,
+    "water": "shallow",
+    "price": 26,
+    "rarity": "uncommon"
+   },
+   "tengra": {
+    "level": 17,
+    "water": "shallow",
+    "price": 36,
+    "rarity": "rare"
+   },
+   "rohu": {
+    "level": 12,
+    "water": "river",
+    "price": 40,
+    "rarity": "common"
+   },
+   "carp": {
+    "level": 14,
+    "water": "river",
+    "price": 36,
+    "rarity": "common"
+   },
+   "catla": {
+    "level": 18,
+    "water": "river",
+    "price": 50,
+    "rarity": "common"
+   },
+   "crab": {
+    "level": 19,
+    "water": "river",
+    "price": 55,
+    "rarity": "uncommon"
+   },
+   "pabda": {
+    "level": 21,
+    "water": "river",
+    "price": 62,
+    "rarity": "uncommon"
+   },
+   "prawn": {
+    "level": 23,
+    "water": "river",
+    "price": 75,
+    "rarity": "uncommon"
+   },
+   "trout": {
+    "level": 24,
+    "water": "river",
+    "price": 70,
+    "rarity": "uncommon"
+   },
+   "hilsa": {
+    "level": 26,
+    "water": "river",
+    "price": 140,
+    "rarity": "rare"
+   },
+   "boal": {
+    "level": 29,
+    "water": "river",
+    "price": 100,
+    "rarity": "uncommon"
+   },
+   "salmon": {
+    "level": 30,
+    "water": "river",
+    "price": 130,
+    "rarity": "rare"
+   },
+   "eel": {
+    "level": 33,
+    "water": "deep",
+    "price": 130,
+    "rarity": "common"
+   },
+   "chitol": {
+    "level": 35,
+    "water": "deep",
+    "price": 150,
+    "rarity": "common"
+   },
+   "pike": {
+    "level": 37,
+    "water": "deep",
+    "price": 165,
+    "rarity": "uncommon"
+   },
+   "giant_catfish": {
+    "level": 40,
+    "water": "deep",
+    "price": 180,
+    "rarity": "uncommon"
+   },
+   "sturgeon": {
+    "level": 45,
+    "water": "deep",
+    "price": 300,
+    "rarity": "rare"
+   },
+   "golden_mahseer": {
+    "level": 48,
+    "water": "deep",
+    "price": 340,
+    "rarity": "rare"
+   },
+   "arapaima": {
+    "level": 52,
+    "water": "deep",
+    "price": 420,
+    "rarity": "rare"
+   },
+   "moon_carp": {
+    "level": 57,
+    "water": "deep",
+    "price": 900,
+    "rarity": "legendary"
+   },
+   "silver_queen_hilsa": {
+    "level": 60,
+    "water": "deep",
+    "price": 1200,
+    "rarity": "legendary"
+   }
   }
- ],
+ },
  "workshops": {
   "feed_mill": {
    "level": 2,
-   "base_min": 5
+   "base_minutes": 5
   },
   "bakery": {
    "level": 4,
-   "base_min": 15
+   "base_minutes": 15
   },
   "dairy": {
    "level": 7,
-   "base_min": 20
+   "base_minutes": 20
   },
   "kitchen": {
    "level": 10,
-   "base_min": 30
+   "base_minutes": 30
   },
   "textile_mill": {
    "level": 14,
-   "base_min": 40
+   "base_minutes": 40
+  },
+  "river_grill": {
+   "level": 15,
+   "base_minutes": 30
   },
   "juice_bar": {
    "level": 18,
-   "base_min": 20
+   "base_minutes": 20
   },
   "sugar_mill": {
    "level": 31,
-   "base_min": 25
+   "base_minutes": 25
   },
   "preserves": {
    "level": 35,
-   "base_min": 60
+   "base_minutes": 60
   },
   "florist": {
    "level": 39,
-   "base_min": 45
+   "base_minutes": 45
   },
   "craft_studio": {
    "level": 43,
-   "base_min": 120
+   "base_minutes": 120
   },
   "ice_cream_parlour": {
    "level": 47,
-   "base_min": 60
+   "base_minutes": 60
   },
   "tea_house": {
    "level": 52,
-   "base_min": 30
+   "base_minutes": 30
   }
  },
  "recipes": {
@@ -817,18 +1091,6 @@
    "level": 8,
    "price": 6
   },
-  "pig_feed": {
-   "workshop": "feed_mill",
-   "ingredients": {
-    "barley": 2,
-    "corn": 1
-   },
-   "yield": 3,
-   "min_level": 0,
-   "minutes": 5,
-   "level": 15,
-   "price": 10
-  },
   "rabbit_feed": {
    "workshop": "feed_mill",
    "ingredients": {
@@ -844,38 +1106,74 @@
   "forest_feed": {
    "workshop": "feed_mill",
    "ingredients": {
-    "raspberry": 2,
-    "sunflower": 1
+    "cabbage": 2,
+    "carrot": 1
    },
    "yield": 3,
-   "min_level": 33,
+   "min_level": 13,
    "minutes": 5,
-   "level": 33,
-   "price": 24
-  },
-  "savanna_feed": {
-   "workshop": "feed_mill",
-   "ingredients": {
-    "sweet_potato": 2,
-    "millet": 1
-   },
-   "yield": 3,
-   "min_level": 46,
-   "minutes": 5,
-   "level": 46,
-   "price": 41
+   "level": 13,
+   "price": 11
   },
   "cold_climate_feed": {
    "workshop": "feed_mill",
    "ingredients": {
-    "millet": 2,
-    "peanut": 1
+    "oats": 2,
+    "turnip": 1
    },
    "yield": 3,
-   "min_level": 50,
+   "min_level": 28,
    "minutes": 5,
-   "level": 50,
-   "price": 36
+   "level": 28,
+   "price": 8
+  },
+  "savanna_feed": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "zucchini": 2,
+    "lettuce": 1
+   },
+   "yield": 3,
+   "min_level": 36,
+   "minutes": 5,
+   "level": 36,
+   "price": 18
+  },
+  "simple_bait": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "wheat": 1,
+    "corn": 1
+   },
+   "yield": 3,
+   "min_level": 10,
+   "minutes": 5,
+   "level": 10,
+   "price": 3
+  },
+  "river_bait": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "corn": 2,
+    "egg": 1
+   },
+   "yield": 3,
+   "min_level": 12,
+   "minutes": 5,
+   "level": 12,
+   "price": 7
+  },
+  "deep_bait": {
+   "workshop": "feed_mill",
+   "ingredients": {
+    "river_bait": 1,
+    "onion": 1
+   },
+   "yield": 3,
+   "min_level": 33,
+   "minutes": 7,
+   "level": 33,
+   "price": 7
   },
   "bread": {
    "workshop": "bakery",
@@ -939,6 +1237,67 @@
    "level": 28,
    "price": 148
   },
+  "hazelnut_cookie": {
+   "workshop": "bakery",
+   "ingredients": {
+    "hazelnut": 2,
+    "wheat": 2,
+    "egg": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 15,
+   "level": 17,
+   "price": 156
+  },
+  "barley_loaf": {
+   "workshop": "bakery",
+   "ingredients": {
+    "barley": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 15,
+   "level": 15,
+   "price": 46
+  },
+  "millet_flatbread": {
+   "workshop": "bakery",
+   "ingredients": {
+    "millet": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 15,
+   "level": 46,
+   "price": 117
+  },
+  "sweet_potato_pie": {
+   "workshop": "bakery",
+   "ingredients": {
+    "sweet_potato": 2,
+    "wheat": 2,
+    "egg": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 15,
+   "level": 46,
+   "price": 109
+  },
+  "honey_cake": {
+   "workshop": "bakery",
+   "ingredients": {
+    "wild_honey": 1,
+    "wheat": 2,
+    "egg": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 15,
+   "level": 54,
+   "price": 221
+  },
   "butter": {
    "workshop": "dairy",
    "ingredients": {
@@ -995,6 +1354,29 @@
    "level": 7,
    "price": 56
   },
+  "reindeer_cheese": {
+   "workshop": "dairy",
+   "ingredients": {
+    "reindeer_milk": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 28,
+   "price": 231
+  },
+  "camel_milk_fudge": {
+   "workshop": "dairy",
+   "ingredients": {
+    "camel_milk": 2,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 38,
+   "price": 421
+  },
   "tomato_soup": {
    "workshop": "kitchen",
    "ingredients": {
@@ -1033,18 +1415,31 @@
    "level": 12,
    "price": 70
   },
-  "truffle_omelette": {
+  "spinach_omelette": {
    "workshop": "kitchen",
    "ingredients": {
     "egg": 3,
     "cheese": 1,
-    "truffle": 1
+    "spinach": 2
    },
    "yield": 1,
    "min_level": 0,
    "minutes": 45,
-   "level": 16,
-   "price": 319
+   "level": 13,
+   "price": 220
+  },
+  "truffle_pasta": {
+   "workshop": "kitchen",
+   "ingredients": {
+    "truffle": 1,
+    "wheat": 3,
+    "cheese": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 45,
+   "level": 20,
+   "price": 288
   },
   "stuffed_peppers": {
    "workshop": "kitchen",
@@ -1116,6 +1511,53 @@
    "level": 22,
    "price": 306
   },
+  "buttoned_vest": {
+   "workshop": "textile_mill",
+   "ingredients": {
+    "shed_antler": 1,
+    "cotton_cloth": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 60,
+   "level": 14,
+   "price": 226
+  },
+  "horsehair_rug": {
+   "workshop": "textile_mill",
+   "ingredients": {
+    "horsehair": 2,
+    "wool_yarn": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 60,
+   "level": 16,
+   "price": 364
+  },
+  "dream_hanging": {
+   "workshop": "textile_mill",
+   "ingredients": {
+    "silver_feather": 1,
+    "wool_yarn": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 60,
+   "level": 25,
+   "price": 351
+  },
+  "jute_bag": {
+   "workshop": "textile_mill",
+   "ingredients": {
+    "jute": 3
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 40,
+   "level": 29,
+   "price": 121
+  },
   "mountain_blanket": {
    "workshop": "textile_mill",
    "ingredients": {
@@ -1185,6 +1627,30 @@
    "minutes": 20,
    "level": 20,
    "price": 110
+  },
+  "raspberry_lemonade": {
+   "workshop": "juice_bar",
+   "ingredients": {
+    "raspberry": 2,
+    "lemon": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 20,
+   "level": 32,
+   "price": 94
+  },
+  "wild_lime_cooler": {
+   "workshop": "juice_bar",
+   "ingredients": {
+    "wild_lime": 2,
+    "sugar": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 36,
+   "price": 343
   },
   "sugar": {
    "workshop": "sugar_mill",
@@ -1412,6 +1878,31 @@
    "level": 43,
    "price": 312
   },
+  "pebble_necklace": {
+   "workshop": "craft_studio",
+   "ingredients": {
+    "smooth_pebble": 2,
+    "linen": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 180,
+   "level": 50,
+   "price": 587
+  },
+  "lucky_charm": {
+   "workshop": "craft_studio",
+   "ingredients": {
+    "golden_whisker": 1,
+    "silver_feather": 1,
+    "cotton_cloth": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 180,
+   "level": 58,
+   "price": 611
+  },
   "vanilla_ice_cream": {
    "workshop": "ice_cream_parlour",
    "ingredients": {
@@ -1534,8 +2025,575 @@
    "minutes": 30,
    "level": 53,
    "price": 272
+  },
+  "fish_fry": {
+   "workshop": "river_grill",
+   "ingredients": {
+    "tilapia": 2,
+    "potato": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 15,
+   "price": 67
+  },
+  "rohu_curry": {
+   "workshop": "river_grill",
+   "ingredients": {
+    "rohu": 1,
+    "tomato": 2,
+    "onion": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 15,
+   "price": 94
+  },
+  "crayfish_boil": {
+   "workshop": "river_grill",
+   "ingredients": {
+    "crayfish": 3,
+    "corn": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 15,
+   "price": 137
+  },
+  "prawn_curry": {
+   "workshop": "river_grill",
+   "ingredients": {
+    "prawn": 2,
+    "rice": 2,
+    "onion": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 24,
+   "price": 294
+  },
+  "hilsa_and_rice": {
+   "workshop": "river_grill",
+   "ingredients": {
+    "hilsa": 1,
+    "rice": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 26,
+   "price": 272
+  },
+  "grilled_salmon": {
+   "workshop": "river_grill",
+   "ingredients": {
+    "salmon": 1,
+    "lemon": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 30,
+   "price": 224
+  },
+  "mustard_hilsa": {
+   "workshop": "river_grill",
+   "ingredients": {
+    "hilsa": 1,
+    "mustard": 2
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 36,
+   "price": 246
+  },
+  "smoked_eel": {
+   "workshop": "river_grill",
+   "ingredients": {
+    "eel": 1,
+    "garlic": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 37,
+   "price": 222
+  },
+  "river_feast": {
+   "workshop": "river_grill",
+   "ingredients": {
+    "chitol": 1,
+    "rice": 2,
+    "chili": 1
+   },
+   "yield": 1,
+   "min_level": 0,
+   "minutes": 30,
+   "level": 38,
+   "price": 315
   }
  },
+ "farmhands": [
+  {
+   "number": 1,
+   "level": 2,
+   "name": "Kamal",
+   "job": "Lumberjack",
+   "cost": 50,
+   "note": "Heard the mill turning and followed the sound home"
+  },
+  {
+   "number": 2,
+   "level": 3,
+   "name": "Rina",
+   "job": "Grower",
+   "cost": 75,
+   "note": "Kept a pocket of Meghbari soil through every move"
+  },
+  {
+   "number": 3,
+   "level": 4,
+   "name": "Abdul",
+   "job": "Cook",
+   "cost": 100,
+   "note": "Can judge an oven by its smell"
+  },
+  {
+   "number": 4,
+   "level": 5,
+   "name": "Shefali",
+   "job": "Animal keeper",
+   "cost": 125,
+   "note": "Names every calf after a cloud"
+  },
+  {
+   "number": 5,
+   "level": 7,
+   "name": "Tomas",
+   "job": "Cook",
+   "cost": 175,
+   "note": "Makes cheese and terrible jokes"
+  },
+  {
+   "number": 6,
+   "level": 8,
+   "name": "Nadia",
+   "job": "Animal keeper",
+   "cost": 200,
+   "note": "Once carried twelve hens out of the flood in one basket"
+  },
+  {
+   "number": 7,
+   "level": 10,
+   "name": "Jahid",
+   "job": "Fisher",
+   "cost": 250,
+   "note": "Talks to the river, and swears it answers"
+  },
+  {
+   "number": 8,
+   "level": 11,
+   "name": "Bela",
+   "job": "Grower",
+   "cost": 275,
+   "note": "Plants in spirals because rows make her sad"
+  },
+  {
+   "number": 9,
+   "level": 13,
+   "name": "Arun",
+   "job": "Ranger",
+   "cost": 325,
+   "note": "Can sit so still that birds land on him"
+  },
+  {
+   "number": 10,
+   "level": 14,
+   "name": "Hasna",
+   "job": "Tailor",
+   "cost": 350,
+   "note": "Has not forgiven Moyna for the needle"
+  },
+  {
+   "number": 11,
+   "level": 16,
+   "name": "Yusuf",
+   "job": "Animal keeper",
+   "cost": 400,
+   "note": "Trains horses by singing slightly out of tune"
+  },
+  {
+   "number": 12,
+   "level": 17,
+   "name": "Mina",
+   "job": "Ranger",
+   "cost": 425,
+   "note": "Draws every animal before she lets herself touch it"
+  },
+  {
+   "number": 13,
+   "level": 19,
+   "name": "Farid",
+   "job": "Merchant",
+   "cost": 475,
+   "note": "Has never sold anything he did not like"
+  },
+  {
+   "number": 14,
+   "level": 20,
+   "name": "Ruma",
+   "job": "Fisher",
+   "cost": 500,
+   "note": "The first woman to captain a boat on the Rupali"
+  },
+  {
+   "number": 15,
+   "level": 22,
+   "name": "Moyna",
+   "job": "Tailor",
+   "cost": 550,
+   "note": "Still has Hasna's needle"
+  },
+  {
+   "number": 16,
+   "level": 23,
+   "name": "Oli",
+   "job": "Grower",
+   "cost": 575,
+   "note": "The youngest farmhand, and the first awake"
+  },
+  {
+   "number": 17,
+   "level": 25,
+   "name": "Salma",
+   "job": "Merchant",
+   "cost": 625,
+   "note": "Remembers every debt and forgives most of them"
+  },
+  {
+   "number": 18,
+   "level": 26,
+   "name": "Dipu",
+   "job": "Tailor",
+   "cost": 650,
+   "note": "Sews pockets into everything"
+  },
+  {
+   "number": 19,
+   "level": 28,
+   "name": "Leela",
+   "job": "Ranger",
+   "cost": 700,
+   "note": "Walks the wood at night without a lamp"
+  },
+  {
+   "number": 20,
+   "level": 29,
+   "name": "Babul",
+   "job": "Lumberjack",
+   "cost": 725,
+   "note": "Plants two trees for each one he cuts"
+  },
+  {
+   "number": 21,
+   "level": 31,
+   "name": "Kusum",
+   "job": "Cook",
+   "cost": 775,
+   "note": "Turned sugar into a career and then a legend"
+  },
+  {
+   "number": 22,
+   "level": 32,
+   "name": "Nasir",
+   "job": "Fisher",
+   "cost": 800,
+   "note": "Fell into Misty Falls once and went back for his hat"
+  },
+  {
+   "number": 23,
+   "level": 34,
+   "name": "Rosa",
+   "job": "Animal keeper",
+   "cost": 850,
+   "note": "Raised geese that guard better than dogs"
+  },
+  {
+   "number": 24,
+   "level": 35,
+   "name": "Imran",
+   "job": "Cook",
+   "cost": 875,
+   "note": "Keeps a recipe book with no measurements in it"
+  },
+  {
+   "number": 25,
+   "level": 37,
+   "name": "Zoya",
+   "job": "Merchant",
+   "cost": 925,
+   "note": "Came with the camels and stayed for the company"
+  },
+  {
+   "number": 26,
+   "level": 38,
+   "name": "Hamid",
+   "job": "Animal keeper",
+   "cost": 950,
+   "note": "Crossed a desert with one camel and no map"
+  },
+  {
+   "number": 27,
+   "level": 40,
+   "name": "Tara",
+   "job": "Grower",
+   "cost": 1000,
+   "note": "Can name a flower with her eyes closed"
+  },
+  {
+   "number": 28,
+   "level": 41,
+   "name": "Gopal",
+   "job": "Lumberjack",
+   "cost": 1025,
+   "note": "Built the first beehive, and was chased by it"
+  },
+  {
+   "number": 29,
+   "level": 43,
+   "name": "Anika",
+   "job": "Tailor",
+   "cost": 1075,
+   "note": "Left a city workshop to sew by daylight"
+  },
+  {
+   "number": 30,
+   "level": 44,
+   "name": "Noor",
+   "job": "Ranger",
+   "cost": 1100,
+   "note": "Listens to owls and reports what they say"
+  },
+  {
+   "number": 31,
+   "level": 46,
+   "name": "Mizan",
+   "job": "Lumberjack",
+   "cost": 1150,
+   "note": "Cut the stairs into the valley pass by hand"
+  },
+  {
+   "number": 32,
+   "level": 47,
+   "name": "Pari",
+   "job": "Cook",
+   "cost": 1175,
+   "note": "Believes ice cream is a breakfast food"
+  },
+  {
+   "number": 33,
+   "level": 49,
+   "name": "Rahim",
+   "job": "Merchant",
+   "cost": 1225,
+   "note": "Knows the price of everything in nine markets"
+  },
+  {
+   "number": 34,
+   "level": 50,
+   "name": "Ishita",
+   "job": "Ranger",
+   "cost": 1250,
+   "note": "Followed the penguins to see where they went"
+  },
+  {
+   "number": 35,
+   "level": 52,
+   "name": "Sagor",
+   "job": "Fisher",
+   "cost": 1300,
+   "note": "Named after the sea, and seasick on it"
+  },
+  {
+   "number": 36,
+   "level": 53,
+   "name": "Jui",
+   "job": "Grower",
+   "cost": 1325,
+   "note": "Grows tea on slopes goats refuse to climb"
+  },
+  {
+   "number": 37,
+   "level": 55,
+   "name": "Parveen",
+   "job": "Tailor",
+   "cost": 1375,
+   "note": "Spins thread so fine you find it by touch"
+  },
+  {
+   "number": 38,
+   "level": 56,
+   "name": "Biplob",
+   "job": "Fisher",
+   "cost": 1400,
+   "note": "Has been chasing the same moon carp for thirty years"
+  },
+  {
+   "number": 39,
+   "level": 58,
+   "name": "Asha",
+   "job": "Merchant",
+   "cost": 1450,
+   "note": "Opened a shop with one shelf and a great deal of hope"
+  },
+  {
+   "number": 40,
+   "level": 59,
+   "name": "Karim",
+   "job": "Lumberjack",
+   "cost": 1475,
+   "note": "Hung the last lantern, and is the last to light his"
+  }
+ ],
+ "gem_prices": {
+  "coins_per_gem": "25 x player level",
+  "skip_timer_minutes_per_gem": 60,
+  "breed": {
+   "common": 5,
+   "uncommon": 12,
+   "rare": 35,
+   "epic": 90
+  },
+  "early_unlock_levels_ahead": 5,
+  "early_unlock_multiplier": 1.5
+ },
+ "story": [
+  {
+   "chapter": 1,
+   "from_level": 1,
+   "to_level": 5,
+   "title": "The Unlit Tree",
+   "letter": "Come home if you can, little one. The farm is tired, and I am too old to hold the hoe. There are six fields still willing, two stubborn hens, and a tree full of lanterns that have forgotten how to shine. Start with the wheat. Wheat forgives beginners.",
+   "opening": "You reach Meghbari at dawn. Marium, who has minded the gate for years, leads you to the great banyan by the empty road. Forty dark lanterns hang from it, one for each neighbour who left after the flood. In the roots sleeps a single closed moonflower bud.",
+   "ending": "The mill turns for the first time in years, and Kamal hears it from two villages away. He walks home and lights his own lantern. Others follow, and by the end of the week four small lights are moving in the wind.",
+   "keepsake": "Nanu's straw hat"
+  },
+  {
+   "chapter": 2,
+   "from_level": 6,
+   "to_level": 10,
+   "title": "Bread and Voices",
+   "letter": "A village is not houses. It is the smell of somebody else's bread. Feed people before you ask them anything. They will tell you the rest.",
+   "opening": "The bakery smoke draws travellers to the road. Children you have never met wait by the oven, and their parents speak of the river as if it had died.",
+   "ending": "Behind the reeds you find the old dock. Jahid throws in a line and waits a long time. A tiny puti flashes silver. The river is not dead. It was only waiting for company.",
+   "keepsake": "The dock bell rope"
+  },
+  {
+   "chapter": 3,
+   "from_level": 11,
+   "to_level": 15,
+   "title": "What the Forest Kept",
+   "letter": "When the water rose, the animals went up into the trees and the hills. I never blamed them. If you want them back, do not chase. Plant something, sit down, and be quiet.",
+   "opening": "Rain returns on time, and green creeps back into Whispering Wood. At its edge stands a deer, watching to see what kind of person you are.",
+   "ending": "The deer steps into the clearing and leaves a shed antler at your feet. The first grill fire is lit by the river, and nobody eats alone.",
+   "keepsake": "A carved wooden deer"
+  },
+  {
+   "chapter": 4,
+   "from_level": 16,
+   "to_level": 20,
+   "title": "The Road Opens",
+   "letter": "I used to know every hoofbeat on that road. Listen for them. A road is only a promise until somebody walks it.",
+   "opening": "Horses graze again beside the paddock. With them come carts, news and quarrels about whose mangoes are sweetest.",
+   "ending": "A fox leads you to a truffle under the oldest oak, then to something better: the bronze clapper of the village bell, buried in flood mud.",
+   "keepsake": "The bell clapper"
+  },
+  {
+   "chapter": 5,
+   "from_level": 21,
+   "to_level": 25,
+   "title": "Threads",
+   "letter": "Hasna and I once stopped speaking for a whole winter over a borrowed needle. Do not be as foolish as we were. Mend things while the thread is still long.",
+   "opening": "Moyna comes home at last, and Hasna, her oldest friend, will not share a bench with her. The quilt for the village hall needs both their hands.",
+   "ending": "They finish it in silence, then in laughter. An owl drops a silver feather on the last stitch, and they sew it in.",
+   "keepsake": "The two-handed quilt"
+  },
+  {
+   "chapter": 6,
+   "from_level": 26,
+   "to_level": 30,
+   "title": "The Night of Hilsa",
+   "letter": "On the night of the flood we rang the bell until the rope burned our hands. Everyone lived. Remember that when they tell you what we lost. Everyone lived.",
+   "opening": "Monsoon clouds gather, and the whole village goes quiet, remembering. This time the banks are planted, the boats are ready, and the hilsa are running.",
+   "ending": "The water rises, touches the first step, and goes down again. The bell is hung and rung for joy. Half of the lanterns are lit, and all of them are reflected in the river.",
+   "keepsake": "The village bell"
+  },
+  {
+   "chapter": 7,
+   "from_level": 31,
+   "to_level": 35,
+   "title": "Sweet Things Keep",
+   "letter": "I have a jar of your grandfather's mango pickle that is older than you. I will never open it. Some jars are not for eating.",
+   "opening": "Sugar boils, ducks settle on the pond, and the path to Misty Falls is cleared. In the cellar you find shelves of jars, each with a name and a date.",
+   "ending": "You carry every jar to the family it belonged to. One is addressed to you, sealed the day you were born.",
+   "keepsake": "The jar with your name"
+  },
+  {
+   "chapter": 8,
+   "from_level": 36,
+   "to_level": 40,
+   "title": "Strangers Bring Seeds",
+   "letter": "Not everyone who comes will have a lantern on our tree. Hang one for them anyway.",
+   "opening": "Travellers arrive with camels, stories and seeds nobody can name. Some villagers worry there will not be enough room.",
+   "ending": "The fair settles it: the best stall belongs to a newcomer and an old neighbour working side by side. After the rain a rainbow stands over the banyan.",
+   "keepsake": "A traveller's compass"
+  },
+  {
+   "chapter": 9,
+   "from_level": 41,
+   "to_level": 45,
+   "title": "The Honey Year",
+   "letter": "You write that you are tired. Good. That means you have stopped visiting and started living there. Now rest a day. The bees will not tell.",
+   "opening": "The village is busy enough to forget itself. Marium admits she has never once left the gate in case someone came home and found it closed.",
+   "ending": "The farmhands send her to see the sea, and take turns at the gate. She returns with a shell for every child, and sleeps through the whole night.",
+   "keepsake": "Marium's gate key"
+  },
+  {
+   "chapter": 10,
+   "from_level": 46,
+   "to_level": 50,
+   "title": "Beyond the Valley",
+   "letter": "I always wondered what was on the other side of the hill. I had cows to milk. Go and look for me, and tell me everything.",
+   "opening": "The valley gate opens on wide new land. You write down all of it for Nanu: the llamas, the marsh, the first snow on the far shore.",
+   "ending": "A penguin offers you a smooth pebble, as they do to those they trust. You send it to Nanu wrapped in your longest letter.",
+   "keepsake": "The valley map"
+  },
+  {
+   "chapter": 11,
+   "from_level": 51,
+   "to_level": 55,
+   "title": "The Last Letters",
+   "letter": "My hands shake now, so this is short. I am proud of you. There, I have said it, and the ink did not run out.",
+   "opening": "Nanu's letters grow shorter. The village answers for you: one page from every kitchen, in one enormous envelope tied with jute.",
+   "ending": "Weeks pass with no reply. The tea is poured each evening with one cup left over, and nobody mentions it.",
+   "keepsake": "The spare teacup"
+  },
+  {
+   "chapter": 12,
+   "from_level": 56,
+   "to_level": 60,
+   "title": "Forty Lights",
+   "letter": "(The envelope is empty. There is only a pressed moonflower petal inside.)",
+   "opening": "One lantern is still dark. The moonflower bud in the banyan roots has begun, very slightly, to glow.",
+   "ending": "Karim lights the fortieth lantern, and the moonflower opens. In its light someone is standing at the gate with a small suitcase and a jar of very old pickle. Nanu looks at the tree, then at you. \"Well,\" she says. \"Is there bread?\"",
+   "keepsake": "The moonflower"
+  }
+ ],
  "levels": [
   {
    "level": 1,
@@ -1548,6 +2606,8 @@
    "area": null,
    "area_cost": null,
    "other": "Chicken, villager quests",
+   "farmhand": null,
+   "fish": [],
    "quest": [
     "harvest 12 wheat",
     "collect 3 eggs",
@@ -1562,11 +2622,13 @@
     "radish"
    ],
    "area": "Mill Yard",
-   "area_cost": 100,
+   "area_cost": 20,
    "other": "Feed Mill",
+   "farmhand": "Kamal",
+   "fish": [],
    "quest": [
     "open Mill Yard",
-    "repair the mill",
+    "welcome Kamal home",
     "make 2 batches of poultry feed"
    ]
   },
@@ -1579,10 +2641,12 @@
    ],
    "area": null,
    "area_cost": null,
-   "other": "truck orders, grower",
+   "other": "truck orders",
+   "farmhand": "Rina",
+   "fish": [],
    "quest": [
     "harvest 8 alfalfa",
-    "hire the grower",
+    "welcome Rina home",
     "fill 3 truck orders"
    ]
   },
@@ -1594,8 +2658,10 @@
     "carrot"
    ],
    "area": "Baker's Corner",
-   "area_cost": 400,
+   "area_cost": 100,
    "other": "Bakery, daily rewards",
+   "farmhand": "Abdul",
+   "fish": [],
    "quest": [
     "open Baker's Corner",
     "repair the oven",
@@ -1610,8 +2676,10 @@
     "lettuce"
    ],
    "area": "Cow Meadow",
-   "area_cost": 620,
-   "other": "Cow, lumberjack, achievements",
+   "area_cost": 150,
+   "other": "Cow, achievements",
+   "farmhand": "Shefali",
+   "fish": [],
    "quest": [
     "open Cow Meadow",
     "buy a cow",
@@ -1620,7 +2688,7 @@
   },
   {
    "level": 6,
-   "xp_to_next": 145,
+   "xp_to_next": 150,
    "fields": 16,
    "crops": [
     "strawberry"
@@ -1628,6 +2696,8 @@
    "area": null,
    "area_cost": null,
    "other": "market stall",
+   "farmhand": null,
+   "fish": [],
    "quest": [
     "harvest 12 strawberry",
     "sell 5 items at the market",
@@ -1642,8 +2712,10 @@
     "pea"
    ],
    "area": "Dairy Lane",
-   "area_cost": 1220,
+   "area_cost": 290,
    "other": "Dairy",
+   "farmhand": "Tomas",
+   "fish": [],
    "quest": [
     "open Dairy Lane",
     "repair the dairy",
@@ -1652,14 +2724,16 @@
   },
   {
    "level": 8,
-   "xp_to_next": 250,
+   "xp_to_next": 255,
    "fields": 20,
    "crops": [
     "oats"
    ],
    "area": null,
    "area_cost": null,
-   "other": "Breeding Barn, collection book, animal keeper",
+   "other": "Breeding Barn, collection book",
+   "farmhand": "Nadia",
+   "fish": [],
    "quest": [
     "build the Breeding Barn",
     "breed 1 chicken",
@@ -1668,14 +2742,16 @@
   },
   {
    "level": 9,
-   "xp_to_next": 315,
+   "xp_to_next": 320,
    "fields": 22,
    "crops": [
     "turnip"
    ],
    "area": "Sheep Hill",
-   "area_cost": 2020,
+   "area_cost": 490,
    "other": "Sheep",
+   "farmhand": null,
+   "fish": [],
    "quest": [
     "open Sheep Hill",
     "buy 2 sheep",
@@ -1684,24 +2760,29 @@
   },
   {
    "level": 10,
-   "xp_to_next": 390,
+   "xp_to_next": 395,
    "fields": 24,
    "crops": [
     "tomato",
     "onion"
    ],
-   "area": null,
-   "area_cost": null,
-   "other": "Kitchen, cook, 10 Gems",
+   "area": "River Bend",
+   "area_cost": 600,
+   "other": "Kitchen, river fishing, fish market, 10 Gems",
+   "farmhand": "Jahid",
+   "fish": [
+    "puti",
+    "tilapia"
+   ],
    "quest": [
-    "build the Kitchen",
-    "hire the cook",
-    "make 3 tomato soup"
+    "open River Bend",
+    "make 1 batch of simple bait",
+    "catch 6 fish"
    ]
   },
   {
    "level": 11,
-   "xp_to_next": 470,
+   "xp_to_next": 480,
    "fields": 25,
    "crops": [
     "potato"
@@ -1709,22 +2790,30 @@
    "area": null,
    "area_cost": null,
    "other": "weather and forecast",
+   "farmhand": "Bela",
+   "fish": [
+    "mola"
+   ],
    "quest": [
-    "harvest 16 potato",
-    "have 10 fields watered by rain",
+    "build the Kitchen",
+    "make 3 tomato soup",
     "fill 6 orders"
    ]
   },
   {
    "level": 12,
-   "xp_to_next": 560,
+   "xp_to_next": 570,
    "fields": 26,
    "crops": [
     "cabbage"
    ],
    "area": "Goat Rocks",
-   "area_cost": 3600,
+   "area_cost": 900,
    "other": "Goat",
+   "farmhand": null,
+   "fish": [
+    "rohu"
+   ],
    "quest": [
     "open Goat Rocks",
     "buy 2 goats",
@@ -1733,30 +2822,38 @@
   },
   {
    "level": 13,
-   "xp_to_next": 660,
+   "xp_to_next": 670,
    "fields": 27,
    "crops": [
     "spinach"
    ],
-   "area": null,
-   "area_cost": null,
-   "other": "special decorations",
+   "area": "Whispering Wood",
+   "area_cost": 1000,
+   "other": "Deer, special decorations",
+   "farmhand": "Arun",
+   "fish": [
+    "crayfish"
+   ],
    "quest": [
-    "harvest 16 spinach",
-    "make 3 potato salad",
-    "place 5 decorations"
+    "open Whispering Wood",
+    "make 2 batches of forest feed",
+    "befriend a deer"
    ]
   },
   {
    "level": 14,
-   "xp_to_next": 770,
+   "xp_to_next": 780,
    "fields": 28,
    "crops": [
     "cotton"
    ],
    "area": "Weaver's Yard",
-   "area_cost": 4900,
-   "other": "Textile Mill, tailor",
+   "area_cost": 1200,
+   "other": "Textile Mill",
+   "farmhand": "Hasna",
+   "fish": [
+    "carp"
+   ],
    "quest": [
     "open Weaver's Yard",
     "repair the loom",
@@ -1765,7 +2862,7 @@
   },
   {
    "level": 15,
-   "xp_to_next": 885,
+   "xp_to_next": 900,
    "fields": 29,
    "crops": [
     "barley",
@@ -1773,56 +2870,70 @@
    ],
    "area": null,
    "area_cost": null,
-   "other": "fruit trees",
+   "other": "fruit trees, River Grill",
+   "farmhand": null,
+   "fish": [
+    "climbing perch"
+   ],
    "quest": [
     "plant 2 apple trees",
-    "harvest 6 apple",
-    "make 2 batches of pig feed"
+    "build the River Grill",
+    "make 3 fish fry"
    ]
   },
   {
    "level": 16,
-   "xp_to_next": 1010,
+   "xp_to_next": 1030,
    "fields": 30,
    "crops": [
     "broccoli"
    ],
-   "area": "Pig Hollow",
-   "area_cost": 6400,
-   "other": "Pig",
+   "area": "Horse Paddock",
+   "area_cost": 1800,
+   "other": "Horse",
+   "farmhand": "Yusuf",
+   "fish": [],
    "quest": [
-    "open Pig Hollow",
-    "buy 2 pigs",
-    "make 2 truffle omelette"
+    "open Horse Paddock",
+    "buy 2 horses",
+    "collect 4 horsehair"
    ]
   },
   {
    "level": 17,
-   "xp_to_next": 1150,
+   "xp_to_next": 1175,
    "fields": 31,
    "crops": [
     "flax"
    ],
    "area": null,
    "area_cost": null,
-   "other": "farmhand skills",
+   "other": "Squirrel, farmhand skills",
+   "farmhand": "Mina",
+   "fish": [
+    "tengra"
+   ],
    "quest": [
+    "befriend a squirrel",
     "harvest 16 flax",
-    "make 3 linen",
-    "raise a farmhand to level 3"
+    "make 2 hazelnut cookie"
    ]
   },
   {
    "level": 18,
-   "xp_to_next": 1295,
+   "xp_to_next": 1325,
    "fields": 32,
    "crops": [
     "blueberry",
     "orange tree"
    ],
    "area": "Orchard Grove",
-   "area_cost": 8100,
+   "area_cost": 2700,
    "other": "Juice Bar",
+   "farmhand": null,
+   "fish": [
+    "catla"
+   ],
    "quest": [
     "open Orchard Grove",
     "repair the juice press",
@@ -1831,7 +2942,7 @@
   },
   {
    "level": 19,
-   "xp_to_next": 1450,
+   "xp_to_next": 1485,
    "fields": 33,
    "crops": [
     "banana tree"
@@ -1839,6 +2950,10 @@
    "area": null,
    "area_cost": null,
    "other": "paths and fences",
+   "farmhand": "Farid",
+   "fish": [
+    "crab"
+   ],
    "quest": [
     "harvest 6 banana",
     "make 3 berry smoothie",
@@ -1847,7 +2962,7 @@
   },
   {
    "level": 20,
-   "xp_to_next": 1620,
+   "xp_to_next": 1660,
    "fields": 34,
    "crops": [
     "watermelon",
@@ -1855,16 +2970,18 @@
    ],
    "area": null,
    "area_cost": null,
-   "other": "2nd breeding pair, 10 Gems",
+   "other": "Fox, 2nd breeding pair, 10 Gems",
+   "farmhand": "Ruma",
+   "fish": [],
    "quest": [
     "breed 2 pairs at once",
-    "make 4 watermelon cooler",
-    "fill 10 orders"
+    "befriend a fox",
+    "make 2 truffle pasta"
    ]
   },
   {
    "level": 21,
-   "xp_to_next": 1800,
+   "xp_to_next": 1845,
    "fields": 35,
    "crops": [
     "eggplant"
@@ -1872,22 +2989,28 @@
    "area": null,
    "area_cost": null,
    "other": "large orders",
+   "farmhand": null,
+   "fish": [
+    "pabda"
+   ],
    "quest": [
     "harvest 20 eggplant",
     "finish 2 large orders",
-    "upgrade the barn"
+    "sell 10 fish"
    ]
   },
   {
    "level": 22,
-   "xp_to_next": 1990,
+   "xp_to_next": 2040,
    "fields": 36,
    "crops": [
     "cauliflower"
    ],
    "area": "Rabbit Dell",
-   "area_cost": 12100,
+   "area_cost": 5200,
    "other": "Rabbit",
+   "farmhand": "Moyna",
+   "fish": [],
    "quest": [
     "open Rabbit Dell",
     "buy 2 rabbits",
@@ -1896,7 +3019,7 @@
   },
   {
    "level": 23,
-   "xp_to_next": 2190,
+   "xp_to_next": 2250,
    "fields": 37,
    "crops": [
     "bell pepper"
@@ -1904,6 +3027,10 @@
    "area": null,
    "area_cost": null,
    "other": "more market shelves",
+   "farmhand": "Oli",
+   "fish": [
+    "prawn"
+   ],
    "quest": [
     "harvest 20 bell pepper",
     "sell 20 market items",
@@ -1912,14 +3039,18 @@
   },
   {
    "level": 24,
-   "xp_to_next": 2400,
+   "xp_to_next": 2470,
    "fields": 38,
    "crops": [
     "rice"
    ],
    "area": "Rice Flats",
-   "area_cost": 14400,
-   "other": "-",
+   "area_cost": 6900,
+   "other": "better boat",
+   "farmhand": null,
+   "fish": [
+    "trout"
+   ],
    "quest": [
     "open Rice Flats",
     "harvest 20 rice",
@@ -1928,23 +3059,25 @@
   },
   {
    "level": 25,
-   "xp_to_next": 2625,
+   "xp_to_next": 2705,
    "fields": 39,
    "crops": [
     "okra"
    ],
    "area": null,
    "area_cost": null,
-   "other": "farmhouse 1",
+   "other": "Owl, farmhouse 1",
+   "farmhand": "Salma",
+   "fish": [],
    "quest": [
     "upgrade the farmhouse",
-    "harvest 20 okra",
+    "befriend an owl",
     "own 20 animals"
    ]
   },
   {
    "level": 26,
-   "xp_to_next": 2860,
+   "xp_to_next": 2950,
    "fields": 40,
    "crops": [
     "indigo"
@@ -1952,22 +3085,28 @@
    "area": null,
    "area_cost": null,
    "other": "barn styles",
+   "farmhand": "Dipu",
+   "fish": [
+    "hilsa"
+   ],
    "quest": [
     "harvest 20 indigo",
     "make 3 indigo scarf",
-    "change the barn style"
+    "make 1 hilsa and rice"
    ]
   },
   {
    "level": 27,
-   "xp_to_next": 3110,
+   "xp_to_next": 3210,
    "fields": 41,
    "crops": [
     "zucchini"
    ],
    "area": "Old Oak Field",
-   "area_cost": 18200,
-   "other": "-",
+   "area_cost": 8700,
+   "other": "fish trophies wall",
+   "farmhand": null,
+   "fish": [],
    "quest": [
     "open Old Oak Field",
     "clear 10 trees",
@@ -1976,23 +3115,25 @@
   },
   {
    "level": 28,
-   "xp_to_next": 3370,
+   "xp_to_next": 3480,
    "fields": 42,
    "crops": [
     "pumpkin"
    ],
    "area": null,
    "area_cost": null,
-   "other": "autumn decorations",
+   "other": "Reindeer, autumn decorations",
+   "farmhand": "Leela",
+   "fish": [],
    "quest": [
     "harvest 20 pumpkin",
     "make 4 pumpkin pie",
-    "place 5 autumn decorations"
+    "befriend a reindeer"
    ]
   },
   {
    "level": 29,
-   "xp_to_next": 3645,
+   "xp_to_next": 3765,
    "fields": 43,
    "crops": [
     "jute"
@@ -2000,6 +3141,10 @@
    "area": null,
    "area_cost": null,
    "other": "weekly challenge",
+   "farmhand": "Babul",
+   "fish": [
+    "boal"
+   ],
    "quest": [
     "harvest 24 jute",
     "finish a weekly challenge",
@@ -2008,30 +3153,36 @@
   },
   {
    "level": 30,
-   "xp_to_next": 3930,
+   "xp_to_next": 4065,
    "fields": 44,
    "crops": [
     "chickpea"
    ],
    "area": "Harvest Square",
-   "area_cost": 22500,
-   "other": "farmhouse 2, 10 Gems",
+   "area_cost": 11000,
+   "other": "farmhouse 2, village bell, 10 Gems",
+   "farmhand": null,
+   "fish": [
+    "salmon"
+   ],
    "quest": [
     "open Harvest Square",
     "upgrade the farmhouse",
-    "fill 15 orders"
+    "make 2 grilled salmon"
    ]
   },
   {
    "level": 31,
-   "xp_to_next": 4230,
+   "xp_to_next": 4380,
    "fields": 45,
    "crops": [
     "sugarcane"
    ],
    "area": "Duck Pond",
-   "area_cost": 25000,
+   "area_cost": 12500,
    "other": "Duck, Sugar Mill",
+   "farmhand": "Kusum",
+   "fish": [],
    "quest": [
     "open Duck Pond",
     "build the Sugar Mill",
@@ -2040,7 +3191,7 @@
   },
   {
    "level": 32,
-   "xp_to_next": 4545,
+   "xp_to_next": 4705,
    "fields": 46,
    "crops": [
     "raspberry"
@@ -2048,6 +3199,8 @@
    "area": null,
    "area_cost": null,
    "other": "seasonal events",
+   "farmhand": "Nasir",
+   "fish": [],
    "quest": [
     "harvest 24 raspberry",
     "make 4 toffee",
@@ -2056,23 +3209,27 @@
   },
   {
    "level": 33,
-   "xp_to_next": 4870,
+   "xp_to_next": 5050,
    "fields": 47,
    "crops": [
     "sunflower"
    ],
-   "area": "Forest Edge",
-   "area_cost": 30000,
-   "other": "sanctuary, Fox, ranger",
+   "area": "Misty Falls",
+   "area_cost": 17000,
+   "other": "deep-water fishing",
+   "farmhand": null,
+   "fish": [
+    "eel"
+   ],
    "quest": [
-    "open Forest Edge",
-    "make 2 batches of forest feed",
-    "attract a fox"
+    "open Misty Falls",
+    "make 1 batch of deep bait",
+    "catch 6 deep-water fish"
    ]
   },
   {
    "level": 34,
-   "xp_to_next": 5210,
+   "xp_to_next": 5405,
    "fields": 48,
    "crops": [
     "sugar beet"
@@ -2080,6 +3237,8 @@
    "area": null,
    "area_cost": null,
    "other": "Goose, farm pets",
+   "farmhand": "Rosa",
+   "fish": [],
    "quest": [
     "buy 2 geese",
     "collect 4 down",
@@ -2088,15 +3247,19 @@
   },
   {
    "level": 35,
-   "xp_to_next": 5565,
+   "xp_to_next": 5780,
    "fields": 49,
    "crops": [
     "cucumber",
     "peach tree"
    ],
    "area": "Cellar Hill",
-   "area_cost": 35500,
+   "area_cost": 22000,
    "other": "Preserves",
+   "farmhand": "Imran",
+   "fish": [
+    "chitol"
+   ],
    "quest": [
     "open Cellar Hill",
     "repair the cellar",
@@ -2105,23 +3268,25 @@
   },
   {
    "level": 36,
-   "xp_to_next": 5935,
+   "xp_to_next": 6170,
    "fields": 50,
    "crops": [
     "mustard"
    ],
    "area": null,
    "area_cost": null,
-   "other": "Deer, storms",
+   "other": "Kangaroo, storms",
+   "farmhand": null,
+   "fish": [],
    "quest": [
-    "attract a deer",
+    "befriend a kangaroo",
     "make 4 pickles",
-    "collect 10 wood"
+    "make 2 mustard hilsa"
    ]
   },
   {
    "level": 37,
-   "xp_to_next": 6320,
+   "xp_to_next": 6570,
    "fields": 51,
    "crops": [
     "garlic"
@@ -2129,39 +3294,47 @@
    "area": null,
    "area_cost": null,
    "other": "county fair",
+   "farmhand": "Zoya",
+   "fish": [
+    "pike"
+   ],
    "quest": [
     "enter the county fair",
     "harvest 24 garlic",
-    "make 4 tomato sauce"
+    "make 4 smoked eel"
    ]
   },
   {
    "level": 38,
-   "xp_to_next": 6715,
+   "xp_to_next": 6990,
    "fields": 52,
    "crops": [
     "chili",
     "mango tree"
    ],
-   "area": "Horse Paddock",
-   "area_cost": 45500,
-   "other": "Horse",
+   "area": "Camel Dunes",
+   "area_cost": 31000,
+   "other": "Camel",
+   "farmhand": "Hamid",
+   "fish": [],
    "quest": [
-    "open Horse Paddock",
-    "buy a horse",
-    "make 4 toffee"
+    "open Camel Dunes",
+    "buy 2 camels",
+    "make 2 camel milk fudge"
    ]
   },
   {
    "level": 39,
-   "xp_to_next": 7130,
+   "xp_to_next": 7425,
    "fields": 53,
    "crops": [
     "rose"
    ],
    "area": "Flower Terrace",
-   "area_cost": 49500,
-   "other": "Florist, Squirrel",
+   "area_cost": 34500,
+   "other": "Florist",
+   "farmhand": null,
+   "fish": [],
    "quest": [
     "open Flower Terrace",
     "build the Florist",
@@ -2170,7 +3343,7 @@
   },
   {
    "level": 40,
-   "xp_to_next": 7560,
+   "xp_to_next": 7880,
    "fields": 54,
    "crops": [
     "tulip"
@@ -2178,6 +3351,10 @@
    "area": null,
    "area_cost": null,
    "other": "rainbows, 3rd breeding pair, 10 Gems",
+   "farmhand": "Tara",
+   "fish": [
+    "giant catfish"
+   ],
    "quest": [
     "breed 3 pairs at once",
     "make 4 tulip basket",
@@ -2186,7 +3363,7 @@
   },
   {
    "level": 41,
-   "xp_to_next": 8005,
+   "xp_to_next": 8350,
    "fields": 55,
    "crops": [
     "lavender"
@@ -2194,6 +3371,8 @@
    "area": null,
    "area_cost": null,
    "other": "beehive",
+   "farmhand": "Gopal",
+   "fish": [],
    "quest": [
     "build the beehive",
     "collect 4 honeycomb",
@@ -2202,14 +3381,16 @@
   },
   {
    "level": 42,
-   "xp_to_next": 8465,
+   "xp_to_next": 8835,
    "fields": 56,
    "crops": [
     "celery"
    ],
    "area": "Alpaca Ridge",
-   "area_cost": 61500,
+   "area_cost": 46500,
    "other": "Alpaca",
+   "farmhand": null,
+   "fish": [],
    "quest": [
     "open Alpaca Ridge",
     "buy 2 alpacas",
@@ -2218,23 +3399,25 @@
   },
   {
    "level": 43,
-   "xp_to_next": 8940,
+   "xp_to_next": 9340,
    "fields": 57,
    "crops": [
     "asparagus"
    ],
    "area": null,
    "area_cost": null,
-   "other": "Craft Studio, Owl",
+   "other": "Craft Studio",
+   "farmhand": "Anika",
+   "fish": [],
    "quest": [
     "build the Craft Studio",
     "make 2 alpaca sweater",
-    "attract an owl"
+    "own 1 rare breed"
    ]
   },
   {
    "level": 44,
-   "xp_to_next": 9435,
+   "xp_to_next": 9860,
    "fields": 58,
    "crops": [
     "artichoke"
@@ -2242,6 +3425,8 @@
    "area": null,
    "area_cost": null,
    "other": "farmhand outfits",
+   "farmhand": "Noor",
+   "fish": [],
    "quest": [
     "harvest 28 artichoke",
     "dress a farmhand",
@@ -2250,7 +3435,7 @@
   },
   {
    "level": 45,
-   "xp_to_next": 9945,
+   "xp_to_next": 10400,
    "fields": 59,
    "crops": [
     "saffron"
@@ -2258,6 +3443,10 @@
    "area": null,
    "area_cost": null,
    "other": "farmhouse 3",
+   "farmhand": null,
+   "fish": [
+    "sturgeon"
+   ],
    "quest": [
     "upgrade the farmhouse",
     "harvest 28 saffron",
@@ -2266,7 +3455,7 @@
   },
   {
    "level": 46,
-   "xp_to_next": 10470,
+   "xp_to_next": 10960,
    "fields": 60,
    "crops": [
     "peanut",
@@ -2274,8 +3463,10 @@
     "millet"
    ],
    "area": "Valley Gate",
-   "area_cost": 81000,
+   "area_cost": 66000,
    "other": "second farm, Llama",
+   "farmhand": "Mizan",
+   "fish": [],
    "quest": [
     "open Valley Gate",
     "buy 2 llamas",
@@ -2284,23 +3475,25 @@
   },
   {
    "level": 47,
-   "xp_to_next": 11015,
+   "xp_to_next": 11535,
    "fields": 61,
    "crops": [
     "vanilla"
    ],
    "area": null,
    "area_cost": null,
-   "other": "Ice Cream Parlour, Kangaroo",
+   "other": "Ice Cream Parlour",
+   "farmhand": "Pari",
+   "fish": [],
    "quest": [
     "build the Ice Cream Parlour",
     "make 4 vanilla ice cream",
-    "attract a kangaroo"
+    "harvest 20 vanilla"
    ]
   },
   {
    "level": 48,
-   "xp_to_next": 11575,
+   "xp_to_next": 12130,
    "fields": 62,
    "crops": [
     "cocoa tree"
@@ -2308,22 +3501,28 @@
    "area": null,
    "area_cost": null,
    "other": "free prize wheel",
+   "farmhand": null,
+   "fish": [
+    "golden mahseer"
+   ],
    "quest": [
     "harvest 6 cocoa",
     "make 4 chocolate ice cream",
-    "spin the free wheel"
+    "catch 1 golden mahseer"
    ]
   },
   {
    "level": 49,
-   "xp_to_next": 12155,
+   "xp_to_next": 12740,
    "fields": 63,
    "crops": [
     "pineapple"
    ],
    "area": "Buffalo Marsh",
-   "area_cost": 98000,
+   "area_cost": 83500,
    "other": "Buffalo",
+   "farmhand": "Rahim",
+   "fish": [],
    "quest": [
     "open Buffalo Marsh",
     "buy 2 buffalo",
@@ -2332,23 +3531,25 @@
   },
   {
    "level": 50,
-   "xp_to_next": 12750,
+   "xp_to_next": 13375,
    "fields": 64,
    "crops": [
     "kale"
    ],
    "area": "Snow Shore",
-   "area_cost": 104000,
+   "area_cost": 90000,
    "other": "Penguin, 10 Gems",
+   "farmhand": "Ishita",
+   "fish": [],
    "quest": [
     "open Snow Shore",
     "make 2 batches of cold climate feed",
-    "attract a penguin"
+    "befriend a penguin"
    ]
   },
   {
    "level": 51,
-   "xp_to_next": 13365,
+   "xp_to_next": 14025,
    "fields": 65,
    "crops": [
     "quinoa"
@@ -2356,6 +3557,8 @@
    "area": null,
    "area_cost": null,
    "other": "snow",
+   "farmhand": null,
+   "fish": [],
    "quest": [
     "harvest 30 quinoa",
     "collect 10 wool",
@@ -2364,15 +3567,19 @@
   },
   {
    "level": 52,
-   "xp_to_next": 13995,
+   "xp_to_next": 14700,
    "fields": 66,
    "crops": [
     "tea leaf",
     "mint"
    ],
    "area": "Tea Hills",
-   "area_cost": 117000,
+   "area_cost": 104000,
    "other": "Tea House",
+   "farmhand": "Sagor",
+   "fish": [
+    "arapaima"
+   ],
    "quest": [
     "open Tea Hills",
     "repair the tea house",
@@ -2381,7 +3588,7 @@
   },
   {
    "level": 53,
-   "xp_to_next": 14645,
+   "xp_to_next": 15390,
    "fields": 67,
    "crops": [
     "coffee bean tree"
@@ -2389,6 +3596,8 @@
    "area": null,
    "area_cost": null,
    "other": "valley orders",
+   "farmhand": "Jui",
+   "fish": [],
    "quest": [
     "harvest 6 coffee bean",
     "make 3 coffee",
@@ -2397,23 +3606,25 @@
   },
   {
    "level": 54,
-   "xp_to_next": 15315,
+   "xp_to_next": 16105,
    "fields": 68,
    "crops": [
     "ginger"
    ],
    "area": "Bear Wood",
-   "area_cost": 131000,
+   "area_cost": 119000,
    "other": "Bear",
+   "farmhand": null,
+   "fish": [],
    "quest": [
     "open Bear Wood",
-    "attract a bear",
+    "befriend a bear",
     "make 5 ginger tea"
    ]
   },
   {
    "level": 55,
-   "xp_to_next": 16005,
+   "xp_to_next": 16835,
    "fields": 69,
    "crops": [
     "cranberry"
@@ -2421,6 +3632,8 @@
    "area": null,
    "area_cost": null,
    "other": "farmhouse 4",
+   "farmhand": "Parveen",
+   "fish": [],
    "quest": [
     "upgrade the farmhouse",
     "harvest 32 cranberry",
@@ -2429,7 +3642,7 @@
   },
   {
    "level": 56,
-   "xp_to_next": 16715,
+   "xp_to_next": 17590,
    "fields": 70,
    "crops": [
     "turmeric"
@@ -2437,6 +3650,8 @@
    "area": null,
    "area_cost": null,
    "other": "rare decorations",
+   "farmhand": "Biplob",
+   "fish": [],
    "quest": [
     "harvest 32 turmeric",
     "make 5 turmeric milk",
@@ -2445,7 +3660,7 @@
   },
   {
    "level": 57,
-   "xp_to_next": 17440,
+   "xp_to_next": 18365,
    "fields": 71,
    "crops": [
     "blackberry"
@@ -2453,6 +3668,10 @@
    "area": null,
    "area_cost": null,
    "other": "master orders",
+   "farmhand": null,
+   "fish": [
+    "moon carp"
+   ],
    "quest": [
     "finish 3 master orders",
     "harvest 32 blackberry",
@@ -2461,23 +3680,25 @@
   },
   {
    "level": 58,
-   "xp_to_next": 18185,
+   "xp_to_next": 19160,
    "fields": 72,
    "crops": [
     "dragon fruit"
    ],
    "area": "Wild Plains",
-   "area_cost": 162500,
+   "area_cost": 153500,
    "other": "Big cat",
+   "farmhand": "Asha",
+   "fish": [],
    "quest": [
     "open Wild Plains",
     "make 3 batches of savanna feed",
-    "attract a big cat"
+    "befriend a big cat"
    ]
   },
   {
    "level": 59,
-   "xp_to_next": 18955,
+   "xp_to_next": 19980,
    "fields": 73,
    "crops": [
     "grape"
@@ -2485,6 +3706,8 @@
    "area": null,
    "area_cost": null,
    "other": "golden tool decorations",
+   "farmhand": "Karim",
+   "fish": [],
    "quest": [
     "harvest 32 grape",
     "fill 30 orders",
@@ -2501,10 +3724,14 @@
    "area": null,
    "area_cost": null,
    "other": "farm statue, 10 Gems",
+   "farmhand": null,
+   "fish": [
+    "silver queen hilsa"
+   ],
    "quest": [
     "harvest 40 moonflower",
     "own one epic breed",
-    "build the farm statue"
+    "light the fortieth lantern"
    ]
   }
  ]
