@@ -66,7 +66,8 @@ jobs:
           size="$(du -h meadow-farm-debug.apk | cut -f1)"
           version="$(grep '^package' badging.txt)"
           abis="$(grep '^native-code' badging.txt)"
-          echo "::notice title=APK::$version | $abis | $size | $signer"
+          sdks="$(grep -iE '^(min|target)?sdkVersion' badging.txt | tr '\n' ' ')"
+          echo "::notice title=APK::$version | $sdks | $abis | $size | $signer"
 
       - name: Upload APK
         uses: actions/upload-artifact@v7.0.2
