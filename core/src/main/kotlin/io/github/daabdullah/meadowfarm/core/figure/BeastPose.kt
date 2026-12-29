@@ -39,6 +39,11 @@ class BeastPose(private val spec: BeastSpec) {
     var glance = 0f
     var seconds = 0f
 
+    /** Small bites, swing of the tail and weight on one side, all about -1 to 1. */
+    var chew = 0f
+    var tail = 0f
+    var shift = 0f
+
     private var aheadX = -1f
     private var aheadY = 0f
     private var shear = 0f
@@ -59,7 +64,7 @@ class BeastPose(private val spec: BeastSpec) {
         bodyUp = 0f
         var lowest = 0f
         for (leg in 0 until 4) lowest = minOf(lowest, room(leg))
-        bodyUp = lowest
+        bodyUp = lowest + 0.8f * shift
         val breath = 1f + 0.006f * sin(seconds * 1.7f)
 
         for (leg in 0 until 4) leg(leg)
@@ -173,22 +178,20 @@ class BeastPose(private val spec: BeastSpec) {
         val x = b[6] * piece.at[0] + b[7] * piece.at[1] + b[8]
         val y = b[9] * piece.at[0] + b[10] * piece.at[1] + b[11]
         val nod = 0.035f * pace * sin(phase * TAU * 2f + 0.8f) + 0.015f * sin(seconds * 0.9f) * (1f - graze)
-        val chew = graze * 0.04f * sin(seconds * 5f)
+        val bite = 0.035f * chew
         val low = graze * graze * (3f - 2f * graze)
         turned(BeastPart.HEAD, 0, piece.pivot, piece.zoom, x, y, bend * (if (back) 0.4f else 1f) + nod * 0.4f)
-        turned(BeastPart.HEAD, 1, piece.pivot, piece.zoom, x - 8f * low + 9f * sin(glance), y - 52f * low, 0.72f * low + nod + chew)
+        turned(BeastPart.HEAD, 1, piece.pivot, piece.zoom, x - 8f * low + 9f * sin(glance), y - 52f * low, 0.72f * low + nod + bite)
     }
 
     /** Each piece of the tail follows the one above it a little later. */
     private fun tail(piece: BeastSpec.Piece, rock: Float) {
         var x = bodyX(piece.at[0])
         var y = bodyY(piece.at[0], piece.at[1]) + x * rock
-        // It swings strongly now and then, and hangs quietly in between.
-        val strong = 0.35f + 0.65f * maxOf(0f, sin(seconds * 0.43f)).let { it * it }
         var from = piece.pivot
         var angle = 0f
         for (i in 0..piece.bends.size) {
-            angle += TAIL_SWING[i] * strong * sin(seconds * 2.4f - i * 0.75f) + 0.03f * pace * sin(phase * TAU - i)
+            angle += TAIL_SWING[i] * (tail * 1.5f + 0.15f * sin(seconds * 1.3f - i * 0.75f)) + 0.03f * pace * sin(phase * TAU - i)
             turned(BeastPart.TAIL, i, from, piece.zoom, x, y, angle)
             if (i == piece.bends.size) break
             val to = piece.bends[i]
@@ -238,6 +241,9 @@ class BeastPose(private val spec: BeastSpec) {
 
     companion object {
         const val BONES = 3
+
+        /** The heading from which the pictures are drawn. There no picture is pressed or slanted. */
+        val AS_DRAWN = atan2(-0.516f, -0.857f)
 
         /** In the pictures the animal looks to the left and a little to the player. */
         private const val DRAWN_SIDE = 0.86f

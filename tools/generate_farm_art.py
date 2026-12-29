@@ -132,8 +132,8 @@ def lerp(a, b, t):
 DETAIL = 2
 ANCHORS = json.loads((PARTS / "anchors.json").read_text(encoding="utf-8"))
 
-# Where the legs of an animal are, so that the game can move them
-LEGS = json.loads((PARTS / "legs.json").read_text(encoding="utf-8"))
+# Whole pictures of animals, see tools/cut_sheets.py
+ANIMALS = json.loads((PARTS / "animals.json").read_text(encoding="utf-8"))
 
 
 class Collage:
@@ -381,64 +381,16 @@ def beasts(result, scale):
     specs = json.loads((ASSETS / "content/beasts.json").read_text(encoding="utf-8"))
     for beast, spec in specs.items():
         zooms = {"leg_fore": spec["fore"]["zoom"], "leg_hind": spec["hind"]["zoom"]}
-        for view, look in spec["views"].items():
-            zooms[f"{view}_body"] = 1
-            zooms.update({f"{view}_{part}": piece.get("zoom", 1) for part, piece in look.items() if part != "slope"})
-        for part in ("body", "tail"):  # one picture for both views
-            if (PARTS / "beasts" / f"{beast}_{part}.png").exists():
-                zooms[part] = zooms.pop(f"front_{part}")
-                zooms.pop(f"back_{part}")
+        # The animals always show the side from which they were drawn, so the pictures from behind are not needed.
+        zooms.update({"body": 1, "tail": 1, "front_head": spec["views"]["front"]["head"]["zoom"]})
         for part, zoom in zooms.items():
-            cutout(result, scale, f"beast_{beast}_{part}", f"{beast}_{part}", spec["scale"] * zoom, (0, 0), "beasts")
+            file = f"{beast}_{part}" if (PARTS / "beasts" / f"{beast}_{part}.png").exists() else f"{beast}_front_{part}"
+            cutout(result, scale, f"beast_{beast}_{part}", file, spec["scale"] * zoom, (0, 0), "beasts")
 
 
 def stand_ins():
     """The pictures that are still missing, and what is shown instead."""
     return json.loads((ASSETS / "content/stand_ins.json").read_text(encoding="utf-8"))
-
-
-def portrait(scale, figure):
-    """A standing bird put together from its parts, for the menus."""
-    spec = json.loads((ASSETS / "content/figures.json").read_text(encoding="utf-8"))[figure]
-    look, k = spec["views"]["front"], 2.0
-    size, ground = 1100, (550, 960)
-    page = Image.new("RGBA", (size, size))
-    body = look["parts"]["body"]
-    legs = {"thigh": "body", "shin": "thigh", "foot": "shin"}
-    places = {}
-
-    def place(part):
-        """Where the pivot of a part is, in sheet pixels of the body's size, from the pivot of the body."""
-        if part == "body":
-            return 0.0, 0.0
-        kind, _, side = part.partition("_")
-        if kind in ("shin", "foot"):
-            above = look["parts"][f"{legs[kind]}_{side}"]
-            x, y = place(f"{legs[kind]}_{side}")
-            return x + above["end"][0] - above["pivot"][0], y + above["end"][1] - above["pivot"][1]
-        joint = look["joints"][{"head": "neck", "wing": "wing", "thigh": f"hip_{side}"}[kind]]
-        return joint[0] - body["pivot"][0], joint[1] - body["pivot"][1]
-
-    for part in look["order"]:
-        places[part] = place(part)
-    foot = look["parts"]["foot_rear"]
-    floor = places["foot_rear"][1] + foot["sole"] - foot["pivot"][1]
-    for part in look["order"]:
-        picture = look["parts"][part]
-        view, name = picture.get("from", f"front/{part}").split("/")
-        source = spec["views"][view]["parts"][name]
-        x0, y0 = SHEETS[source["sheet"]][name][:2]
-        zoom = picture.get("zoom", 1)
-        image = Image.open(PARTS / "figures" / f"{source['sheet']}_{name}.png").convert("RGBA")
-        image = image.resize((round(image.width * zoom), round(image.height * zoom)), Image.Resampling.LANCZOS)
-        layer = Image.new("RGBA", page.size)
-        x, y = places[part]
-        layer.paste(image, (round(ground[0] + x - (picture["pivot"][0] - x0) * zoom), round(ground[1] + y - floor - (picture["pivot"][1] - y0) * zoom)))
-        page = Image.alpha_composite(page, layer)
-    x0, y0, x1, y1 = page.getbbox()
-    k = spec["scale"] * scale * k
-    small = page.crop((x0, y0, x1, y1)).convert("RGBa").resize((round((x1 - x0) * k), round((y1 - y0) * k)), Image.Resampling.LANCZOS)
-    return Image.frombytes("RGBA", small.size, small.tobytes()), ((ground[0] - x0) * k / scale, (y1 - ground[1]) * k / scale)
 
 
 def puff(scale, size, blobs, color, strength):
@@ -560,7 +512,7 @@ def images(scale):
 
     for name in ("feed_mill", "bakery", "barn", "market", "coop", "hen_house", "trough", "hay_pile", "tractor", "truck",
                  "tree", "tree_b", "tree_c", "bush", "bush_pink", "bush_white", "sunflowers", "fence_x", "fence_y",
-                 "cow_shed", "sheep_shed", "breeding_barn", "goat_house", "stable", "rabbit_hutch", *LEGS,
+                 "cow_shed", "sheep_shed", "breeding_barn", "goat_house", "stable", "rabbit_hutch", *ANIMALS,
                  "order_board", "mailbox", "banyan_tree", "weeds", "boulder",
                  "wheat_young", "wheat_mid", "wheat_ripe", "corn_young", "corn_mid", "corn_ripe"):
         alone(build, name, None)
@@ -568,8 +520,6 @@ def images(scale):
     for name in stand_ins():
         if not name.startswith("icon_") and (PARTS / f"{name}.png").exists():
             alone(build, name, None)
-    for breed in ("leghorn", "rhode_island_red"):
-        result[f"chicken_{breed}"] = portrait(scale, breed)
     for crop in NEW_CROPS:
         alone(build, f"{crop}_mid", None)
         alone(build, f"{crop}_ripe", None)
@@ -660,8 +610,6 @@ def write_atlas(label, scale):
                 lines += [name, f"bounds:{x + 2},{y + 2},4,4", "anchor:0,0"]
             else:
                 lines += [name, f"bounds:{x},{y},{image.width},{image.height}", f"anchor:{round(anchor[0] * 100)},{round(anchor[1] * 100)}"]  # hundredths: libGDX only reads whole numbers
-            if name in LEGS:  # thousandths of the width, then of the height
-                lines.append("legs:" + ",".join(str(round(place * 1000)) for place in [*LEGS[name]["legs"], LEGS[name]["hip"]]))
         lines.append("")
         page.save(OUT / file, optimize=True)
         print(f"{file}: {width}x{height}, {len(places)} images")

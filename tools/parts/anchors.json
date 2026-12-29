@@ -526,5 +526,21 @@
   "rabbit_giant_angora": [
     43.0,
     92.0
+  ],
+  "chicken_leghorn": [
+    37,
+    98
+  ],
+  "chicken_rhode_island_red": [
+    37,
+    98
+  ],
+  "rooster": [
+    36,
+    115
+  ],
+  "chicken_baby": [
+    20,
+    52
   ]
 }

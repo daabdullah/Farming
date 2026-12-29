@@ -1,7 +1,7 @@
 """Cuts the sheets with several whole pictures (tools/source) into single parts (tools/parts).
 
 The sheets have a cream paper, a soft shadow below each picture and a name. All of that is removed.
-Writes the ground points to parts/anchors.json and the places of the legs to parts/legs.json.
+Writes the ground points to parts/anchors.json and the names of all animals to parts/animals.json.
 """
 import json
 from pathlib import Path
@@ -53,13 +53,6 @@ LIGHT = {"horse_appaloosa", "sheep_dorset", "sheep_texel", "sheep_valais_blackno
 # Dark coats: here every light place at the edge is paper, also between feathers and hairs.
 DARK = {"chicken_ayam_cemani", "horse_friesian", "horse_morgan", "horse_quarter_horse", "horse_akhal_teke", "goat_black_bengal", "goat_alpine",
         "goat_nubian", "cow_red_chittagong", "cow_highland", "rabbit_satin_angora", "rabbit_jersey_wooly"}
-
-# Where the hooves are so wide that they are not found
-FRONT_LEGS = {"horse_clydesdale": [0.285, 0.39], "horse_friesian": [0.265, 0.355], "horse_akhal_teke": [0.27, 0.355]}
-
-# Where the legs start: share of the height, from the top
-HIPS = {"cow": 0.62, "sheep": 0.68, "goat": 0.66, "horse": 0.62, "rabbit": 0.8, "chicken": 0.8}
-
 
 # Where a building stands: share of its height, from the bottom
 STANDS = {"goat_house": 0.30, "stable": 0.27, "rabbit_hutch": 0.23}
@@ -150,27 +143,28 @@ def cut(sheet, box, name):
     return image.crop(solid.getbbox())
 
 
-def feet(image, count):
-    """The middle of each foot as a share of the width: the lowest places of the outline."""
-    alpha = np.asarray(image.split()[3]) > 128
-    height, width = alpha.shape
-    low = np.where(alpha.any(0), height - np.argmax(alpha[::-1], 0), 0).astype(np.float32)
-    found = []
-    for step in range(count):
-        # Two in front, two behind
-        half = np.zeros(width, bool)
-        half[:int(width * 0.58)] = True
-        x = int(np.argmax(np.where(half if step < 2 else ~half, low, 0)))
-        near = [i for i in range(max(0, x - width // 12), min(width, x + width // 12)) if low[i] > low[x] - height * 0.03]
-        middle = sum(near) / len(near)
-        found.append(round(middle / width, 3))
-        low[max(0, int(middle - width * 0.075)):int(middle + width * 0.075)] = 0
-    return sorted(found)
+def birds(anchors):
+    """The first drawings of the birds came as body and two feet. Here they become one whole picture that looks to the left."""
+    for bird, name in {"leghorn": "chicken_leghorn", "rhode_island_red": "chicken_rhode_island_red", "rooster": "rooster", "chick": "chicken_baby"}.items():
+        page = Image.new("RGBA", (240, 240))
+        for part in ("b", "a", "body"):
+            image = Image.open(PARTS / f"{bird}_{part}.png").convert("RGBA")
+            (x, y), (left, above) = anchors[f"{bird}_{part}_at"], anchors[f"{bird}_{part}"]
+            layer = Image.new("RGBA", page.size)
+            layer.paste(image, (round(120 + (x - left) * 2), round(200 + (y - above) * 2)))
+            page = Image.alpha_composite(page, layer)
+        x0, y0, x1, y1 = page.getbbox()
+        page = page.crop((x0, y0, x1, y1)).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        page = page.convert("RGBa").resize((page.width * 2, page.height * 2), Image.Resampling.LANCZOS).convert("RGBA")
+        page.save(PARTS / f"{name}.png", optimize=True)
+        anchors[name] = [x1 - 120, 200 - y0]
+        print(name, page.size, anchors[name])
 
 
 def main():
     anchors = json.loads((PARTS / "anchors.json").read_text(encoding="utf-8"))
-    legs = {}
+    animals = ["cow_holstein", "cow_jersey", "sheep_merino", "sheep_suffolk", "chicken_leghorn", "chicken_rhode_island_red", "rooster", "chicken_baby"]
+    birds(anchors)
     for sheet_name, (size, pictures) in SHEETS.items():
         sheet = Image.open(HERE / "source" / f"{sheet_name.strip()}.png")
         for name, box in pictures.items():
@@ -181,15 +175,11 @@ def main():
             if name in STANDS:
                 anchors[name] = [round(units[0] / 2, 2), round(units[1] * (1 - STANDS[name]), 2)]
             elif not name.startswith("icon_"):
-                legs[name] = [0.37, 0.57] if name.startswith("chicken") else FRONT_LEGS.get(name, feet(image, 4)[:2]) + feet(image, 4)[2:]
+                animals.append(name)
                 anchors[name] = [round(units[0] / 2, 2), round(units[1] * 0.92, 2)]
-            print(name, image.size, legs.get(name, ""))
-    for name in ("cow_holstein", "cow_jersey", "sheep_merino", "sheep_suffolk"):
-        legs[name] = feet(Image.open(PARTS / f"{name}.png"), 4)
-        print(name, legs[name])
-    legs = {name: {"legs": places, "hip": HIPS[name.split("_")[0]]} for name, places in legs.items()}
+            print(name, image.size)
     (PARTS / "anchors.json").write_text(json.dumps(anchors, indent=2) + "\n", encoding="utf-8", newline="\n")
-    (PARTS / "legs.json").write_text(json.dumps(legs, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (PARTS / "animals.json").write_text(json.dumps(animals, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

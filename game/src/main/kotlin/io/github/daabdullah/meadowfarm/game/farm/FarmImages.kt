@@ -11,6 +11,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.utils.Disposable
 import io.github.daabdullah.meadowfarm.core.farm.StandIn
+import io.github.daabdullah.meadowfarm.core.figure.IdleLife
+import io.github.daabdullah.meadowfarm.core.figure.IdleSpec
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -21,9 +23,6 @@ class FarmImage(
     scale: Float,
     val anchorX: Float,
     val anchorY: Float,
-    /** For animals: the middle of each leg from left to right as a share of the width, and last the height of the hips from the top. */
-    private val legs: FloatArray = NO_LEGS,
-    private val hip: Float = 1f,
 ) {
     val width = region.regionWidth / scale
     val height = region.regionHeight / scale
@@ -82,71 +81,82 @@ class FarmImage(
     }
 
     /**
-     * Draws an animal, seen from the front left, so that it moves although it is one picture.
-     * [gait] is the place in the walk from 0 to 1 and [pace] how much it walks. [graze] lowers the head and
-     * [tail] swings the tail to one side, both up to 1.
+     * Draws a whole animal that stays in its place. The picture bends softly, like a puppet of cloth: the head turns on the
+     * neck, the neck on the body and the body on the hips, while the feet stay on the ground.
      */
-    fun drawWalking(batch: Batch, x: Float, y: Float, scale: Float, flip: Boolean, gait: Float, pace: Float, graze: Float, tail: Float, breath: Float) {
+    fun drawIdle(batch: Batch, x: Float, y: Float, scale: Float, flip: Boolean, spec: IdleSpec, life: IdleLife) {
         val color = batch.packedColor
-        for (leg in legs.indices) {
-            // Legs that stand crosswise move together.
-            val turn = (gait + if (leg == 0 || leg == legs.size - 1) 0f else 0.5f) * MathUtils.PI2
-            LEG_FORWARD[leg] = -pace * STEP * width * sin(turn)
-            LEG_UP[leg] = pace * LIFT * height * maxOf(0f, cos(turn))
+        // A bounce makes it longer and thinner, or shorter and wider.
+        val tall = scale * (1f + 0.10f * life.jump)
+        val wide = scale * (1f - 0.06f * life.jump) * if (flip) -1f else 1f
+        val up = y + maxOf(0f, life.jump) * height * scale * 0.12f
+        for (row in 0..IDLE_ROWS) for (column in 0..IDLE_COLUMNS) {
+            bend(column.toFloat() / IDLE_COLUMNS, row.toFloat() / IDLE_ROWS, spec, life)
+            val at = (row * (IDLE_COLUMNS + 1) + column) * 2
+            IDLE_POINTS[at] = x + bentX * wide
+            IDLE_POINTS[at + 1] = up + bentY * tall
         }
-        val bob = pace * height * 0.014f * cos(gait * 2f * MathUtils.PI2)
         var at = 0
-        for (row in 0 until BODY_ROWS) for (column in 0 until BODY_COLUMNS) {
-            walking(at, column, row + 1, x, y, scale, flip, bob, graze, tail, breath, color)
-            walking(at + 5, column, row, x, y, scale, flip, bob, graze, tail, breath, color)
-            walking(at + 10, column + 1, row, x, y, scale, flip, bob, graze, tail, breath, color)
-            walking(at + 15, column + 1, row + 1, x, y, scale, flip, bob, graze, tail, breath, color)
+        for (row in 0 until IDLE_ROWS) for (column in 0 until IDLE_COLUMNS) {
+            idleCorner(at, column, row + 1, color)
+            idleCorner(at + 5, column, row, color)
+            idleCorner(at + 10, column + 1, row, color)
+            idleCorner(at + 15, column + 1, row + 1, color)
             at += 20
         }
-        batch.draw(region.texture, BODY, 0, BODY.size)
+        batch.draw(region.texture, MESH, 0, at)
     }
 
-    private fun walking(at: Int, column: Int, row: Int, x: Float, y: Float, scale: Float, flip: Boolean, bob: Float, graze: Float, tail: Float, breath: Float, color: Float) {
-        val across = column.toFloat() / BODY_COLUMNS
-        val down = row.toFloat() / BODY_ROWS
-        var pointX = across * width - anchorX
-        var pointY = (1f - down) * height - anchorY
+    private fun idleCorner(at: Int, column: Int, row: Int, color: Float) {
+        val point = (row * (IDLE_COLUMNS + 1) + column) * 2
+        MESH[at] = IDLE_POINTS[point]
+        MESH[at + 1] = IDLE_POINTS[point + 1]
+        MESH[at + 2] = color
+        MESH[at + 3] = region.u + (region.u2 - region.u) * column / IDLE_COLUMNS
+        MESH[at + 4] = region.v + (region.v2 - region.v) * row / IDLE_ROWS
+    }
 
-        // The legs swing from the hip. Between two legs the picture stretches.
-        val low = ((down - hip) / (1f - hip)).coerceIn(0f, 1f)
-        if (low > 0f) {
-            var leg = 0
-            while (leg < legs.size - 1 && across > legs[leg + 1]) leg++
-            val part = if (across <= legs[0]) 0f else if (leg == legs.size - 1) 0f else ((across - legs[leg]) / (legs[leg + 1] - legs[leg])).let { ((it - 0.36f) / 0.28f).coerceIn(0f, 1f) }
-            val next = minOf(legs.size - 1, leg + 1)
-            pointX += (LEG_FORWARD[leg] + (LEG_FORWARD[next] - LEG_FORWARD[leg]) * part) * low
-            pointY += (LEG_UP[leg] + (LEG_UP[next] - LEG_UP[leg]) * part) * low
+    /** Where a point of the picture goes, measured from the ground point. The result is in [bentX] and [bentY]. */
+    private fun bend(across: Float, down: Float, spec: IdleSpec, life: IdleLife) {
+        bentX = across * width - anchorX
+        bentY = (1f - down) * height - anchorY
+        val neckX = spec.neck[0] * width - anchorX
+        val neckY = (1f - spec.neck[1]) * height - anchorY
+        val headX = spec.head[0] * width - anchorX
+        val headY = (1f - spec.head[1]) * height - anchorY
+        val alongX = headX - neckX
+        val alongY = headY - neckY
+        val long = alongX * alongX + alongY * alongY
+        // 0 at the root of the neck, 1 at the head
+        val along = ((bentX - neckX) * alongX + (bentY - neckY) * alongY) / long
+        val high = 1f - smooth((down - spec.legs[0]) / (spec.legs[1] - spec.legs[0]))
+
+        if (spec.tail.isNotEmpty()) {
+            val behind = smooth((across - spec.tail[0]) / 0.08f) * if (down > 0.6f && !spec.bird) 1f else high
+            turn(spec.tail[0] * width - anchorX, (1f - spec.tail[1]) * height - anchorY, life.tail * spec.tail[2] * behind)
         }
-        // The body goes up and down with the steps and with its breath.
-        val high = 1f - low
-        pointY += (bob + breath * height * 0.006f * (1f - down)) * high
+        // Breath and ruffled feathers make the body rounder.
+        val puff = high * (0.008f * life.breath + 0.05f * life.ruffle)
+        bentX += (across - 0.55f) * width * puff
+        bentY += (0.7f - down) * height * puff * 0.7f + life.shift * high * height * 0.004f
+        bentX += life.shift * high * width * 0.008f
 
-        // The head turns around the neck.
-        val ahead = smooth((NECK_X - across) / 0.2f) * smooth((0.66f - down) / 0.16f)
-        if (ahead > 0f) {
-            val angle = ahead * (graze * 0.5f + bob * 0.05f)
-            val neckX = NECK_X * width - anchorX
-            val neckY = (1f - NECK_Y) * height - anchorY
-            val c = cos(angle)
-            val s = sin(angle)
-            val fromX = pointX - neckX
-            val fromY = pointY - neckY
-            pointX = neckX + fromX * c - fromY * s
-            pointY = neckY + fromX * s + fromY * c - ahead * graze * height * 0.12f
-        }
-        val behind = smooth((across - 0.9f) / 0.1f) * smooth((down - 0.2f) / 0.4f) * high
-        pointX += behind * tail * width * 0.05f
+        val shake = life.ruffle * 0.10f * sin(life.ruffle * 40f)
+        val top = smooth(along - 0.45f)
+        if (top > 0f) turn(headX, headY, top * (life.head * spec.nod + life.look * (if (spec.bird) 0.13f else 0.05f) + life.chew * 0.03f + shake))
+        val low = smooth((along + 0.45f) / 1.1f) * high
+        if (low > 0f) turn(neckX, neckY, low * (life.neck * spec.bend + life.look * (if (spec.bird) 0.05f else 0.02f)))
+        turn(spec.hip[0] * width - anchorX, (1f - spec.hip[1]) * height - anchorY, high * life.neck * spec.body)
+    }
 
-        BODY[at] = x + (if (flip) -pointX else pointX) * scale
-        BODY[at + 1] = y + pointY * scale
-        BODY[at + 2] = color
-        BODY[at + 3] = region.u + (region.u2 - region.u) * across
-        BODY[at + 4] = region.v + (region.v2 - region.v) * down
+    /** Turns the point around another one, counter-clockwise. */
+    private fun turn(aroundX: Float, aroundY: Float, angle: Float) {
+        val c = cos(angle)
+        val s = sin(angle)
+        val fromX = bentX - aroundX
+        val fromY = bentY - aroundY
+        bentX = aroundX + fromX * c - fromY * s
+        bentY = aroundY + fromX * s + fromY * c
     }
 
     /**
@@ -247,26 +257,17 @@ class FarmImage(
     }
 
     companion object {
-        /** How far a foot of an animal swings to each side, as a share of the width of its picture. */
-        const val STEP = 0.055f
-        private const val LIFT = 0.05f
-        private const val BODY_COLUMNS = 22
-        private const val BODY_ROWS = 10
-        private val BODY = FloatArray(20 * BODY_COLUMNS * BODY_ROWS)
-        private val LEG_FORWARD = FloatArray(4)
-        private val LEG_UP = FloatArray(4)
+        private const val IDLE_COLUMNS = 14
+        private const val IDLE_ROWS = 14
+        private val IDLE_POINTS = FloatArray(2 * (IDLE_COLUMNS + 1) * (IDLE_ROWS + 1))
+        private var bentX = 0f
+        private var bentY = 0f
 
         /** Parts of figures and animals have twice the detail. */
         private const val FINE = 2f
         private const val LIMB_ROWS = 22
         private const val NECK_CELLS = 9
-        private val MESH = FloatArray(20 * NECK_CELLS * NECK_CELLS)
-
-        private val NO_LEGS = FloatArray(0)
-
-        // Where the neck is in all pictures of animals
-        private const val NECK_X = 0.46f
-        private const val NECK_Y = 0.36f
+        private val MESH = FloatArray(20 * IDLE_COLUMNS * IDLE_ROWS)
 
         /** Shared by all images, so drawing creates no objects. Drawing happens on one thread. */
         private val CORNERS = FloatArray(20)
@@ -324,8 +325,7 @@ class FarmImages(groundSize: List<Float>) : Disposable {
     operator fun contains(name: String) = name in images
 
     private fun imageOf(region: TextureAtlas.AtlasRegion, scale: Float, anchorX: Float, anchorY: Float): FarmImage {
-        val legs = region.findValue("legs") ?: return FarmImage(region, scale, anchorX, anchorY)
-        return FarmImage(region, scale, anchorX, anchorY, FloatArray(legs.size - 1) { legs[it] / 1000f }, legs.last() / 1000f)
+        return FarmImage(region, scale, anchorX, anchorY)
     }
 
     fun isStandIn(name: String) = name in standIns

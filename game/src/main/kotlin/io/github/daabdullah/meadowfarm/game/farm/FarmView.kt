@@ -16,10 +16,14 @@ import io.github.daabdullah.meadowfarm.core.farm.PlotStatus
 import io.github.daabdullah.meadowfarm.core.figure.Action
 import io.github.daabdullah.meadowfarm.core.figure.BeastSpec
 import io.github.daabdullah.meadowfarm.core.figure.FigureSpec
+import io.github.daabdullah.meadowfarm.core.figure.IdleLife
+import io.github.daabdullah.meadowfarm.core.figure.IdleSpec
+import io.github.daabdullah.meadowfarm.core.figure.Mood
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import kotlin.random.Random
 
 /** Draws the farm from back to front and finds what was touched. */
 class FarmView(
@@ -28,6 +32,7 @@ class FarmView(
     private val images: FarmImages,
     private val figures: Map<String, FigureSpec>,
     private val jointed: Map<String, BeastSpec>,
+    private val idle: Map<String, IdleSpec>,
 ) {
     /** Something that stands on the ground. */
     private abstract inner class Thing(var gridX: Float, var gridY: Float) {
@@ -227,65 +232,28 @@ class FarmView(
 
     private fun figure(name: String) = Figure(images, name, figures.getValue(name))
 
-    /** Walks to a random place in the yard, pecks, looks around and walks on. */
-    private open inner class Wanderer(x: Float, y: Float, private val yard: List<Float>, picture: String, private val speed: Float) : Thing(x, y) {
-        private val body = figure(picture)
-        private var targetX = gridX
-        private var targetY = gridY
-        private var rest = MathUtils.random(0.1f, 3f)
-        private var action = Action.NONE
-        private var actionLeft = 0f
+    /** An animal that stays in its place, see IdleLife. It always shows the side from which it was drawn, or the mirrored one. */
+    private open inner class Resident(x: Float, y: Float, type: String, private val picture: String, private val size: Float, private val flip: Boolean, seed: Int) : Thing(x, y) {
+        val life = IdleLife(idle.getValue(type).bird, Random(seed))
+        private val spec = idle.getValue(type)
+        private val image = images[picture]
+        private val parts = jointed[picture]?.let { BeastFigure(images, picture, it, size) }
+        val high = (image.height - image.anchorY) * size
 
-        /** Sometimes they run. */
-        private var hurry = 1f
+        open fun move(delta: Float) = life.update(delta)
 
-        open fun move(delta: Float) {
-            if (rest > 0f) {
-                rest -= delta
-                actionLeft -= delta
-                if (actionLeft <= 0f) {
-                    val luck = MathUtils.random()
-                    action = if (luck < 0.6f) Action.PECK else if (luck < 0.8f) Action.NONE else Action.FLAP
-                    actionLeft = if (action == Action.FLAP) 0.9f else MathUtils.random(1f, 2.4f)
-                }
-                body.rest(delta, action)
-                if (rest <= 0f) {
-                    targetX = MathUtils.random(yard[0], yard[2])
-                    targetY = MathUtils.random(yard[1], yard[3])
-                    hurry = if (MathUtils.random() < 0.3f) 2f else 1.1f
-                }
-                return
-            }
-            val dx = targetX - gridX
-            val dy = targetY - gridY
-            val distance = hypot(dx, dy)
-            if (distance < 0.13f) {
-                rest = MathUtils.random(1.5f, 4.5f)
-                actionLeft = MathUtils.random(0.5f, 1f)
-                action = Action.NONE
-            } else {
-                body.walk(Iso.worldX(dx, dy), Iso.worldY(dx, dy), speed * hurry * GROUND, stops = true, delta)
-                follow(body)
-            }
+        override fun draw(batch: Batch) {
+            if (parts != null) return parts.draw(batch, x, y, flip, life, seconds)
+            val wide = image.width * size
+            shadow.drawStretched(batch, x, y + (if (spec.bird) 1f else 5f) * size, wide * 0.021f, wide * 0.0085f)
+            image.drawIdle(batch, x, y, size, flip, spec, life)
         }
-
-        override fun draw(batch: Batch) = body.draw(batch, x, y)
     }
 
     /** Goes where the feet of the figure went. */
     private fun Thing.follow(body: Figure) {
         gridX += Iso.gridX(body.stepX, body.stepY)
         gridY += Iso.gridY(body.stepX, body.stepY)
-    }
-
-    /** One of the player's animals. The picture changes when a baby grows up. */
-    private interface Beast {
-        val index: Int
-        val isBaby: Boolean
-
-        /** How high it is, for touching it and for its sign. */
-        val tall: Float
-        fun move(delta: Float)
     }
 
     /** What an animal needs, above its head, and its name while another breed's picture is shown. */
@@ -309,187 +277,21 @@ class FarmView(
         }
     }
 
-    private inner class Hen(override val index: Int, x: Float, y: Float) :
-        Wanderer(x, y, map.yards.getValue(game.state.animals[index].type), henPicture(index), if (game.livestock.isBaby(index)) 0.3f else 0.5f), Beast {
-        override val isBaby = game.livestock.isBaby(index)
-        override val tall = if (isBaby) 28f else 50f
+    /** One of the player's animals. The picture changes when a baby grows up. */
+    private inner class Beast(val index: Int, x: Float, y: Float, val isBaby: Boolean, picture: String, size: Float, seed: Int) :
+        Resident(x, y, game.state.animals[index].type, picture, size, seed % 2 == 0, seed) {
+        /** How high it is, for touching it and for its sign. */
+        val tall = maxOf(high, 28f)
         private val sign = BeastSign(index)
-        override fun drawSign(batch: Batch) = sign.draw(batch, x, y, tall)
-    }
-
-    /** An animal that is one picture. It walks to a free place, grazes there and looks up now and then. */
-    private inner class Grazer(override val index: Int, x: Float, y: Float) : Thing(x, y), Beast {
-        private val animal = game.state.animals[index]
-        private val yard = map.yards.getValue(animal.type)
-        private val image = images["${animal.type}_${animal.breed}"]
-        override val isBaby = game.livestock.isBaby(index)
-        private val size = (map.animalSizes[animal.type] ?: 1f) * if (isBaby) BABY_SIZE else 1f
-        private val hops = animal.type in map.hoppers
-        override val tall = (image.height - image.anchorY) * size
-        private val sign = BeastSign(index)
-        private val speed = (if (isBaby) 26f else 20f) + image.width * size * (if (hops) 0.3f else 0.08f)
-
-        private var targetX = gridX
-        private var targetY = gridY
-        private var rest = MathUtils.random(0.5f, 5f)
-        private var grazes = MathUtils.randomBoolean()
-        private var headLeft = MathUtils.random(1f, 4f)
-        private var gait = MathUtils.random(1f)
-        private var pace = 0f
-        private var graze = 0f
-
-        /** 1 looks to the left and -1 to the right. In between the animal turns. */
-        private var facing = if (MathUtils.randomBoolean()) 1f else -1f
-        private var wanted = facing
-        private val own = MathUtils.random(20f)
 
         override fun move(delta: Float) {
-            val dx = targetX - gridX
-            val dy = targetY - gridY
-            val wayX = Iso.worldX(dx, dy)
-            val wayY = Iso.worldY(dx, dy)
-            val away = hypot(wayX, wayY * 2f)
-            var walks = false
-            if (rest > 0f) {
-                rest -= delta
-                headLeft -= delta
-                if (headLeft <= 0f) {
-                    grazes = !grazes
-                    headLeft = if (grazes) MathUtils.random(3f, 6f) else MathUtils.random(1.2f, 3f)
-                }
-                if (rest <= 0f) findPlace()
-            } else if (away < 3f) {
-                rest = MathUtils.random(4f, 12f)
-                headLeft = MathUtils.random(0.6f, 1.6f)
-                grazes = false
-            } else {
-                wanted = if (wayX < 0f) 1f else -1f
-                // First the head comes up and the animal turns, then it walks.
-                walks = graze < 0.15f && facing == wanted
+            life.mood = when (game.livestock.status(index)) {
+                AnimalStatus.HUNGRY -> Mood.HUNGRY
+                AnimalStatus.BUSY -> Mood.CONTENT
+                AnimalStatus.READY -> Mood.PROUD
             }
-            facing += (wanted - facing).coerceIn(-delta * 5f, delta * 5f)
-            graze += ((if (rest > 0f && grazes) 1f else 0f) - graze).let { it.coerceIn(-delta * 1.1f, delta * 0.9f) }
-            pace += ((if (walks) minOf(1f, 0.35f + away / 40f) else 0f) - pace).coerceIn(-delta * 3f, delta * 1.8f)
-            if (hops) {
-                // It only moves while it is in the air, and always lands before it rests.
-                val flies = gait < IN_AIR
-                if (walks || flies) gait = (gait + delta * HOPS) % 1f
-                if (walks && flies) {
-                    val moved = minOf(speed / IN_AIR * delta, away)
-                    gridX += dx / away * moved
-                    gridY += dy / away * moved
-                }
-            } else if (pace > 0f && away > 0.5f) {
-                val moved = speed * pace * delta
-                gridX += dx / away * minOf(moved, away)
-                gridY += dy / away * minOf(moved, away)
-                // One round of the legs is as long as the way of the feet, so they do not slide.
-                gait = (gait + moved / (4f * FarmImage.STEP * image.width * size * maxOf(0.35f, pace))) % 1f
-            }
+            super.move(delta)
         }
-
-        /** The picture shows the animal from the side, so it never walks straight up or down. */
-        private fun findPlace() {
-            for (attempt in 0 until 14) {
-                val toX = MathUtils.random(yard[0], yard[2])
-                val toY = MathUtils.random(yard[1], yard[3])
-                val wayX = abs(Iso.worldX(toX - gridX, toY - gridY))
-                val wayY = Iso.worldY(toX - gridX, toY - gridY)
-                if (wayX < 40f || wayY > wayX * 0.22f || wayY < -wayX * 0.6f || isTaken(toX, toY, index)) continue
-                targetX = toX
-                targetY = toY
-                return
-            }
-            rest = MathUtils.random(1f, 4f)
-        }
-
-        override fun draw(batch: Batch) {
-            shadow.drawStretched(batch, x, y + 5f * size, image.width * size * 0.021f, image.width * size * 0.0085f)
-            val breath = MathUtils.sin(seconds * 1.7f + own)
-            val swing = MathUtils.sin(seconds * 1.1f + own) * maxOf(0f, MathUtils.sin(seconds * 0.37f + own)) + 0.25f * MathUtils.sin(seconds * 2.3f + own)
-            // While it turns, one side fades into the other.
-            val chew = graze * (1f + 0.05f * MathUtils.sin(seconds * 5f + own))
-            val new = (abs(facing - (-wanted)) / 2f).coerceIn(0f, 1f)
-            if (new < 1f) show(batch, -wanted < 0f, chew, swing, breath)
-            batch.setColor(new, new, new, new)
-            show(batch, wanted < 0f, chew, swing, breath)
-            batch.setColor(1f, 1f, 1f, 1f)
-        }
-
-        private fun show(batch: Batch, flip: Boolean, chew: Float, swing: Float, breath: Float) {
-            if (!hops || gait >= IN_AIR) return image.drawWalking(batch, x, y, size, flip, gait, if (hops) 0f else pace, if (hops) chew * 0.6f else chew, swing, breath)
-            val t = gait / IN_AIR
-            val high = MathUtils.sin(t * MathUtils.PI)
-            // Nose up when it jumps and down when it lands
-            val tilt = 11f * MathUtils.cos(t * MathUtils.PI) * if (flip) 1f else -1f
-            image.drawTurned(batch, x, y + 11f * size * 2f * high, (if (flip) -size else size) * (1f + 0.12f * high), size * (1f - 0.05f * high), tilt)
-        }
-
-        override fun drawSign(batch: Batch) = sign.draw(batch, x, y, tall)
-    }
-
-    /** An animal made of parts. It walks and turns in every direction, grazes and looks around. */
-    private inner class Roamer(override val index: Int, x: Float, y: Float) : Thing(x, y), Beast {
-        private val animal = game.state.animals[index]
-        private val yard = map.yards.getValue(animal.type)
-        override val isBaby = game.livestock.isBaby(index)
-        private val size = (map.animalSizes[animal.type] ?: 1f) * if (isBaby) BABY_SIZE else 1f
-        private val name = "${animal.type}_${animal.breed}"
-        private val body = BeastFigure(images, name, jointed.getValue(name), size)
-        override val tall = images[name].let { it.height - it.anchorY } * size
-        private val sign = BeastSign(index)
-        private val speed = if (isBaby) 30f else 27f
-        private var targetX = gridX
-        private var targetY = gridY
-        private var rest = MathUtils.random(0.5f, 6f)
-        private var grazes = MathUtils.randomBoolean()
-        private var headLeft = MathUtils.random(1f, 4f)
-        private var walked = 0f
-
-        override fun move(delta: Float) {
-            if (rest > 0f) {
-                rest -= delta
-                headLeft -= delta
-                if (headLeft <= 0f) {
-                    grazes = !grazes
-                    headLeft = if (grazes) MathUtils.random(4f, 8f) else MathUtils.random(1.5f, 4f)
-                }
-                body.rest(grazes, delta)
-                if (rest <= 0f) findPlace()
-                return
-            }
-            val dx = targetX - gridX
-            val dy = targetY - gridY
-            walked += delta
-            // The long time is only a safety, in case it goes around its target.
-            if (hypot(dx, dy) < 0.2f || walked > 25f) {
-                rest = MathUtils.random(5f, 14f)
-                headLeft = MathUtils.random(0.8f, 1.8f)
-                grazes = false
-                return
-            }
-            body.walk(Iso.worldX(dx, dy), Iso.worldY(dx, dy), speed, delta)
-            gridX = (gridX + Iso.gridX(body.stepX, body.stepY)).coerceIn(yard[0], yard[2])
-            gridY = (gridY + Iso.gridY(body.stepX, body.stepY)).coerceIn(yard[1], yard[3])
-        }
-
-        /** It may go anywhere, but not straight up or down the screen, where no picture shows it well. */
-        private fun findPlace() {
-            for (attempt in 0 until 14) {
-                val toX = MathUtils.random(yard[0], yard[2])
-                val toY = MathUtils.random(yard[1], yard[3])
-                val wayX = abs(Iso.worldX(toX - gridX, toY - gridY))
-                val wayY = abs(Iso.worldY(toX - gridX, toY - gridY))
-                if (wayX < 35f || wayY > wayX * 0.65f || isTaken(toX, toY, index)) continue
-                targetX = toX
-                targetY = toY
-                walked = 0f
-                return
-            }
-            rest = MathUtils.random(1f, 4f)
-        }
-
-        override fun draw(batch: Batch) = body.draw(batch, x, y)
 
         override fun drawSign(batch: Batch) = sign.draw(batch, x, y, tall)
     }
@@ -501,18 +303,25 @@ class FarmView(
         images.title.data.setScale(1f)
     }
 
-    private fun henPicture(index: Int): String {
-        if (game.livestock.isBaby(index)) return "chick"
-        return images.shownFor("chicken_${game.state.animals[index].breed}").removePrefix("chicken_")
+    /** The free place of the yard that is furthest from all other animals. The same animals always get the same places. */
+    private fun findPlace(yard: List<Float>, random: Random) {
+        var best = -1f
+        for (attempt in 0 until 60) {
+            val x = yard[0] + (yard[2] - yard[0]) * random.nextFloat()
+            val y = yard[1] + (yard[3] - yard[1]) * random.nextFloat()
+            var room = 1000f
+            for (other in beasts) if (other != null) room = minOf(room, distance(x, y, other))
+            for (other in visitors) room = minOf(room, distance(x, y, other))
+            if (room > best) {
+                best = room
+                placeX = x
+                placeY = y
+            }
+        }
     }
 
-    private fun isTaken(x: Float, y: Float, except: Int): Boolean {
-        for (i in 0 until beasts.size) {
-            val beast = beasts[i]
-            if (beast != null && beast.index != except && hypot((beast as Thing).gridX - x, beast.gridY - y) < 0.85f) return true
-        }
-        return false
-    }
+    /** As it looks on the screen, where one animal behind another needs less space than beside it. */
+    private fun distance(x: Float, y: Float, other: Thing) = hypot(Iso.worldX(x - other.gridX, y - other.gridY), 1.7f * Iso.worldY(x - other.gridX, y - other.gridY))
 
     /** New animals, and babies that grew up, get their figure. Resting ones leave the farm. */
     private fun refreshBeasts() {
@@ -521,29 +330,37 @@ class FarmView(
         while (beasts.size < animals.size) beasts += null
         for (index in animals.indices) {
             val old = beasts[index]
-            if (animals[index].resting) {
+            val animal = animals[index]
+            if (animal.resting) {
                 if (old != null) changed = true
                 beasts[index] = null
                 continue
             }
-            if (old != null && old.isBaby == game.livestock.isBaby(index)) continue
+            val isBaby = game.livestock.isBaby(index)
+            if (old != null && old.isBaby == isBaby) continue
             changed = true
-            val yard = map.yards.getValue(animals[index].type)
-            var x = (old as Thing?)?.gridX ?: MathUtils.random(yard[0], yard[2])
-            var y = old?.gridY ?: MathUtils.random(yard[1], yard[3])
-            var attempt = 0
-            while (old == null && attempt < 20 && isTaken(x, y, index)) {
-                x = MathUtils.random(yard[0], yard[2])
-                y = MathUtils.random(yard[1], yard[3])
-                attempt++
+            val seed = index * 7919 + 17
+            if (old == null) {
+                findPlace(map.yards.getValue(animal.type), Random(seed))
+            } else {
+                placeX = old.gridX
+                placeY = old.gridY
             }
-            beasts[index] = when {
-                animals[index].type in map.birds && henPicture(index) in figures -> Hen(index, x, y)
-                "${animals[index].type}_${animals[index].breed}" in jointed -> Roamer(index, x, y)
-                else -> Grazer(index, x, y)
-            }
+            // Chicks have a picture of their own. Other babies are small and look like their breed.
+            val isChick = isBaby && "${animal.type}_baby" in images
+            val picture = if (isChick) "${animal.type}_baby" else "${animal.type}_${animal.breed}"
+            val size = (map.animalSizes[animal.type] ?: 1f) * if (isBaby && !isChick) BABY_SIZE else 1f
+            beasts[index] = Beast(index, placeX, placeY, isBaby, picture, size, seed / 2 + index)
         }
-        if (changed) things = (fixedThings + beasts.filterNotNull().map { it as Thing }).sortedBy { it.gridX + it.gridY }.toTypedArray()
+        if (changed) things = (fixedThings + beasts.filterNotNull()).sortedBy { it.gridX + it.gridY }.toTypedArray()
+    }
+
+    fun feedAnimal(index: Int) {
+        beasts.getOrNull(index)?.life?.feed()
+    }
+
+    fun cheerAnimal(index: Int) {
+        beasts.getOrNull(index)?.life?.cheer()
     }
 
     /** A person who walks along a path, stops now and then and works at some of the stops. */
@@ -666,9 +483,11 @@ class FarmView(
 
     /** By the index of the animal, null while it rests in the storage pasture. */
     private val beasts = ArrayList<Beast?>()
+    private var placeX = 0f
+    private var placeY = 0f
     private val visitors = Array(map.wanderers.size) {
         val place = map.wanderers[it]
-        if (place.id == "chick") Wanderer(place.x, place.y, map.yards.getValue("chicken"), place.id, 0.3f) else Wanderer(place.x, place.y, map.yards.getValue("chicken"), place.id, 0.45f)
+        Resident(place.x, place.y, "chicken", place.id, map.animalSizes.getValue("chicken"), it % 2 == 1, 1000 + it)
     }
     private val obstacles = map.areas.flatMap { (area, places) -> places.mapIndexed { index, place -> Obstacle(place, area, index) } }
     private val walkers = Array(map.walkers.size) { Walker(map.walkers[it]) }
@@ -864,9 +683,9 @@ class FarmView(
     fun isFieldForSaleAt(x: Float, y: Float): Boolean =
         fieldForSale >= 0 && map.plotAt(Iso.gridX(x, y), Iso.gridY(x, y)) == fieldForSale
 
-    fun animalX(index: Int) = (beasts[index] as Thing).x
+    fun animalX(index: Int) = beasts.getOrNull(index)?.x ?: 0f
 
-    fun animalY(index: Int) = beasts[index]!!.let { (it as Thing).y + it.tall * 0.4f }
+    fun animalY(index: Int) = beasts.getOrNull(index)?.let { it.y + it.tall * 0.4f } ?: 0f
 
     /** The nearest animal within easy reach of a finger, or -1. */
     fun animalAt(x: Float, y: Float): Int {

@@ -14,12 +14,8 @@ class FarmMap(
     val plots: List<List<Float>>,
     /** Rectangles as x0, y0, x1, y1. Sides are whole tiles long. */
     val fences: List<List<Float>>,
-    /** Where the animals of each type walk, as x0, y0, x1, y1. */
+    /** Where the animals of each type stand, as x0, y0, x1, y1. */
     val yards: Map<String, List<Float>>,
-    /** The types of animals that have two legs. */
-    val birds: List<String>,
-    /** The types that hop instead of walking. */
-    val hoppers: List<String>,
     /** On the farm these are drawn smaller than in the windows. */
     val animalSizes: Map<String, Float>,
     val buildings: List<Place>,

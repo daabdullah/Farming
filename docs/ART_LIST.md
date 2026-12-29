@@ -71,26 +71,11 @@ In use: all breeds of cow, sheep, goat, horse and chicken, the three homes and t
 
 **Received later:** `angora_breeds` (Giant, English and French Angora, now in use), a newer `animal_homes` (now in use) and the Holstein cow in parts, `cow_holstein_front` and `cow_holstein_back`. A Holland Lop on the first rabbit sheet is not a breed of this game.
 
-### Jointed animals: all six cows work
+### How animals move now
 
-All cows walk, turn and graze in all directions. `tools/cut_beasts.py` cuts the sheets (`cow_<breed>_parts`, and front and back for the Holstein) and `content/beasts.json` holds the joints. The far legs are the near legs in the shade, and body, tail and legs are used for both views.
+Animals stay in their place and never turn, so every picture keeps its drawn shape. They breathe, look around, eat, swing their tails and react to being hungry, fed or full (`IdleLife.kt`, `content/idle.json`). One whole picture is enough: the game bends it softly. Cows are put together from their part sheets (front view only), so that the head reaches the grass.
 
-### Still open: one sheet for each breed of sheep, goat and horse (18)
-
-Like the cow sheets, plain bright blue background, looking to the left, all parts in the same scale and not touching. Only **6 parts**, a rump is not needed:
-
-1. `body`: from the left side, turned a little to the player, with neck stump, **without** head, legs and tail
-2. `head_front`: head with neck, seen from the front left
-3. `head_back`: head with neck, seen from the back left, no cut surface at the neck
-4. `tail`
-5. `front_leg`: one single left front leg, shoulder to hoof
-6. `hind_leg`: one single left hind leg, hip to hoof
-
-- Sheep: `sheep_merino`, `sheep_suffolk`, `sheep_dorset`, `sheep_texel`, `sheep_jacob`, `sheep_valais_blacknose`
-- Goats: `goat_saanen`, `goat_alpine`, `goat_nubian`, `goat_boer`, `goat_black_bengal`, `goat_nigerian_dwarf`
-- Horses: `horse_quarter_horse`, `horse_morgan`, `horse_appaloosa`, `horse_clydesdale`, `horse_friesian`, `horse_akhal_teke` (the mane belongs to the head with neck)
-
-Rabbits hop and do not need it. The four chicken breeds need the same sheets as `hen_white`, front and back.
+**No more part sheets are needed** for sheep, goats, horses or hens. The first whole drawings of the white and brown hen, the rooster and the chick are in use again.
 
 ### Optional
 

@@ -36,7 +36,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
     private val batch = SpriteBatch()
     private val camera = OrthographicCamera()
     private val viewport = ExtendViewport(1280f, 720f, camera)
-    private val view = FarmView(game, session.map, images, session.figures, session.beasts)
+    private val view = FarmView(game, session.map, images, session.figures, session.beasts, session.idle)
     private val ui = FarmUi(game, images, this)
     private val logo = images["logo"]
     private val hint = BitmapFontCache(images.title)
@@ -301,6 +301,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
         when (game.livestock.status(index)) {
             AnimalStatus.HUNGRY -> if (game.livestock.feed(index)) {
                 view.showTextAtAnimal("Yum!", index)
+                view.feedAnimal(index)
                 afterAction()
             } else {
                 view.showTextAtAnimal("No feed left", index)
@@ -315,7 +316,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
         val animals = game.state.animals.indices.filter { game.state.animals[it].let { animal -> animal.type == type.id && !animal.resting } }
         val ready = animals.filter { game.livestock.status(it) == AnimalStatus.READY }
         if (ready.isNotEmpty()) return collectProducts(ready) { view.showTextAtBuilding(it, id) }
-        val fed = animals.count { game.livestock.feed(it) }
+        val fed = animals.count { index -> game.livestock.feed(index).also { if (it) view.feedAnimal(index) } }
         if (fed == 0) return ui.open(Window.Animals(type.id))
         view.showTextAtBuilding("Fed $fed", id)
         afterAction()
@@ -328,6 +329,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
         for (index in ready) {
             val amount = game.livestock.collect(index)
             taken += amount
+            if (amount > 0) view.cheerAnimal(index)
             repeat(amount) { flyToStorage("icon_$product", view.animalX(index) + it * 14f, view.animalY(index)) }
         }
         show(if (taken == 0) "The Barn is full" else "+$taken ${content.item(product).name}")
