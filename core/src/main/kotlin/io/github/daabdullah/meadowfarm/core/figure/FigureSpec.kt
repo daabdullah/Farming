@@ -32,9 +32,9 @@ class FigureSpec(
     @Serializable
     class View(val sheet: String, val order: List<String>, val parts: Map<String, Picture>, val joints: Map<String, List<Float>>)
 
-    /** Points are pixels on the sheet. The picture turns around [pivot]; the next part starts at [end]. */
+    /** Points are pixels on the sheet. [zoom] is for parts from a [sheet] that is drawn smaller; the joints use the zoom of the body. The picture turns around [pivot]; the next part starts at [end]. */
     @Serializable
-    class Picture(val pivot: List<Float>, val end: List<Float>? = null, val sole: Float? = null, val picture: String? = null)
+    class Picture(val pivot: List<Float>, val end: List<Float>? = null, val sole: Float? = null, val picture: String? = null, val sheet: String? = null, val zoom: Float = 1f)
 
     companion object {
         fun load(read: (String) -> String): Map<String, FigureSpec> = Json.decodeFromString(read("figures.json"))

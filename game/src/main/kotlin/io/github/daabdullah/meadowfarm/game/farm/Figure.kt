@@ -16,7 +16,13 @@ class Figure(images: FarmImages, name: String, private val spec: FigureSpec) {
         private val parts = spec.views.getValue(view)
         val pose = FigurePose(spec, parts)
         val order = IntArray(parts.order.size) { Part.valueOf(parts.order[it].uppercase()).ordinal }
-        val pictures = Array(order.size) { images["fig_${name}_${view}_${parts.parts.getValue(parts.order[it]).picture ?: parts.order[it]}"] }
+        val pictures = Array(order.size) { 
+            val part = parts.order[it]
+            val from = parts.parts.getValue(part).picture ?: part
+            // Parts without a picture from behind use the one from the front.
+            val own = "fig_${name}_${view}_$from"
+            images[if (own in images) own else "fig_${name}_front_$from"]
+         }
     }
 
     private val facing = Facing(left = MathUtils.randomBoolean())

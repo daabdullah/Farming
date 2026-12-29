@@ -27,9 +27,16 @@ ROOSTER = {"head": (70, 140, 224, 356), "body": (224, 112, 501, 360), "wing": (4
            "shin_rear": (150, 572, 255, 698), "thigh_front": (394, 396, 510, 534)}
 CHICK = {"head": (748, 182, 886, 345), "body": (912, 168, 1115, 356), "wing": (1150, 215, 1268, 332), "thigh_rear": (838, 400, 953, 534),
          "shin_rear": (825, 575, 928, 698), "thigh_front": (1066, 400, 1180, 534)}
-OPEN = ("farmer_woman_front", "farmer_woman_back", "rooster")  # paper shows between hair or feathers
-FILES = {"rooster": "rooster_chick", "chick": "rooster_chick"}  # two on one sheet
-SHEETS = {"farmer_woman_front": WOMAN, "farmer_woman_back": WOMAN, "hen_brown_front": HEN, "hen_brown_back": HEN, "rooster": ROOSTER, "chick": CHICK,
+OPEN = ("farmer_woman_front", "farmer_woman_back", "rooster", "woman_turned_front", "woman_turned_back", "rooster_back")  # paper shows between hair or feathers
+# Bodies end above the painted legs, because the legs are parts of their own.
+WOMAN_ARMS = {"arm_rear": (74, 304, 130, 352), "hand_rear": (170, 304, 234, 408), "arm_front": (276, 304, 332, 352), "hand_front": (380, 300, 438, 407)}
+TURNED = {"woman_turned_front": {"head": (32, 84, 196, 248), "body": (206, 84, 324, 274), **WOMAN_ARMS},
+          "woman_turned_back": {"head": (350, 84, 498, 248), "body": (522, 84, 632, 275)},
+          "hen_brown_turned": {"head": (1024, 90, 1142, 248)},
+          "rooster_back": {"head": (54, 512, 160, 655), "body": (174, 516, 342, 664)},
+          "chick_back": {"body": (836, 520, 980, 666)}}
+FILES = {"rooster": "rooster_chick", "chick": "rooster_chick", **{name: "turned_parts" for name in TURNED}}  # several on one sheet
+SHEETS = {**TURNED, "farmer_woman_front": WOMAN, "farmer_woman_back": WOMAN, "hen_brown_front": HEN, "hen_brown_back": HEN, "rooster": ROOSTER, "chick": CHICK,
           "farmer_man_front": FARMER, "farmer_man_back": FARMER, "hen_white_front": HEN, "hen_white_back": HEN,
           "basket": {"": (150, 130, 880, 880)}, "watering_can": {"": (80, 150, 920, 870)}}
 
@@ -47,16 +54,17 @@ def flood(free):
     return seen
 
 
-def cut(sheet, box, open_handles):
+def cut(sheet, box, open_handles, limit=7):
+    """[limit] is how far a colour may be from the paper and still count as paper."""
     part = np.asarray(sheet.crop(box).convert("RGB")).astype(np.float32)
     border = np.concatenate([part[0], part[-1], part[:, 0], part[:, -1]])
     paper = np.median(border, 0)
     # Blue tells the cream feathers from the cream paper best.
     away = np.maximum(np.abs(part - paper).max(2), (paper[2] - part[..., 2]))
     away = np.asarray(Image.fromarray(np.clip(away * 4, 0, 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))).astype(np.float32) / 4
-    outside = flood(away < 7)
+    outside = flood(away < limit)
     if open_handles:
-        outside |= away < 5
+        outside |= away < limit * .7
     solid = Image.fromarray((~outside * 255).astype(np.uint8))
     solid = solid.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MinFilter(3))
     alpha = solid.filter(ImageFilter.GaussianBlur(.8))
@@ -73,7 +81,12 @@ def main():
     for name, parts in SHEETS.items():
         sheet = Image.open(SOURCE / f"{FILES.get(name, name)}.png")
         for part, box in parts.items():
-            image = cut(sheet, box, open_handles=not part or name in OPEN)
+            fine = 3 if name in TURNED else 1  # small drawings are cut enlarged, so thin gaps stay open
+            large = sheet.crop(box).convert("RGB")
+            large = large.resize((large.width * fine, large.height * fine), Image.Resampling.BICUBIC)
+            image = cut(large, (0, 0, *large.size), open_handles=not part or name in OPEN, limit=20 if name in TURNED else 14 if name == "rooster" else 7)
+            if fine > 1:
+                image = image.convert("RGBa").resize((box[2] - box[0], box[3] - box[1]), Image.Resampling.BOX).convert("RGBA")
             image.save(OUT / f"{name}{'_' if part else ''}{part}.png", optimize=True)
 
 

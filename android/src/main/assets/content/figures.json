@@ -121,46 +121,46 @@
         "sheet": "farmer_woman_front",
         "order": ["arm_rear", "hand_rear", "shin_rear", "thigh_rear", "shin_front", "thigh_front", "head", "body", "arm_front", "hand_front"],
         "parts": {
-          "body": {"pivot": [600, 325]},
-          "head": {"pivot": [262, 335]},
-          "arm_rear": {"pivot": [150, 585], "end": [132, 655]},
-          "hand_rear": {"pivot": [350, 588], "end": [308, 728]},
-          "arm_front": {"pivot": [514, 585], "end": [536, 655]},
-          "hand_front": {"pivot": [708, 588], "end": [750, 728]},
+          "body": {"sheet": "woman_turned_front", "zoom": 2.15, "pivot": [266, 204]},
+          "head": {"sheet": "woman_turned_front", "zoom": 1.8, "pivot": [122, 208]},
+          "arm_rear": {"sheet": "woman_turned_front", "zoom": 2, "pivot": [108, 322], "end": [100, 352]},
+          "hand_rear": {"sheet": "woman_turned_front", "zoom": 2, "pivot": [210, 324], "end": [190, 392]},
+          "arm_front": {"sheet": "woman_turned_front", "zoom": 2, "pivot": [296, 322], "end": [304, 352]},
+          "hand_front": {"sheet": "woman_turned_front", "zoom": 2, "pivot": [405, 322], "end": [402, 392]},
           "thigh_rear": {"pivot": [135, 885], "end": [135, 1032]},
           "shin_rear": {"pivot": [337, 885], "end": [337, 1008], "sole": 1078},
           "thigh_front": {"pivot": [532, 885], "end": [532, 1032]},
           "shin_front": {"pivot": [727, 885], "end": [727, 1008], "sole": 1078}
         },
         "joints": {
-          "neck": [600, 76],
-          "shoulder_rear": [540, 108],
-          "shoulder_front": [658, 108],
-          "hip_rear": [572, 325],
-          "hip_front": [630, 325]
+          "neck": [266, 103],
+          "shoulder_rear": [239, 124],
+          "shoulder_front": [293, 124],
+          "hip_rear": [253, 204],
+          "hip_front": [280, 204]
         }
       },
       "back": {
         "sheet": "farmer_woman_back",
         "order": ["arm_front", "hand_front", "shin_front", "thigh_front", "shin_rear", "thigh_rear", "head", "body", "arm_rear", "hand_rear"],
         "parts": {
-          "body": {"pivot": [600, 325]},
-          "head": {"pivot": [264, 328]},
-          "arm_rear": {"pivot": [150, 585], "end": [132, 655]},
-          "hand_rear": {"pivot": [350, 588], "end": [308, 728]},
-          "arm_front": {"pivot": [514, 585], "end": [536, 655]},
-          "hand_front": {"pivot": [708, 588], "end": [750, 728]},
+          "body": {"sheet": "woman_turned_back", "zoom": 2.15, "pivot": [576, 204]},
+          "head": {"sheet": "woman_turned_back", "zoom": 1.95, "pivot": [414, 206]},
+          "arm_rear": {"sheet": "woman_turned_front", "zoom": 2, "pivot": [108, 322], "end": [100, 352]},
+          "hand_rear": {"sheet": "woman_turned_front", "zoom": 2, "pivot": [210, 324], "end": [190, 392]},
+          "arm_front": {"sheet": "woman_turned_front", "zoom": 2, "pivot": [296, 322], "end": [304, 352]},
+          "hand_front": {"sheet": "woman_turned_front", "zoom": 2, "pivot": [405, 322], "end": [402, 392]},
           "thigh_rear": {"pivot": [135, 885], "end": [135, 1032]},
           "shin_rear": {"pivot": [337, 885], "end": [337, 1008], "sole": 1078},
           "thigh_front": {"pivot": [532, 885], "end": [532, 1032]},
           "shin_front": {"picture": "shin_rear", "pivot": [337, 885], "end": [337, 1008], "sole": 1078}
         },
         "joints": {
-          "neck": [600, 76],
-          "shoulder_rear": [540, 108],
-          "shoulder_front": [658, 108],
-          "hip_rear": [572, 325],
-          "hip_front": [630, 325]
+          "neck": [574, 103],
+          "shoulder_rear": [547, 124],
+          "shoulder_front": [602, 124],
+          "hip_rear": [563, 204],
+          "hip_front": [589, 204]
         }
       }
     }
@@ -180,7 +180,7 @@
         "order": ["shin_rear", "thigh_rear", "shin_front", "thigh_front", "body", "wing", "head"],
         "parts": {
           "body": {"pivot": [430, 340]},
-          "head": {"pivot": [155, 365]},
+          "head": {"sheet": "hen_brown_turned", "zoom": 1.75, "pivot": [1084, 220]},
           "wing": {"pivot": [668, 240], "end": [785, 385]},
           "thigh_rear": {"pivot": [285, 620], "end": [255, 750]},
           "shin_rear": {"pivot": [260, 880], "end": [250, 1003], "sole": 1038},
@@ -199,7 +199,7 @@
         "order": ["shin_front", "thigh_front", "shin_rear", "thigh_rear", "body", "wing", "head"],
         "parts": {
           "body": {"pivot": [430, 340]},
-          "head": {"pivot": [152, 360]},
+          "head": {"sheet": "hen_brown_turned", "zoom": 1.75, "pivot": [1084, 220]},
           "wing": {"pivot": [668, 240], "end": [785, 385]},
           "thigh_rear": {"pivot": [285, 620], "end": [257, 750]},
           "shin_rear": {"pivot": [260, 880], "end": [255, 1003], "sole": 1038},
@@ -244,6 +244,23 @@
           "hip_rear": [322, 288],
           "hip_front": [372, 288]
         }
+      },
+      "back": {
+        "sheet": "rooster",
+        "order": ["shin_front", "thigh_front", "shin_rear", "thigh_rear", "body", "head"],
+        "parts": {
+          "thigh_rear": {"pivot": [230, 448], "end": [217, 517], "picture": "thigh_rear"},
+          "thigh_front": {"pivot": [446, 448], "end": [460, 517], "picture": "thigh_front"},
+          "shin_rear": {"pivot": [217, 596], "end": [207, 668], "sole": 686, "picture": "shin_rear"},
+          "shin_front": {"picture": "shin_rear", "pivot": [217, 596], "end": [207, 668], "sole": 686},
+          "body": {"sheet": "rooster_back", "zoom": 1.68, "pivot": [245, 628]},
+          "head": {"sheet": "rooster_back", "zoom": 1.46, "pivot": [108, 628]}
+        },
+        "joints": {
+          "neck": [208, 580],
+          "hip_rear": [230, 628],
+          "hip_front": [256, 628]
+        }
       }
     }
   },
@@ -275,6 +292,21 @@
           "wing": [1030, 235],
           "hip_rear": [988, 288],
           "hip_front": [1038, 288]
+        }
+      },
+      "back": {
+        "sheet": "chick",
+        "order": ["shin_front", "thigh_front", "shin_rear", "thigh_rear", "body"],
+        "parts": {
+          "thigh_rear": {"pivot": [904, 450], "end": [892, 518], "picture": "thigh_rear"},
+          "thigh_front": {"pivot": [1115, 450], "end": [1128, 518], "picture": "thigh_front"},
+          "shin_rear": {"pivot": [891, 598], "end": [881, 670], "sole": 688, "picture": "shin_rear"},
+          "shin_front": {"picture": "shin_rear", "pivot": [891, 598], "end": [881, 670], "sole": 688},
+          "body": {"sheet": "chick_back", "zoom": 1.7, "pivot": [908, 633]}
+        },
+        "joints": {
+          "hip_rear": [896, 633],
+          "hip_front": [924, 633]
         }
       }
     }

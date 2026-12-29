@@ -50,8 +50,9 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View) {
 
     init {
         val body = view.parts.getValue("body").pivot
-        fun jointX(name: String) = view.joints[name]?.let { (it[0] - body[0]) * spec.scale } ?: 0f
-        fun jointY(name: String) = view.joints[name]?.let { (body[1] - it[1]) * spec.scale } ?: 0f
+        val bodyScale = spec.scale * view.parts.getValue("body").zoom
+        fun jointX(name: String) = view.joints[name]?.let { (it[0] - body[0]) * bodyScale } ?: 0f
+        fun jointY(name: String) = view.joints[name]?.let { (body[1] - it[1]) * bodyScale } ?: 0f
         neckX = jointX("neck")
         neckY = jointY("neck")
         wingX = jointX("wing")
@@ -65,11 +66,12 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View) {
         for ((name, picture) in view.parts) {
             val part = Part.valueOf(name.uppercase()).ordinal
             val end = picture.end ?: continue
-            val dx = (end[0] - picture.pivot[0]) * spec.scale
-            val dy = (picture.pivot[1] - end[1]) * spec.scale
+            val scale = spec.scale * picture.zoom
+            val dx = (end[0] - picture.pivot[0]) * scale
+            val dy = (picture.pivot[1] - end[1]) * scale
             length[part] = hypot(dx, dy)
             restAngle[part] = atan2(dy, dx)
-            sole[part] = ((picture.sole ?: end[1]) - end[1]) * spec.scale
+            sole[part] = ((picture.sole ?: end[1]) - end[1]) * scale
         }
         val leg = length[Part.THIGH_FRONT.ordinal] + length[Part.SHIN_FRONT.ordinal]
         standing = leg * spec.reach + sole[Part.SHIN_FRONT.ordinal] - hipY[1]
