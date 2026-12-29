@@ -50,6 +50,15 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View, side: Side
     var gripY = 0f
         private set
 
+    /** How the forearm with the closed hand lies, see [FigureSpec.grips]. */
+    var gripAngle = 0f
+        private set
+    var gripStretch = 1f
+        private set
+
+    /** Whether the arm that carries is on the side of the player. */
+    val gripNear get() = carryFront != back
+
     /** The arm that carries. It is always the left one of the person. */
     var carryFront = true
         private set
@@ -59,6 +68,10 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View, side: Side
     private val restAngle = FloatArray(COUNT)
     private val length = FloatArray(COUNT)
     private val ankle = FloatArray(2)
+
+    // The closed hands: 0 far, 1 near
+    private val fistAngle = FloatArray(2)
+    private val fistLength = FloatArray(2)
 
     // Joints on the body, measured from its pivot
     private val neck = FloatArray(2)
@@ -107,6 +120,14 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View, side: Side
             val dy = (part.pivot[1] - end[1]) * scale
             length[index] = hypot(dx, dy)
             restAngle[index] = atan2(dy, dx)
+        }
+        for ((at, name) in listOf("far", "near").withIndex()) {
+            val fist = spec.grips[name] ?: continue
+            val end = fist.end ?: continue
+            val dx = (end[0] - fist.pivot[0]) * spec.scale * fist.zoom
+            val dy = (fist.pivot[1] - end[1]) * spec.scale * fist.zoom
+            fistLength[at] = hypot(dx, dy)
+            fistAngle[at] = atan2(dy, dx)
         }
         standing = (length[Part.THIGH_FRONT.ordinal] + length[Part.SHIN_FRONT.ordinal]) * spec.reach + ankle[1] - hipY[1]
     }
@@ -242,9 +263,9 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View, side: Side
         var out = 0.10f
         when (m.action) {
             Action.CARRY, Action.WAVE -> if (carries) {
-                // The basket hangs on the bent forearm.
-                upper = mix(upper, 0.12f + 0.08f * swing, m.amount)
-                elbow = mix(elbow, 1.22f + 0.05f * swing, m.amount)
+                // The basket hangs from the hand, so the arm moves little.
+                upper = mix(upper, 0.06f + 0.12f * swing, m.amount)
+                elbow = mix(elbow, 0.80f + 0.06f * swing, m.amount)
             } else if (m.action == Action.WAVE) {
                 val wave = sin(m.seconds * 8.5f)
                 upper = mix(upper, 2.30f + 0.06f * wave, m.amount)
@@ -278,13 +299,20 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View, side: Side
         val elbowY = fromY + a * (-cos(upper) + sin(upper) * aheadY)
         val lower = upper + elbow
         val handX = elbowX + b * (sin(lower) * aheadX + outside * 0.4f)
-        val handY = elbowY + b * (-cos(lower) + sin(lower) * aheadY)
+        // From straight behind, a forearm that points away would shrink to nothing. Only a waving hand goes up.
+        val hangs = straightView && (carries || m.action != Action.WAVE)
+        val handUp = -cos(lower) + sin(lower) * aheadY
+        val handY = elbowY + b * if (hangs) minOf(handUp, -SHORTEST_FOREARM) else handUp
         limb(ARMS[side], fromX, fromY, elbowX, elbowY)
         limb(HANDS[side], elbowX, elbowY, handX, handY)
         if (carries) {
-            val along = if (m.action == Action.WATER) 1f else 0.62f
-            gripX = elbowX + (handX - elbowX) * along
-            gripY = elbowY + (handY - elbowY) * along
+            gripX = handX
+            gripY = handY
+            val fist = if (gripNear) 1 else 0
+            if (fistLength[fist] > 0f) {
+                gripAngle = Heading.wrap(atan2(handY - elbowY, handX - elbowX) - fistAngle[fist]) * DEGREES
+                gripStretch = hypot(handX - elbowX, handY - elbowY) / fistLength[fist]
+            }
         }
     }
 
@@ -335,6 +363,7 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View, side: Side
         const val PUSH_OFF = 0.62f
         private const val TOES_UP = 0.30f
         private const val TOES_DOWN = 0.75f
+        private const val SHORTEST_FOREARM = 0.5f
         private const val SHORTEST_SHIN = 0.5f
         private const val PICK_SPEED = 3.2f
         private const val HEAD_BOB = 0.26f

@@ -36,7 +36,21 @@ TURNED = {"woman_turned_front": {"head": (32, 84, 196, 248), "body": (206, 84, 3
           "rooster_back": {"head": (54, 512, 160, 655), "body": (174, 516, 342, 664)},
           "chick_back": {"body": (836, 520, 980, 666)}}
 FILES = {"rooster": "rooster_chick", "chick": "rooster_chick", **{name: "turned_parts" for name in TURNED}}  # several on one sheet
-SHEETS = {**TURNED, "farmer_man_straight_front": FARMER, "farmer_man_straight_back": FARMER,
+GRIPS = {"man_near": (420, 140, 620, 562), "man_far": (100, 145, 315, 558), "woman_near": (1052, 140, 1245, 562), "woman_far": (725, 150, 935, 558)}
+STRAIGHT = {"grip_arms": GRIPS,
+            "woman_straight_front": {"head": (355, 60, 642, 345), "body": (380, 398, 620, 682)},
+            "woman_straight_back": {"head": (704, 60, 988, 345), "body": (726, 398, 966, 682)},
+            "rooster_straight_front": {"head": (160, 70, 542, 640)}, "rooster_straight_back": {"head": (802, 70, 1184, 640)}}
+FILES.update({"woman_straight_front": "woman_straight", "woman_straight_back": "woman_straight",
+              "rooster_straight_front": "rooster_heads", "rooster_straight_back": "rooster_heads"})
+# Left away, because other parts take its place: the upper arms, and skin that would lie over the collar. Boxes on the sheet.
+AWAY = {("grip_arms", "man_near"): [(0, 0, 1344, 225)], ("grip_arms", "man_far"): [(0, 0, 1344, 225)],
+        ("grip_arms", "woman_near"): [(0, 0, 1344, 225)], ("grip_arms", "woman_far"): [(0, 0, 1344, 225)],
+        ("woman_straight_front", "body"): [(0, 0, 436, 556), (564, 0, 1344, 556)],
+        ("woman_straight_back", "body"): [(0, 0, 782, 556), (910, 0, 1344, 556)],
+        ("woman_straight_front", "head"): [(0, 283, 476, 756), (476, 298, 528, 756)],
+        ("woman_straight_back", "head"): [(0, 285, 829, 756), (864, 285, 1344, 756)]}
+SHEETS = {**TURNED, **STRAIGHT, "farmer_man_straight_front": FARMER, "farmer_man_straight_back": FARMER,
           "hen_white_straight_front": {"head": HEN["head"]}, "hen_white_straight_back": {"head": HEN["head"]},
           "farmer_woman_front": WOMAN, "farmer_woman_back": WOMAN, "hen_brown_front": HEN, "hen_brown_back": HEN, "rooster": ROOSTER, "chick": CHICK,
           "farmer_man_front": FARMER, "farmer_man_back": FARMER, "hen_white_front": HEN, "hen_white_back": HEN,
@@ -86,9 +100,12 @@ def main():
             fine = 3 if name in TURNED else 1  # small drawings are cut enlarged, so thin gaps stay open
             large = sheet.crop(box).convert("RGB")
             large = large.resize((large.width * fine, large.height * fine), Image.Resampling.BICUBIC)
-            image = cut(large, (0, 0, *large.size), open_handles=not part or name in OPEN, limit=20 if name in TURNED else 14 if name == "rooster" else 7)
+            image = cut(large, (0, 0, *large.size), open_handles=not part or name in OPEN or (name == "woman_straight_front" and part == "head"), limit=20 if name in TURNED else 14 if name == "rooster" or name in STRAIGHT else 7)
             if fine > 1:
                 image = image.convert("RGBa").resize((box[2] - box[0], box[3] - box[1]), Image.Resampling.BOX).convert("RGBA")
+            for x0, y0, x1, y1 in AWAY.get((name, part), ()):
+                spot = [max(0, x0 - box[0]), max(0, y0 - box[1]), min(image.width, x1 - box[0]), min(image.height, y1 - box[1])]
+                image.paste((0, 0, 0, 0), spot)
             image.save(OUT / f"{name}{'_' if part else ''}{part}.png", optimize=True)
 
 

@@ -28,6 +28,8 @@ class FigureSpec(
     val views: Map<String, View>,
     /** How big it is compared with a hen or a grown person. */
     val size: Float = 1f,
+    /** The forearm with a closed hand, for holding things: "near" seen from outside, "far" from inside. */
+    val grips: Map<String, Picture> = emptyMap(),
 ) {
     @Serializable
     class View(val order: List<String>, val parts: Map<String, Picture>, val joints: Map<String, List<Float>>)

@@ -38,6 +38,8 @@ class Figure(images: FarmImages, name: String, private val spec: FigureSpec) {
     private val shadow = images["shadow"]
     private val basket = images["fig_basket"]
     private val can = images["fig_watering_can"]
+    private val gripNear = if ("near" in spec.grips) images["fig_${name}_grip_near"] else null
+    private val gripFar = if ("far" in spec.grips) images["fig_${name}_grip_far"] else null
     private val white = images["white"]
     private val puff = images["smoke"]
 
@@ -159,12 +161,17 @@ class Figure(images: FarmImages, name: String, private val spec: FigureSpec) {
         }
         for (i in look.order.indices) {
             val part = look.order[i]
-            if (part == Part.HEAD.ordinal) {
+            val holds = part == hand && !spec.bird && action != Action.PICK && amount > 0.05f
+            // The closed hand goes over the handle.
+            if (holds) drawHeld(batch, pose, x, y, way)
+            val fist = if (!holds) null else if (pose.gripNear) gripNear else gripFar
+            if (fist != null) {
+                fist.drawTurned(batch, x + pose.x[part] * way, y + pose.y[part], way / FINE, pose.gripStretch / FINE, pose.gripAngle * way)
+            } else if (part == Part.HEAD.ordinal) {
                 drawHead(batch, x, y, look, pose, way)
             } else {
                 look.pictures[i].drawTurned(batch, x + pose.x[part] * way, y + pose.y[part], way / FINE, pose.stretch[part] / FINE, pose.angle[part] * way)
             }
-            if (part == hand && !spec.bird && action != Action.PICK && amount > 0.05f) drawHeld(batch, pose, x, y, way)
         }
         batch.setColor(1f, 1f, 1f, 1f)
     }

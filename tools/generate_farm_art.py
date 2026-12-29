@@ -365,6 +365,9 @@ def figures(result, scale):
                     continue  # uses the picture of another view
                 x, y = SHEETS[picture["sheet"]][part][:2]
                 cutout(result, scale, f"fig_{figure}_{view}_{part}", f"{picture['sheet']}_{part}", spec["scale"] * picture.get("zoom", 1), (picture["pivot"][0] - x, picture["pivot"][1] - y))
+        for side, picture in spec.get("grips", {}).items():
+            x, y = SHEETS["grip_arms"][picture["sheet"]][:2]
+            cutout(result, scale, f"fig_{figure}_grip_{side}", f"grip_arms_{picture['sheet']}", spec["scale"] * picture["zoom"], (picture["pivot"][0] - x, picture["pivot"][1] - y))
     for name, size, pivot in (("basket", .035, (540, 190)), ("watering_can", .037, (592, 200))):
         x, y = SHEETS[name][""][:2]
         cutout(result, scale, f"fig_{name}", name, size, (pivot[0] - x, pivot[1] - y))

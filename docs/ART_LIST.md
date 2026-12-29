@@ -61,10 +61,7 @@ Originals are in `tools/source`: `farmer_man` and `hen_white` (front and back sh
 
 Straight-on sheets of `farmer_man` and `hen_white` are now used for turning.
 
-**Would still help (optional):**
-- `farmer_man` and `farmer_woman`: the forearm with a closed, gripping hand, from the front and from behind
-- `farmer_woman` in the red-check shirt and blue dress: head and body from straight ahead and from straight behind
-- `rooster`: head from straight ahead and from straight behind
+Received after that: `grip_arms` (forearms with closed hands), `woman_straight` (head and body of the farmer woman) and `rooster_heads`, each from the front and from behind.
 
 ## Not needed
 

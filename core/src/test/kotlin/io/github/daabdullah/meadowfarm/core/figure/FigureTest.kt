@@ -76,6 +76,29 @@ class FigureTest {
     }
 
     @Test
+    fun theClosedHandReachesTheThingItHolds() = each { name, spec, pose, m ->
+        if (spec.bird) return@each
+        assertEquals(setOf("near", "far"), spec.grips.keys, name)
+        for (action in listOf(Action.CARRY, Action.WATER)) for (i in 0 until 24) {
+            m.phase = i / 24f
+            m.pace = if (action == Action.CARRY) 1f else 0f
+            m.action = action
+            m.amount = 1f
+            pose.set(m)
+            val fist = spec.grips.getValue(if (pose.gripNear) "near" else "far")
+            val scale = spec.scale * fist.zoom
+            val dx = (fist.end!![0] - fist.pivot[0]) * scale
+            val dy = (fist.pivot[1] - fist.end[1]) * scale
+            val long = hypot(dx, dy) * pose.gripStretch
+            val angle = kotlin.math.atan2(dy, dx) + pose.gripAngle * (PI / 180).toFloat()
+            val hand = if (pose.carryFront) Part.HAND_FRONT else Part.HAND_REAR
+            assertEquals(pose.gripX, pose.x[hand.ordinal] + long * cos(angle), 0.02f, name)
+            assertEquals(pose.gripY, pose.y[hand.ordinal] + long * sin(angle), 0.02f, name)
+            assertTrue(pose.gripStretch in 0.3f..1.45f, "$name $action ${pose.gripStretch}")
+        }
+    }
+
+    @Test
     fun theWalkHasNoJumps() = each { name, _, pose, m ->
         m.pace = 1f
         m.phase = 0.999f
