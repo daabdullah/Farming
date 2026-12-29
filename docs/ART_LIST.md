@@ -55,6 +55,10 @@ All pieces are cut out and stored in `tools/parts`. The ten crops are in the gam
 
 **Land to clear (4):** `weeds`, `tree_stump`, `boulder`, `logs`
 
+## Jointed characters: first test received (9 pictures)
+
+Originals are in `tools/source`: `farmer_man` and `hen_white` (front and back sheets), `basket`, `watering_can`, `grass`, `path`, `soil`. `tools/cut_figures.py` cuts the sheets, and `content/figures.json` holds the joints. The other characters follow once the test is approved.
+
 ## Not needed
 
-Bars, buttons, windows, the level badge, the LEVEL UP ribbon and stars, roads, grass, water, smoke and confetti are drawn by the scripts in `tools`.
+Bars, buttons, windows, the level badge, the LEVEL UP ribbon and stars, water, smoke and confetti are drawn by the scripts in `tools`.

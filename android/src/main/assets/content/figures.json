@@ -1,0 +1,74 @@
+{
+  "farmer_man": {
+    "scale": 0.112, "stride": 29, "stance": 0.6, "lift": 5, "bounce": 0.5, "reach": 0.965, "knee": 1, "bird": false,
+    "views": {
+      "front": {
+        "sheet": "farmer_man_front",
+        "order": ["arm_rear", "hand_rear", "shin_rear", "thigh_rear", "shin_front", "thigh_front", "body", "head", "arm_front", "hand_front"],
+        "parts": {
+          "body": {"pivot": [608, 345]},
+          "head": {"pivot": [275, 345]},
+          "arm_rear": {"pivot": [158, 498], "end": [126, 608]},
+          "hand_rear": {"pivot": [345, 505], "end": [306, 672]},
+          "arm_front": {"pivot": [508, 498], "end": [544, 608]},
+          "hand_front": {"pivot": [728, 500], "end": [706, 672]},
+          "thigh_rear": {"pivot": [160, 838], "end": [124, 968]},
+          "shin_rear": {"pivot": [340, 885], "end": [340, 1010], "sole": 1062},
+          "thigh_front": {"pivot": [534, 838], "end": [514, 968]},
+          "shin_front": {"pivot": [723, 880], "end": [724, 1005], "sole": 1062}
+        },
+        "joints": {"neck": [612, 108], "shoulder_rear": [532, 152], "shoulder_front": [694, 160], "hip_rear": [568, 352], "hip_front": [650, 352]}
+      },
+      "back": {
+        "sheet": "farmer_man_back",
+        "order": ["arm_front", "hand_front", "shin_front", "thigh_front", "shin_rear", "thigh_rear", "body", "head", "arm_rear", "hand_rear"],
+        "parts": {
+          "body": {"pivot": [608, 345]},
+          "head": {"pivot": [270, 335]},
+          "arm_rear": {"pivot": [158, 498], "end": [126, 608]},
+          "hand_rear": {"pivot": [315, 505], "end": [345, 672]},
+          "arm_front": {"pivot": [508, 498], "end": [544, 608]},
+          "hand_front": {"pivot": [722, 505], "end": [702, 672]},
+          "thigh_rear": {"pivot": [155, 838], "end": [128, 968]},
+          "shin_rear": {"pivot": [336, 880], "end": [338, 1005], "sole": 1062},
+          "thigh_front": {"pivot": [518, 838], "end": [540, 968]},
+          "shin_front": {"picture": "shin_rear", "pivot": [336, 880], "end": [338, 1005], "sole": 1062}
+        },
+        "joints": {"neck": [608, 108], "shoulder_rear": [530, 165], "shoulder_front": [688, 160], "hip_rear": [566, 352], "hip_front": [650, 352]}
+      }
+    }
+  },
+  "leghorn": {
+    "scale": 0.094, "stride": 19, "stance": 0.6, "lift": 4, "bounce": 0.3, "reach": 0.9, "knee": -1, "bird": true,
+    "views": {
+      "front": {
+        "sheet": "hen_white_front",
+        "order": ["shin_rear", "thigh_rear", "shin_front", "thigh_front", "body", "wing", "head"],
+        "parts": {
+          "body": {"pivot": [430, 340]},
+          "head": {"pivot": [168, 365]},
+          "wing": {"pivot": [668, 240], "end": [785, 385]},
+          "thigh_rear": {"pivot": [285, 620], "end": [255, 750]},
+          "shin_rear": {"pivot": [265, 880], "end": [255, 1003], "sole": 1038},
+          "thigh_front": {"pivot": [575, 620], "end": [608, 750]},
+          "shin_front": {"pivot": [610, 880], "end": [605, 1003], "sole": 1038}
+        },
+        "joints": {"neck": [388, 200], "wing": [478, 245], "hip_rear": [378, 322], "hip_front": [492, 325]}
+      },
+      "back": {
+        "sheet": "hen_white_back",
+        "order": ["shin_front", "thigh_front", "shin_rear", "thigh_rear", "body", "wing", "head"],
+        "parts": {
+          "body": {"pivot": [430, 340]},
+          "head": {"pivot": [152, 360]},
+          "wing": {"pivot": [668, 240], "end": [785, 385]},
+          "thigh_rear": {"pivot": [285, 620], "end": [257, 750]},
+          "shin_rear": {"pivot": [260, 880], "end": [255, 1003], "sole": 1038},
+          "thigh_front": {"pivot": [580, 620], "end": [606, 750]},
+          "shin_front": {"picture": "shin_rear", "pivot": [260, 880], "end": [255, 1003], "sole": 1038}
+        },
+        "joints": {"neck": [385, 200], "wing": [345, 250], "hip_rear": [378, 322], "hip_front": [492, 325]}
+      }
+    }
+  }
+}

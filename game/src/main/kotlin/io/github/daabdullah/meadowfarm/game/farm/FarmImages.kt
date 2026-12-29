@@ -50,6 +50,10 @@ class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Fl
     fun drawStretched(batch: Batch, x: Float, y: Float, scaleX: Float, scaleY: Float) =
         batch.draw(region, x - anchorX * scaleX, y - anchorY * scaleY, width * scaleX, height * scaleY)
 
+    /** Turns the image around its anchor. [angle] is counter-clockwise in degrees; a negative [scaleX] mirrors it first. */
+    fun drawTurned(batch: Batch, x: Float, y: Float, scaleX: Float, scaleY: Float, angle: Float) =
+        batch.draw(region, x - anchorX, y - anchorY, anchorX, anchorY, width, height, scaleX, scaleY, angle)
+
     /** Fits the image in a square around [centerX], [centerY]. */
     fun drawIcon(batch: Batch, centerX: Float, centerY: Float, size: Float) {
         val scale = size / maxOf(width, height)

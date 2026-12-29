@@ -14,11 +14,13 @@ saved with premultiplied alpha, so mipmaps keep clean edges.
 import json
 import math
 import random
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+from cut_figures import SHEETS
 from interface_art import interface
 
 from generate_placeholder_art import PADDING, SMOOTH
@@ -28,6 +30,8 @@ ASSETS = ROOT / "android/src/main/assets"
 OUT = ASSETS / "farm"
 FONT = ROOT / "tools/fonts/BalooDa2.ttf"
 PARTS = ROOT / "tools/parts"
+SOURCE = ROOT / "tools/source"
+FINE = 2  # figure parts turn while the game runs, so they keep twice the detail
 SCALES = {"1x": 1.0, "1.5x": 1.5}
 PAGE_SIZES = [(2048, 1024), (2048, 2048), (4096, 2048)]
 INK = (78, 47, 27, 255)
@@ -355,12 +359,53 @@ def soil_wild(c):
             c.line(c.rng.choice(["#7F9433", "#97AB40", "#667E2A", "#AFBE55"]), 1.4, (x, y), (x + lean, y - c.rng.uniform(5, 10)))
 
 
-def soil_plowed(c):
-    patch(c, "#83553A", "#5F3A28", "#A3714D", True)
+def texture(name):
+    return np.asarray(Image.open(SOURCE / f"{name}.png").convert("RGB"), np.float32)
 
 
-def soil_wet(c):
-    patch(c, "#5F3D2D", "#40271C", "#7A5340", True)
+def sample(tile, u, v):
+    """Reads a tile at pixel positions; it repeats in both directions."""
+    h, w = tile.shape[:2]
+    return tile[np.floor(v).astype(np.int64) % h, np.floor(u).astype(np.int64) % w]
+
+
+def soil(scale, gain):
+    """One field of two by two tiles from the owner's soil picture, laid flat on the ground."""
+    fine = scale * 2
+    left, top, right, bottom = 132, 72, 132, 68
+    ys, xs = np.mgrid[0:round((top + bottom) * fine), 0:round((left + right) * fine)].astype(np.float32) / fine
+    x, y = xs - left, ys - top
+    gx, gy = x / 128 + y / 64, y / 64 - x / 128
+    color = np.clip(sample(texture("soil"), (gy + 1) * 512, (gx + 1) * 512) * np.array(gain, np.float32), 0, 255)
+    ragged = np.asarray(noise((xs.shape[1], xs.shape[0]), 5 * fine, 5, 0, 255), np.float32) / 255
+    edge = 1 - np.maximum(np.abs(gx), np.abs(gy)) + (ragged - .5) * .09
+    alpha = np.clip((edge - .03) * 22, 0, 1)
+    color *= (.72 + .28 * np.clip(edge * 7, 0, 1))[..., None]  # a slightly darker rim
+    image = Image.fromarray(np.dstack([color * alpha[..., None], alpha * 255]).astype(np.uint8), "RGBA")
+    size = (round((left + right) * scale), round((top + bottom) * scale))
+    return Image.frombytes("RGBA", size, Image.frombytes("RGBa", image.size, image.tobytes()).resize(size, Image.Resampling.BOX).tobytes()), (left, bottom)
+
+
+def cutout(result, scale, name, file, size, pivot):
+    """A cut-out picture that turns around its pivot. Pivot and size count in pixels of the sheet."""
+    image = Image.open(PARTS / "figures" / f"{file}.png").convert("RGBA")
+    k = size * scale * FINE
+    small = image.convert("RGBa").resize((max(1, round(image.width * k)), max(1, round(image.height * k))), Image.Resampling.LANCZOS)
+    result[name] = (Image.frombytes("RGBA", small.size, small.tobytes()), (pivot[0] * size * FINE, (image.height - pivot[1]) * size * FINE))
+
+
+def figures(result, scale):
+    specs = json.loads((ASSETS / "content/figures.json").read_text(encoding="utf-8"))
+    for figure, spec in specs.items():
+        for view, look in spec["views"].items():
+            for part, picture in look["parts"].items():
+                if "picture" in picture:
+                    continue  # uses the picture of another part
+                x, y = SHEETS[look["sheet"]][part][:2]
+                cutout(result, scale, f"fig_{figure}_{view}_{part}", f"{look['sheet']}_{part}", spec["scale"], (picture["pivot"][0] - x, picture["pivot"][1] - y))
+    for name, size, pivot in (("basket", .029, (540, 190)), ("watering_can", .031, (592, 200))):
+        x, y = SHEETS[name][""][:2]
+        cutout(result, scale, f"fig_{name}", name, size, (pivot[0] - x, pivot[1] - y))
 
 
 def puff(scale, size, blobs, color, strength):
@@ -461,8 +506,11 @@ def images(scale):
         paint(art, *args)
         result[name] = (art.finish(**finish), art.anchor)
 
-    for paint in (soil_wild, soil_plowed, soil_wet):
-        add(paint.__name__, paint, 132, 132, 72, 68, outline=0)
+    add("soil_wild", soil_wild, 132, 132, 72, 68, outline=0)
+    result["soil_plowed"] = soil(scale, (2.05, 1.95, 1.8))
+    result["soil_wet"] = soil(scale, (1.3, 1.2, 1.15))
+    figures(result, scale)
+    result["shadow"] = (puff(scale, 32, [(0, 0, .5, 1)], "#1C2A10", .85), (16, 16))
     def build(name, paint, left, right, top, bottom, *args, fine=1):
         # Drawn larger first when parts have to move by less than a pixel.
         art = Collage(scale * fine, left, right, top, bottom)
@@ -485,10 +533,10 @@ def images(scale):
         alone(build, f"{crop}_mid", None)
         alone(build, f"{crop}_ripe", None)
     build("crop_young", sprouts, 132, 132, 90, 68)
-    for name, size, room in (("leghorn", 1, (27, 33, 52, 8)), ("rhode_island_red", 1, (27, 33, 52, 8)), ("rooster", 1.15, (34, 44, 72, 8)), ("chick", .55, (14, 17, 32, 5))):
+    for name, size, room in (("rhode_island_red", 1, (27, 33, 52, 8)), ("rooster", 1.15, (34, 44, 72, 8)), ("chick", .55, (14, 17, 32, 5))):
         for frame in range(WALK + 3):
             build(f"{name}_{frame}", bird, *room, name, frame, size, fine=4)
-    for name in ("farmer_man", "farmer_woman"):
+    for name in ("farmer_woman",):
         for frame in range(WALK + 1):
             build(f"{name}_{frame}", person, 34, 34, 95, 9, name, frame, fine=4)
 
@@ -584,64 +632,50 @@ def write_atlas(label, scale):
     return drawn
 
 
-STANDS_ON_A_POINT = ("tree", "flowers", "sunflowers", "farmer", "tuft")
+STANDS_ON_A_POINT = ("tree", "banyan", "sunflowers", "tuft", "flowers", "bush")
 
 
-def cast_shadows(farm, drawn, at, size, k):
-    """How dark each spot is because something on the farm blocks the sun."""
-    long, near = Image.new("L", size), Image.new("L", size)
-    dl, dn = ImageDraw.Draw(long), ImageDraw.Draw(near)
+def contact_shadows(farm, drawn, at, size, k):
+    """Soft shade where things touch the ground. The sun is at the top left."""
+    layer = Image.new("L", size)
+    d = ImageDraw.Draw(layer)
     things = [(q["id"], q["x"], q["y"], q.get("size", 1)) for q in farm["buildings"] + farm["decorations"]]
     for x0, y0, x1, y1 in farm["fences"]:
         things += [("fence_x", x0 + n + .5, y, 1) for n in range(round(x1 - x0)) for y in (y0, y1)]
         things += [("fence_y", x, y0 + n + .5, 1) for n in range(round(y1 - y0)) for x in (x0, x1)]
     for name, gx, gy, grow in things:
         image, (left, bottom) = drawn[name]
-        alpha = np.asarray(image.getchannel(3)) > 120
         ox, oy = at(gx, gy)
-        point = name.startswith(STANDS_ON_A_POINT)
-        for column in range(0, alpha.shape[1]):
+        if name.startswith(STANDS_ON_A_POINT):
+            r = image.width * grow * (.30 if name.startswith(("tree", "banyan")) else .42)
+            d.ellipse([ox + (-r * .8) * k, oy - r * .36 * k, ox + r * 1.25 * k, oy + r * .52 * k], fill=170)
+            continue
+        alpha = np.asarray(image.getchannel(3)) > 120
+        for column in range(0, alpha.shape[1], 2):
             rows = np.flatnonzero(alpha[:, column])
-            if not len(rows):
-                continue
-            x = (column - left) * grow
-            low = (rows[-1] - alpha.shape[0] + bottom) * grow
-            base = 0 if point else low
-            def spot(row):  # a point this high lands further to the right
-                high = min(base - (row - alpha.shape[0] + bottom) * grow, 170)
-                return ox + (x + high * .52) * k, oy + (base - high * .13) * k
-            if point:
-                for row in rows[::3]:
-                    a, b = spot(row)
-                    dl.ellipse([a - 2 * k, b - 1.4 * k, a + 2 * k, b + 1.4 * k], fill=255)
-            else:
-                dl.line([spot(rows[-1]), spot(rows[0])], fill=255, width=round(2.4 * k))
-            if low > -26 * grow or not point:
-                dn.ellipse([ox + (x - 5) * k, oy + (low - 3) * k, ox + (x + 7) * k, oy + (low + 5) * k], fill=255)
-    long = np.asarray(long.filter(ImageFilter.GaussianBlur(2.2 * k)), np.float32) / 255
-    near = np.asarray(near.filter(ImageFilter.GaussianBlur(4 * k)), np.float32) / 255
-    return np.maximum(long * .40, near * .46)
+            if len(rows):
+                x, low = (column - left) * grow, (rows[-1] - alpha.shape[0] + bottom) * grow
+                r = 4 if name.startswith("fence") else 11
+                d.ellipse([ox + (x - r) * k, oy + (low - r * .7) * k, ox + (x + r * 1.7) * k, oy + (low + r * .7) * k], fill=190)
+    return np.asarray(layer.filter(ImageFilter.GaussianBlur(5 * k)), np.float32) / 255 * .62
 
 
 def write_ground(drawn):
-    """The whole ground as one picture of 2560 x 1280 units, painted at double size."""
+    """The whole ground as one picture of 2560 x 1280 units, put together from the owner's grass and path."""
     farm = json.loads((ASSETS / "content/map.json").read_text(encoding="utf-8"))
-    big, k = (5120, 2560), 2
+    big, k = (4096, 2048), 1.6
     center = P(*farm["center"])
-    rng = random.Random(11)
 
     def at(gx, gy):
         x, y = P(gx, gy)
         return ((x - center[0] + 1280) * k, (y - center[1] + 640) * k)
 
     def cloudy(cell, seed):
-        return np.asarray(noise(big, cell, seed, 0, 255), np.float32) / 255
+        return np.asarray(noise(big, cell * k, seed, 0, 255), np.float32) / 255
 
-    def flat(color):
-        return np.array(rgb(color), np.float32)
-
-    def blend(base, color, mask):
-        base += (flat(color) - base) * mask[..., None]
+    ys, xs = np.mgrid[0:big[1], 0:big[0]].astype(np.float32) / k
+    wx, wy = xs - 1280 + center[0], ys - 640 + center[1]
+    gx, gy = wx / 128 + wy / 64, wy / 64 - wx / 128
 
     # Roads bend a little instead of being ruled lines.
     def path(road):
@@ -658,128 +692,58 @@ def write_ground(drawn):
                 points.append((x, y))
         return points + [tuple(road[-1])]
 
-    roads = [path(road) for road in farm["roads"]]
     mask = Image.new("L", big)
     d = ImageDraw.Draw(mask)
-    for road, line in zip(farm["roads"], roads):
+    mains = []
+    for road in farm["roads"]:
+        line = path(road)
+        if len(road) > 3:
+            mains.append(line)
         r = (64 if len(road) > 3 else 48) * k
         for x, y in line:
             x, y = at(x, y)
             d.ellipse([x - r * 1.2, y - r * .6, x + r * 1.2, y + r * .6], fill=255)
-    for gx, gy, r in farm["bare"]:
-        x, y = at(gx, gy)
+    for x, y, r in farm["bare"]:
+        x, y = at(x, y)
         d.ellipse([x - r * k, y - r * k * .5, x + r * k, y + r * k * .5], fill=255)
-    soft = np.asarray(mask.filter(ImageFilter.GaussianBlur(17 * k)), np.float32) / 255
+    soft = np.asarray(mask.filter(ImageFilter.GaussianBlur(15 * k)), np.float32) / 255
     # The uneven line where grass ends
-    level = soft + (cloudy(70 * k, 21) - .5) * .30 + (cloudy(17 * k, 22) - .5) * .16 + (cloudy(5 * k, 23) - .5) * .07
-    dirt = np.clip((level - .5) * 26, 0, 1)
+    level = soft + (cloudy(70, 21) - .5) * .26 + (cloudy(17, 22) - .5) * .20 + (cloudy(6, 23) - .5) * .12
+    dirt = np.clip((level - .5) * 14, 0, 1)[..., None]
 
-    grass = np.empty((big[1], big[0], 3), np.float32)
-    grass[:] = flat("#93AE41")
-    blend(grass, "#6F9230", np.clip(cloudy(330 * k, 1) * 1.9 - .85, 0, .8))
-    blend(grass, "#B4C957", np.clip(cloudy(210 * k, 2) * 2 - 1.1, 0, .75))
-    blend(grass, "#5F852B", np.clip(cloudy(60 * k, 3) * 1.8 - 1.1, 0, .32))
-    blend(grass, "#A9C24F", np.clip(cloudy(34 * k, 4) * 1.8 - 1.1, 0, .3))
-    blend(grass, "#587B28", np.clip((level - .30) * 3.6, 0, .55))  # darker towards the road
+    # Two shifted layers of grass, mixed in patches, hide that the picture repeats.
+    tile = texture("grass")
+    zoom = 1024 / 400
+    patches = np.clip((cloudy(120, 1) - .5) * 5 + .5, 0, 1)[..., None]
+    grass = sample(tile, wx * zoom, wy * zoom) * (1 - patches) + sample(tile, wx * zoom + 211, wy * zoom + 307)[..., :] * patches
+    light = 1 + (cloudy(330, 2) - .5) * .34 + (cloudy(110, 3) - .5) * .16
+    grass *= (light * np.clip(1.12 - (level - .1) * .5, .82, 1.06))[..., None]
+    grey = grass.mean(2, keepdims=True)
+    grass = np.clip(grey + (grass - grey) * 1.03, 0, 255) * np.array([1.0, .97, 1.0], np.float32)
 
-    sand = np.empty_like(grass)
-    sand[:] = flat("#DDBD85")
-    blend(sand, "#EBD2A0", np.clip(cloudy(200 * k, 5) * 2 - .95, 0, .8))
-    blend(sand, "#C79F67", np.clip(cloudy(120 * k, 6) * 2 - 1.15, 0, .6))
-    blend(sand, "#B98F5B", np.clip(1 - (level - .5) * 4.2, 0, .55))  # trodden rim
+    # Wheel tracks follow the two long roads. Yards and the crossing use the part of the picture without tracks.
+    earth = texture("path")
+    plain = earth[:, 385:660].copy()
+    fade = np.linspace(0, 1, 60, dtype=np.float32)[None, :, None]  # the right edge runs into the left one
+    plain[:, :60] = plain[:, :60] * fade + plain[:, -60:] * (1 - fade)
+    plain = plain[:, :-60]
+    sand = sample(plain, wx * 2.6, wy * 4.2)
+    for line in mains:
+        points = np.array(line, np.float32)
+        along_x = abs(points[-1, 0] - points[0, 0]) > abs(points[-1, 1] - points[0, 1])
+        main, side = (gx, gy) if along_x else (gy, gx)
+        order = np.argsort(points[:, 0 if along_x else 1])
+        middle = np.interp(main, points[order, 0 if along_x else 1], points[order, 1 if along_x else 0])
+        away = side - middle
+        crossing = np.hypot(gx - 7.8, gy - 9.05)
+        near = np.clip((.82 - np.abs(away)) * 6, 0, 1) * np.clip((crossing - 1.0) * 1.6, 0, 1)
+        sand += (sample(earth, 505 + away * 500, main * 500) - sand) * near[..., None]
+    sand *= (1.10 + (cloudy(200, 5) - .5) * .16 - .30 * np.clip(1 - (level - .5) * 4.5, 0, 1))[..., None]
 
-    # Wheel tracks: long sweeping strokes, sharp on one side like in the painting
-    def tracks(lines, color, strength):
-        sharp, fade = Image.new("L", big), Image.new("L", big)
-        ds, df = ImageDraw.Draw(sharp), ImageDraw.Draw(fade)
-        for line, width in lines:
-            ds.line(line, fill=255, width=round(width * k), joint="curve")
-            df.line([(x + width * .4 * k, y + width * .35 * k) for x, y in line], fill=255, width=round(width * k), joint="curve")
-        a = np.asarray(sharp.filter(ImageFilter.GaussianBlur(.8 * k)), np.float32) / 255
-        b = np.asarray(fade.filter(ImageFilter.GaussianBlur(3.4 * k)), np.float32) / 255
-        patchy = np.clip(cloudy(60 * k, len(lines)) * 2.2 - .5, .1, 1)
-        blend(sand, color, a * (.35 + .65 * b) * patchy * strength)
-
-    dark, light = [], []
-    for road, line in zip(farm["roads"], roads):
-        if len(road) <= 3:
-            continue
-        along_x = abs(road[-1][0] - road[0][0]) > abs(road[-1][1] - road[0][1])
-        for side in (-.40, -.26, .20, .34, .02):
-            wave, phase = rng.uniform(.05, .10), rng.uniform(0, 6)
-            pts = []
-            for n, (x, y) in enumerate(line):
-                shift = side + wave * math.sin(n * .11 + phase)
-                pts.append(at(x, y + shift) if along_x else at(x + shift, y))
-            (light if side == .02 else dark).append((pts, rng.uniform(4, 8)))
-    cx, cy = 7.8, 9.05  # tracks that turn at the crossroads
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        for reach in (2.3, 3.1):
-            curve = [(cx + sx * reach * (1 - t) ** 2 + sx * .1, cy + sy * reach * t ** 2 + sy * .1) for t in [n / 24 for n in range(25)]]
-            dark.append(([at(*q) for q in curve], rng.uniform(3.5, 6)))
-    tracks(dark, "#B68C57", .75)
-    tracks(light, "#F3DFB4", .7)
-
-    ground = grass * (1 - dirt[..., None]) + sand * dirt[..., None]
-    shade = cast_shadows(farm, drawn, at, big, k)[..., None]
+    ground = grass * (1 - dirt) + sand * dirt
+    shade = contact_shadows(farm, drawn, at, big, k)[..., None]
+    ground = ground * (1 - shade) + ground * np.array([.32, .36, .46], np.float32) * shade
     page = Image.fromarray(np.clip(ground, 0, 255).astype(np.uint8), "RGB")
-    d = ImageDraw.Draw(page)
-
-    def blade(x, y, lean, high, wide, color):
-        d.polygon([(x - wide, y), (x + lean * .45 - wide * .4, y - high * .6), (x + lean, y - high), (x + lean * .5 + wide * .7, y - high * .55), (x + wide, y)], fill=color)
-
-    # Pebbles
-    for _ in range(900):
-        x, y = rng.randrange(20, big[0] - 20), rng.randrange(20, big[1] - 20)
-        if level[y, x] < .62:
-            continue
-        r = rng.uniform(1.2, 3.4) * k
-        d.ellipse([x - r, y - r * .55 + k, x + r * 1.3, y + r * .75 + k], fill="#A37C4C")
-        d.ellipse([x - r, y - r * .6, x + r, y + r * .6], fill=rng.choice(["#CDB48A", "#BFA57A", "#D9C6A0"]))
-        d.ellipse([x - r * .6, y - r * .5, x + r * .1, y], fill="#EADBBB")
-
-    # Overhanging grass where it meets the road
-    ys, xs = np.nonzero((dirt[::3, ::3] > .15) & (dirt[::3, ::3] < .85))
-    order = np.argsort(ys, kind="stable")
-    greens = ["#557A26", "#6F9631", "#88AD3D", "#A3C24C", "#47691F"]
-    for n in order:
-        if rng.random() > .34:
-            continue
-        x, y = int(xs[n]) * 3, int(ys[n]) * 3
-        high = rng.uniform(4, 9) * k
-        d.line([(x - 2 * k, y + 1.6 * k), (x + 3 * k, y + 1.6 * k)], fill="#8F6B3D" if rng.random() < .5 else "#4E6A22", width=k)
-        for _ in range(2):
-            blade(x + rng.uniform(-3, 3) * k, y + k, rng.uniform(-4, 4) * k, high * rng.uniform(.6, 1.1), 1.1 * k, rng.choice(greens))
-
-    # Tufts in the meadow
-    spots = sorted(((rng.randrange(20, big[0] - 20), rng.randrange(30, big[1] - 6)) for _ in range(15000)), key=lambda q: q[1])
-    for x, y in spots:
-        if level[y, x] > .40:
-            continue
-        r, g, b = page.getpixel((x, y))
-        kind = rng.random()
-        if kind < .80:  # short strokes, close to the colour below
-            f = rng.choice([.86, .92, 1.08, 1.14])
-            color = (min(255, round(r * f)), min(255, round(g * f)), min(255, round(b * f)))
-            for lean in (-3, 0, 3):
-                blade(x + lean * k, y, (lean + rng.uniform(-1, 1)) * k, rng.uniform(4, 8) * k, .7 * k, color)
-        elif kind < .97:
-            for lean in (-5, -2.5, 0, 2.5, 5):
-                blade(x + lean * .5 * k, y, lean * k, rng.uniform(7, 12) * k, .9 * k, rng.choice(greens))
-        else:  # small flowers
-            petal = rng.choice(["#FFFFFF", "#FFFFFF", "#FFE45E", "#D9A2F0", "#FFB3C9"])
-            for _ in range(rng.randrange(3, 7)):
-                fx, fy, size = x + rng.uniform(-13, 13) * k, y + rng.uniform(-6, 6) * k, rng.uniform(1.5, 2.2) * k
-                d.line([(fx, fy + 5 * k), (fx, fy)], fill="#4F7324", width=k)
-                for a in range(5):
-                    px, py = fx + size * math.cos(a * 1.257), fy + size * .75 * math.sin(a * 1.257)
-                    d.ellipse([px - size * .7, py - size * .55, px + size * .7, py + size * .55], fill=petal)
-                d.ellipse([fx - size * .5, fy - size * .4, fx + size * .5, fy + size * .4], fill="#F2A81D")
-
-    lit = np.asarray(page, np.float32)
-    lit = lit * (1 - shade) + lit * np.array([.30, .34, .52], np.float32) * shade
-    lit += np.random.default_rng(1).normal(0, 1.6, lit.shape[:2])[..., None]
-    page = Image.fromarray(np.clip(lit, 0, 255).astype(np.uint8), "RGB")
     for label, size, quality in (("1x", (2048, 1024), 90), ("1.5x", (4096, 2048), 86)):
         page.resize(size, Image.Resampling.LANCZOS).save(OUT / f"ground_{label}.jpg", quality=quality)
     print("ground: 2048x1024 and 4096x2048")
@@ -820,8 +784,10 @@ def write_font(name, size, weight, outline):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    drawn = {label: write_atlas(label, scale) for label, scale in SCALES.items()}
-    write_ground(drawn["1x"])
+    with ProcessPoolExecutor() as workers:
+        jobs = [workers.submit(write_atlas, label, scale) for label, scale in SCALES.items()]
+        write_ground(jobs[0].result())
+        jobs[1].result()
     write_font("text", 40, 700, 0)
     write_font("title", 36, 800, 3)
 

@@ -8,6 +8,7 @@ import io.github.daabdullah.meadowfarm.core.farm.FarmMap
 import io.github.daabdullah.meadowfarm.core.farm.GameContent
 import io.github.daabdullah.meadowfarm.core.farm.GameState
 import io.github.daabdullah.meadowfarm.core.farm.SaveFiles
+import io.github.daabdullah.meadowfarm.core.figure.FigureSpec
 import java.io.File
 
 /** The loaded farm and its autosave. Lives as long as the app, whichever screen is open. */
@@ -16,6 +17,7 @@ class FarmSession(saveFolder: File) {
     private val saver: AutoSaver
 
     val map = FarmMap.load(::readContent)
+    val figures = FigureSpec.load(::readContent)
     val game: FarmGame
 
     /** Something the player should know about loading, shown once. */

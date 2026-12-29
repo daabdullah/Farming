@@ -35,7 +35,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
     private val batch = SpriteBatch()
     private val camera = OrthographicCamera()
     private val viewport = ExtendViewport(1280f, 720f, camera)
-    private val view = FarmView(game, session.map, images)
+    private val view = FarmView(game, session.map, images, session.figures)
     private val ui = FarmUi(game, images, this)
     private val logo = images["logo"]
     private val hint = BitmapFontCache(images.title)
@@ -261,6 +261,8 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
             return
         }
         view.showTextAtPlot("+${content.crop(crop).harvest} ${content.item(crop).name}", plot)
+        view.popCrop(crop, plot)
+        session.map.plots[plot].let { flyToStorage("icon_$crop", Iso.worldX(it[0], it[1]), Iso.worldY(it[0], it[1])) }
         worked()
     }
 
@@ -326,7 +328,12 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
     }
 
     private fun collectEggs(ready: List<Int>, show: (String) -> Unit) {
-        val taken = ready.count { game.collect(it) }
+        var taken = 0
+        for (index in ready) {
+            if (!game.collect(index)) continue
+            taken++
+            flyToStorage("icon_egg", view.animalX(index), view.animalY(index))
+        }
         show(if (taken == 0) "The Barn is full" else if (taken == 1) "+1 Egg" else "+$taken Eggs")
         if (taken > 0) afterAction()
     }
@@ -414,6 +421,11 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
                 News.FreeSeeds -> ui.toast("${content.economy.guide} found some wheat seeds for you.")
             }
         }
+    }
+
+    private fun flyToStorage(icon: String, worldX: Float, worldY: Float) {
+        viewport.project(point.set(worldX, worldY))
+        ui.flyToStorage(icon, point.x, Gdx.graphics.height - point.y)
     }
 
     private fun toWorld(screenX: Float, screenY: Float) {

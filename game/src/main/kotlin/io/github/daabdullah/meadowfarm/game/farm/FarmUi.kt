@@ -57,7 +57,7 @@ sealed interface Window {
 enum class StorageTab { SILO, BARN, MAIL }
 
 /** The bar at the top, the tools at the bottom and all windows. */
-class FarmUi(internal val game: FarmGame, images: FarmImages, internal val actions: Actions) {
+class FarmUi(internal val game: FarmGame, private val images: FarmImages, internal val actions: Actions) {
     interface Actions {
         /** Runs a change of the game. If it worked, the farm is saved and everything is drawn again. */
         fun act(change: () -> Boolean): Boolean
@@ -72,6 +72,26 @@ class FarmUi(internal val game: FarmGame, images: FarmImages, internal val actio
     private val bars = UiLayer(images)
     internal val windowLayer = UiLayer(images)
     private val toastLayer = UiLayer(images)
+
+    /** The Coins have their own layer, because they count up. */
+    private val coinLayer = UiLayer(images)
+    private var shownCoins = -1
+    private var coinsFrom = 0
+    private var coinsTo = -1
+    private var coinTime = 1f
+
+    /** An item on its way to the storage button. */
+    private class Flight {
+        var image: FarmImage? = null
+        var x = 0f
+        var y = 0f
+        var time = 1f
+    }
+
+    private val flights = Array(24) { Flight() }
+    private var nextFlight = 0
+    private var storageJump = 0f
+    private val storageIcon = images["icon_storage"]
     private val toasts = ArrayDeque<String>()
     private var toastText = ""
     private var toastLeft = 0f
@@ -84,6 +104,7 @@ class FarmUi(internal val game: FarmGame, images: FarmImages, internal val actio
     private var top = 720f
     private var bottom = 0f
     private var shownSecond = -1L
+    private var coinX = 0f
 
     /** The first seed in the toolbar and the page of the open window. */
     private var firstSeed = 0
@@ -139,6 +160,7 @@ class FarmUi(internal val game: FarmGame, images: FarmImages, internal val actio
 
     /** Updates countdowns once a second and closes timer windows that have run out. */
     fun tick(delta: Float) {
+        move(minOf(delta, 0.05f))
         if (toastLeft > 0f) {
             toastLeft -= delta
         } else if (toasts.isNotEmpty()) {
@@ -175,6 +197,8 @@ class FarmUi(internal val game: FarmGame, images: FarmImages, internal val actio
     fun draw(batch: Batch) {
         batch.setColor(1f, 1f, 1f, 1f)
         bars.draw(batch)
+        coinLayer.draw(batch)
+        drawFlights(batch)
         if (window != null) windowLayer.draw(batch)
         if (toastLeft > 0f) toastLayer.draw(batch)
     }
@@ -232,7 +256,16 @@ class FarmUi(internal val game: FarmGame, images: FarmImages, internal val actio
 
         // Coins and Gems
         val center = (left + 350f + right - 170f) / 2f
-        amount("icon_coin", number(state.coins), center - 215f, 215f)
+        coinX = center - 215f
+        if (coinsTo < 0) {
+            shownCoins = state.coins
+            coinsTo = state.coins
+        } else if (coinsTo != state.coins) {
+            coinsFrom = shownCoins
+            coinsTo = state.coins
+            coinTime = 0f
+        }
+        buildCoins()
         amount("icon_gem", number(state.gems), center + 35f, 175f)
 
         // Storage and menu
@@ -287,6 +320,50 @@ class FarmUi(internal val game: FarmGame, images: FarmImages, internal val actio
         if (arrows) {
             seedArrow("<", start + 14f + SLOT + 8f, firstSeed > 0, -SEEDS_SHOWN)
             seedArrow(">", start + 14f + (SEEDS_SHOWN + 1) * (SLOT + 8f) + ARROW, lastSeed < seeds.size, SEEDS_SHOWN)
+        }
+    }
+
+    private fun buildCoins() = with(coinLayer) {
+        clear()
+        amount("icon_coin", number(shownCoins), coinX, 215f)
+    }
+
+    /** Shows an item that flies from a place on the screen to the storage button. */
+    fun flyToStorage(icon: String, screenX: Float, screenY: Float) {
+        viewport.unproject(touch.set(screenX, screenY))
+        val flight = flights[nextFlight]
+        nextFlight = (nextFlight + 1) % flights.size
+        flight.image = images[icon]
+        flight.x = touch.x
+        flight.y = touch.y
+        flight.time = 0f
+    }
+
+    private fun move(delta: Float) {
+        storageJump = maxOf(0f, storageJump - delta * 5f)
+        for (flight in flights) {
+            if (flight.time >= 1f) continue
+            flight.time += delta / FLIGHT_SECONDS
+            if (flight.time >= 1f) storageJump = 1f
+        }
+        if (coinTime < 1f) {
+            coinTime = minOf(1f, coinTime + delta / COUNT_SECONDS)
+            shownCoins = coinsFrom + ((coinsTo - coinsFrom) * coinTime).toInt()
+            if (coinTime >= 1f) shownCoins = coinsTo
+            buildCoins()
+        }
+    }
+
+    private fun drawFlights(batch: Batch) {
+        val toX = right - 110f
+        val toY = top - 36f
+        if (storageJump > 0f) storageIcon.drawIcon(batch, toX, toY, 50f + 16f * storageJump)
+        for (flight in flights) {
+            if (flight.time >= 1f) continue
+            // Starts slowly, gets faster and flies in a bow.
+            val t = flight.time * flight.time * (1.6f - 0.6f * flight.time)
+            val bow = 70f * t * (1f - t) * 4f
+            flight.image?.drawIcon(batch, flight.x + (toX - flight.x) * t - bow, flight.y + (toY - flight.y) * t + bow * 0.4f, 58f - 18f * t)
         }
     }
 
@@ -618,6 +695,8 @@ class FarmUi(internal val game: FarmGame, images: FarmImages, internal val actio
         const val SEEDS_SHOWN = 6
         const val ARROW = 52f
         const val MOST_TOASTS = 4
+        const val FLIGHT_SECONDS = 0.5f
+        const val COUNT_SECONDS = 0.4f
         const val TOAST_SECONDS = 2.4f
 
         /** From this many Gems on, the player is asked twice. */

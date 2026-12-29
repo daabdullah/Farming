@@ -13,13 +13,20 @@ import io.github.daabdullah.meadowfarm.core.farm.AreaStep
 import io.github.daabdullah.meadowfarm.core.farm.FarmGame
 import io.github.daabdullah.meadowfarm.core.farm.FarmMap
 import io.github.daabdullah.meadowfarm.core.farm.PlotStatus
+import io.github.daabdullah.meadowfarm.core.figure.Action
+import io.github.daabdullah.meadowfarm.core.figure.FigureSpec
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Draws the farm from back to front and finds what was touched. */
-class FarmView(private val game: FarmGame, private val map: FarmMap, private val images: FarmImages) {
+class FarmView(
+    private val game: FarmGame,
+    private val map: FarmMap,
+    private val images: FarmImages,
+    private val figures: Map<String, FigureSpec>,
+) {
     /** Something that stands on the ground. */
     private abstract inner class Thing(var gridX: Float, var gridY: Float) {
         val x get() = Iso.worldX(gridX, gridY)
@@ -125,7 +132,9 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         override fun draw(batch: Batch) {
             // An old building waits in the shade until it is repaired.
             if (area != null && step < AreaStep.REPAIRED) batch.setColor(0.66f, 0.66f, 0.62f, 1f)
-            image.draw(batch, x, y)
+            // Workshops shake a little while they make something.
+            val shake = if (workshop != null && isWorking()) 0.006f * MathUtils.sin(seconds * 9f) else 0f
+            image.drawStretched(batch, x, y, 1f + shake, 1f - shake)
             batch.setColor(1f, 1f, 1f, 1f)
             if (id == "bakery" && step >= AreaStep.REPAIRED) drawSmoke(batch, if (isWorking()) 1f else 0.35f)
             if (id == "banyan_tree") drawLanterns(batch)
@@ -198,44 +207,33 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         }
     }
 
-    /** The pictures of something that walks. Which one is shown depends on the distance walked, so feet do not slide. */
-    private inner class Walk(picture: String, private val stride: Float, pecks: Boolean) {
-        private val frames = Array(if (pecks) PECK + 2 else PECK) { images["${picture}_$it"] }
-        private var walked = MathUtils.random(stride)
+    /** Characters with their own joints move in parts, all others have a picture for each moment. */
+    private fun bodyOf(name: String, stride: Float, person: Boolean): Body =
+        figures[name]?.let { Figure(images, name, it) } ?: PictureBody(images, name, stride, pecks = !person, looksLeft = person)
 
-        /** Call with the step on the farm grid. */
-        fun step(dx: Float, dy: Float) {
-            walked = (walked + hypot((dx - dy) * 64f, (dx + dy) * 32f)) % stride
-        }
-
-        fun walking() = frames[1 + (walked / stride * WALK_FRAMES).toInt().coerceAtMost(WALK_FRAMES - 1)]
-
-        fun standing() = frames[0]
-
-        /** Now and then the head goes down to the ground two or three times. */
-        fun pecking(time: Float): FarmImage {
-            val t = time * 0.55f % 1f
-            return if (t > 0.5f) frames[0] else frames[PECKS[(t * 2f * PECKS.size).toInt().coerceAtMost(PECKS.size - 1)]]
-        }
-    }
-
-    /** Walks to a random place in the yard, pecks and walks on. */
+    /** Walks to a random place in the yard, pecks, looks around and walks on. */
     private open inner class Wanderer(x: Float, y: Float, picture: String, private val speed: Float, stride: Float) : Thing(x, y) {
-        private val walk = Walk(picture, stride, pecks = true)
-        private val phase = MathUtils.random(10f)
+        private val body = bodyOf(picture, stride, person = false)
         private var targetX = gridX
         private var targetY = gridY
-        private var rest = MathUtils.random(0f, 3f)
+        private var rest = MathUtils.random(0.1f, 3f)
         private var pace = 0f
-        private var left = MathUtils.randomBoolean()
+        private var action = Action.NONE
+        private var actionLeft = 0f
 
         fun move(delta: Float) {
             if (rest > 0f) {
                 rest -= delta
+                actionLeft -= delta
+                if (actionLeft <= 0f) {
+                    val luck = MathUtils.random()
+                    action = if (luck < 0.55f) Action.PECK else if (luck < 0.9f) Action.NONE else Action.FLAP
+                    actionLeft = if (action == Action.FLAP) 0.9f else MathUtils.random(1f, 2.4f)
+                }
+                body.rest(delta, action)
                 if (rest <= 0f) {
                     targetX = randomX()
                     targetY = randomY()
-                    left = targetX - targetY < gridX - gridY
                     pace = 0f
                 }
                 return
@@ -248,15 +246,20 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
             val step = speed * pace * delta
             if (distance <= step) {
                 rest = MathUtils.random(2f, 7f)
+                actionLeft = MathUtils.random(0.3f, 0.8f)
+                action = Action.NONE
             } else {
-                gridX += dx / distance * step
-                gridY += dy / distance * step
-                walk.step(dx / distance * step, dy / distance * step)
+                stepTo(body, dx / distance * step, dy / distance * step, pace, delta)
             }
         }
 
-        override fun draw(batch: Batch) =
-            (if (rest > 0f) walk.pecking(seconds + phase) else walk.walking()).draw(batch, x, y, 1f, left)
+        override fun draw(batch: Batch) = body.draw(batch, x, y)
+    }
+
+    private fun Thing.stepTo(body: Body, dx: Float, dy: Float, pace: Float, delta: Float) {
+        gridX += dx
+        gridY += dy
+        body.walk(Iso.worldX(dx, dy), Iso.worldY(dx, dy), pace, delta)
     }
 
     private inner class Chicken(val index: Int) : Wanderer(randomX(), randomY(), pictureOf(game.state.animals[index].breed), 0.5f, 21f) {
@@ -269,14 +272,17 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         }
     }
 
-    /** A person who walks along a path and stops now and then. */
+    /** A person who walks along a path, stops now and then and works at some of the stops. */
     private inner class Walker(private val place: FarmMap.Walker) : Thing(place.path[0][0], place.path[0][1]) {
-        private val walk = Walk(place.id, 26f, pecks = false)
+        private val body = bodyOf(place.id, 26f, person = true)
         private val pathX = FloatArray(place.path.size) { place.path[it][0] }
         private val pathY = FloatArray(place.path.size) { place.path[it][1] }
-        private var next = 1
+        private val work = Array(place.path.size) { stop -> place.work.firstOrNull { it.at == stop } }
+        private val actions = Array(place.path.size) { work[it]?.let { w -> Action.valueOf(w.action.uppercase()) } ?: Action.NONE }
+        private var next = 1 % pathX.size
+        private var stop = 0
         private var rest = 1f
-        private var right = false
+        private var pace = 0f
         private var here = true
 
         fun refresh() {
@@ -286,26 +292,42 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         fun move(delta: Float) {
             if (rest > 0f) {
                 rest -= delta
+                // Puts the tool away before walking on.
+                body.rest(delta, if (rest > 0.4f) actions[stop] else Action.NONE)
                 return
             }
             val dx = pathX[next] - gridX
             val dy = pathY[next] - gridY
-            right = dx - dy > 0f
             val distance = hypot(dx, dy)
-            val step = 0.5f * delta
+            pace = minOf(pace + delta * 2f, 1f, 0.3f + distance * 2.2f)
+            val step = 0.42f * pace * delta
             if (distance <= step) {
+                stop = next
                 next = (next + 1) % pathX.size
-                rest = MathUtils.random(0.5f, 4f)
+                pace = 0f
+                val job = work[stop]
+                if (job == null) {
+                    rest = MathUtils.random(0.5f, 2.5f)
+                } else {
+                    rest = MathUtils.random(4f, 7f)
+                    body.lookTowards(Iso.worldX(job.x - gridX, job.y - gridY), Iso.worldY(job.x - gridX, job.y - gridY))
+                }
             } else {
-                gridX += dx / distance * step
-                gridY += dy / distance * step
-                walk.step(dx / distance * step, dy / distance * step)
+                stepTo(body, dx / distance * step, dy / distance * step, pace, delta)
             }
         }
 
         override fun draw(batch: Batch) {
-            if (here) (if (rest > 0f) walk.standing() else walk.walking()).draw(batch, x, y, 1f, right)
+            if (here) body.draw(batch, x, y)
         }
+    }
+
+    /** A harvested crop that jumps up and is gone, with a few leaves. */
+    private class Pop {
+        var image: FarmImage? = null
+        var x = 0f
+        var y = 0f
+        var time = 1f
     }
 
     /** Short text that floats up, such as "+3 Wheat". */
@@ -380,6 +402,8 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
             .sortedBy { it.gridX + it.gridY }.toTypedArray()
     private val floating = Array(12) { FloatingText() }
     private var nextFloating = 0
+    private val pops = Array(24) { Pop() }
+    private var nextPop = 0
     private var seconds = 0f
 
     private fun fences(): List<Fence> = map.fences.flatMap { (x0, y0, x1, y1) ->
@@ -429,6 +453,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
             }
             things[j + 1] = thing
         }
+        for (pop in pops) pop.time += delta / POP_SECONDS
         for (item in floating) {
             if (item.left > 0f) {
                 item.left -= delta
@@ -449,11 +474,39 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         for (thing in things) {
             if (abs(thing.x - camera.position.x) < halfWidth && thing.y < top && thing.y > bottom) thing.draw(batch)
         }
+        drawPops(batch)
         drawFallingLeaves(batch)
         drawButterflies(batch)
         drawCloudShadows(batch)
         if (showSigns) for (thing in things) thing.drawSign(batch)
         for (item in floating) if (item.left > 0f) item.text.draw(batch)
+    }
+
+    private fun drawPops(batch: Batch) {
+        for (pop in pops) {
+            if (pop.time >= 1f) continue
+            val t = pop.time
+            val size = if (t < 0.4f) 1f + 0.5f * t else 1.2f * (1f - (t - 0.4f) / 0.6f)
+            pop.image?.drawStretched(batch, pop.x, pop.y + 26f * MathUtils.sin(t * MathUtils.PI), size, size)
+            val light = 1f - t
+            batch.setColor(light, light, light, light)
+            for (i in 0 until 7) {
+                val far = (30f + 9f * (i % 3)) * t * 1.6f
+                val turn = i * 0.9f + 0.4f
+                fallingLeaf.drawTurned(batch, pop.x + far * MathUtils.cos(turn), pop.y + 14f + far * 0.6f * MathUtils.sin(turn) + 34f * t * (1f - t), 1.2f, 1.2f, i * 50f + t * 300f)
+            }
+            batch.setColor(1f, 1f, 1f, 1f)
+        }
+    }
+
+    /** Call when a crop was harvested. */
+    fun popCrop(crop: String, plot: Int) {
+        val pop = pops[nextPop]
+        nextPop = (nextPop + 1) % pops.size
+        pop.image = ripeCrops.getValue(crop)
+        pop.x = plots[plot].x
+        pop.y = plots[plot].y
+        pop.time = 0f
     }
 
     /** The wind between -1 and 1. It rolls over the farm in waves. */
@@ -516,6 +569,10 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     fun isFieldForSaleAt(x: Float, y: Float): Boolean =
         fieldForSale >= 0 && map.plotAt(Iso.gridX(x, y), Iso.gridY(x, y)) == fieldForSale
 
+    fun animalX(index: Int) = chickens[index].x
+
+    fun animalY(index: Int) = chickens[index].y + 20f
+
     /** The nearest chicken within easy reach of a finger, or -1. */
     fun animalAt(x: Float, y: Float): Int {
         var best = -1
@@ -560,7 +617,7 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
     companion object {
         const val GROUND_WIDTH = 2560f
         const val GROUND_HEIGHT = 1280f
-        val GRASS = Color(0.576f, 0.643f, 0.255f, 1f)
+        val GRASS = Color(0.42f, 0.60f, 0.20f, 1f)
         private const val LARGEST_IMAGE = 540f
 
         /** Height of the text on a building's sign. */
@@ -569,9 +626,6 @@ class FarmView(private val game: FarmGame, private val map: FarmMap, private val
         /** How far the top of a plant leans in the wind. */
         private val SWAY = mapOf("tree" to 4.5f, "bush" to 1.6f, "sunflowers" to 3.5f, "flowers" to 1.8f, "tuft" to 1.8f)
 
-        /** Picture 0 stands, 1 to 8 walk, 9 and 10 bend down. */
-        private const val WALK_FRAMES = 8
-        private const val PECK = 9
-        private val PECKS = intArrayOf(9, 10, 10, 9, 10, 10, 9, 0, 0, 9, 10, 10, 9)
+        private const val POP_SECONDS = 0.45f
     }
 }

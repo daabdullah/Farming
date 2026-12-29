@@ -32,7 +32,11 @@ class FarmMap(
 
     /** Only seen once [farmhand] is home, if there is one. */
     @Serializable
-    class Walker(val id: String, val path: List<List<Float>>, val farmhand: String? = null)
+    class Walker(val id: String, val path: List<List<Float>>, val farmhand: String? = null, val work: List<Work> = emptyList())
+
+    /** What a walker does at stop number [at] of the path (water or pick), looking towards [x], [y]. */
+    @Serializable
+    class Work(val at: Int, val action: String, val x: Float, val y: Float)
 
     /** The field at a grid position, or -1. Also finds places that are not bought yet. */
     fun plotAt(gridX: Float, gridY: Float): Int {
