@@ -20,7 +20,17 @@ FARMER = {"head": (90, 60, 435, 378), "body": (495, 60, 735, 397), "arm_rear": (
           "shin_rear": (250, 840, 392, 1074), "thigh_front": (462, 817, 600, 1005), "shin_front": (640, 840, 800, 1074)}
 HEN = {"head": (55, 140, 250, 418), "body": (270, 70, 615, 460), "wing": (632, 210, 805, 402), "thigh_rear": (178, 532, 365, 778),
        "shin_rear": (155, 840, 325, 1066), "thigh_front": (497, 532, 685, 778), "shin_front": (515, 840, 705, 1066)}
-SHEETS = {"farmer_man_front": FARMER, "farmer_man_back": FARMER, "hen_white_front": HEN, "hen_white_back": HEN,
+WOMAN = {"head": (105, 80, 415, 385), "body": (460, 40, 740, 478), "arm_rear": (85, 550, 190, 655), "hand_rear": (265, 530, 395, 782),
+         "arm_front": (480, 550, 585, 655), "hand_front": (665, 530, 795, 782), "thigh_rear": (80, 845, 190, 1065),
+         "shin_rear": (280, 850, 380, 1092), "thigh_front": (478, 845, 585, 1065), "shin_front": (685, 850, 785, 1092)}
+ROOSTER = {"head": (70, 140, 224, 356), "body": (224, 112, 501, 360), "wing": (499, 212, 632, 350), "thigh_rear": (165, 396, 282, 534),
+           "shin_rear": (150, 572, 255, 698), "thigh_front": (394, 396, 510, 534)}
+CHICK = {"head": (748, 182, 886, 345), "body": (912, 168, 1115, 356), "wing": (1150, 215, 1268, 332), "thigh_rear": (838, 400, 953, 534),
+         "shin_rear": (825, 575, 928, 698), "thigh_front": (1066, 400, 1180, 534)}
+OPEN = ("farmer_woman_front", "farmer_woman_back", "rooster")  # paper shows between hair or feathers
+FILES = {"rooster": "rooster_chick", "chick": "rooster_chick"}  # two on one sheet
+SHEETS = {"farmer_woman_front": WOMAN, "farmer_woman_back": WOMAN, "hen_brown_front": HEN, "hen_brown_back": HEN, "rooster": ROOSTER, "chick": CHICK,
+          "farmer_man_front": FARMER, "farmer_man_back": FARMER, "hen_white_front": HEN, "hen_white_back": HEN,
           "basket": {"": (150, 130, 880, 880)}, "watering_can": {"": (80, 150, 920, 870)}}
 
 
@@ -61,9 +71,9 @@ def cut(sheet, box, open_handles):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, parts in SHEETS.items():
-        sheet = Image.open(SOURCE / f"{name}.png")
+        sheet = Image.open(SOURCE / f"{FILES.get(name, name)}.png")
         for part, box in parts.items():
-            image = cut(sheet, box, open_handles=not part)
+            image = cut(sheet, box, open_handles=not part or name in OPEN)
             image.save(OUT / f"{name}{'_' if part else ''}{part}.png", optimize=True)
 
 

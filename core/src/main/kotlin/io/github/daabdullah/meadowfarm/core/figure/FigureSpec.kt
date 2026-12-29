@@ -24,7 +24,10 @@ class FigureSpec(
     /** 1 if the knee bends forwards, -1 if it bends backwards as in birds. */
     val knee: Int,
     val bird: Boolean,
+    /** "front" and, if there are pictures from behind, "back". */
     val views: Map<String, View>,
+    /** How big it is compared with a hen or a grown person. */
+    val size: Float = 1f,
 ) {
     @Serializable
     class View(val sheet: String, val order: List<String>, val parts: Map<String, Picture>, val joints: Map<String, List<Float>>)

@@ -264,44 +264,6 @@ def tuft(c):
         c.leaf(x, -7, -math.pi / 2 + x * .05 + c.rng.uniform(-.25, .25), c.rng.uniform(6, 11), c.rng.choice(["#5F8A2B", "#7FA63A", "#A4C452", "#4B7324"]), .13)
 
 
-WALK = 8  # pictures in one walk: two steps
-
-
-def step(frame):
-    """Where one leg is in its walk: how far forward (-1 to 1) and how high (0 to 1)."""
-    turn = frame / WALK * math.tau
-    return math.sin(turn), max(0.0, math.cos(turn))
-
-
-def pose(c, name, body_y, body_angle, legs):
-    """Two legs and the body on top. Each part turns around its own hip."""
-    for part, (angle, lift) in zip("ba", legs):
-        x, y = ANCHORS[f"{name}_{part}_at"]
-        c.put(f"{name}_{part}", x, y - lift, angle=angle)
-    x, y = ANCHORS[f"{name}_body_at"]
-    c.put(f"{name}_body", x, y - body_y, angle=body_angle)
-
-
-def bird(c, name, frame, size):
-    """0 stands, 1 to 8 walk, 9 and 10 bend down to peck. All look to the right."""
-    c.shadow(1, 0, 13 * size, 4.5 * size, 95)
-    if 1 <= frame <= WALK:
-        near, far = step(frame - 1), step(frame - 1 + WALK / 2)
-        pose(c, name, 1.1 * size * (1 - abs(near[0])), 2.5 * near[0], [(-21 * f, 3.2 * size * h) for f, h in (far, near)])
-    else:
-        pose(c, name, 0, {9: 16, 10: 34}.get(frame, 0), [(0, 0), (0, 0)])
-
-
-def person(c, name, frame):
-    """0 stands, 1 to 8 walk. Both look to the left."""
-    c.shadow(1, 0, 19, 6, 95)
-    if frame == 0:
-        pose(c, name, 0, 0, [(0, 0), (0, 0)])
-    else:
-        near, far = step(frame - 1), step(frame - 1 + WALK / 2)
-        pose(c, name, 1.6 * (1 - abs(near[0])), 1.3 * near[0], [(9 * f, 5 * h) for f, h in (far, near)])
-
-
 def single(c, name, shadow, size):
     if shadow:
         c.shadow(*shadow)  # only for things that move: the rest have theirs in the ground
@@ -533,13 +495,6 @@ def images(scale):
         alone(build, f"{crop}_mid", None)
         alone(build, f"{crop}_ripe", None)
     build("crop_young", sprouts, 132, 132, 90, 68)
-    for name, size, room in (("rhode_island_red", 1, (27, 33, 52, 8)), ("rooster", 1.15, (34, 44, 72, 8)), ("chick", .55, (14, 17, 32, 5))):
-        for frame in range(WALK + 3):
-            build(f"{name}_{frame}", bird, *room, name, frame, size, fine=4)
-    for name in ("farmer_woman",):
-        for frame in range(WALK + 1):
-            build(f"{name}_{frame}", person, 34, 34, 95, 9, name, frame, fine=4)
-
     def grow(name, paint, left, right, top, bottom, seed, *args):
         art = Leaves(scale, left, right, top, bottom, seed)
         paint(art, *args)

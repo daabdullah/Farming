@@ -207,13 +207,11 @@ class FarmView(
         }
     }
 
-    /** Characters with their own joints move in parts, all others have a picture for each moment. */
-    private fun bodyOf(name: String, stride: Float, person: Boolean): Body =
-        figures[name]?.let { Figure(images, name, it) } ?: PictureBody(images, name, stride, pecks = !person, looksLeft = person)
+    private fun figure(name: String) = Figure(images, name, figures.getValue(name))
 
     /** Walks to a random place in the yard, pecks, looks around and walks on. */
-    private open inner class Wanderer(x: Float, y: Float, picture: String, private val speed: Float, stride: Float) : Thing(x, y) {
-        private val body = bodyOf(picture, stride, person = false)
+    private open inner class Wanderer(x: Float, y: Float, picture: String, private val speed: Float) : Thing(x, y) {
+        private val body = figure(picture)
         private var targetX = gridX
         private var targetY = gridY
         private var rest = MathUtils.random(0.1f, 3f)
@@ -260,13 +258,13 @@ class FarmView(
         override fun draw(batch: Batch) = body.draw(batch, x, y)
     }
 
-    private fun Thing.stepTo(body: Body, dx: Float, dy: Float, pace: Float, delta: Float) {
+    private fun Thing.stepTo(body: Figure, dx: Float, dy: Float, pace: Float, delta: Float) {
         gridX += dx
         gridY += dy
         body.walk(Iso.worldX(dx, dy), Iso.worldY(dx, dy), pace, delta)
     }
 
-    private inner class Chicken(val index: Int) : Wanderer(randomX(), randomY(), pictureOf(game.state.animals[index].breed), 0.5f, 21f) {
+    private inner class Chicken(val index: Int) : Wanderer(randomX(), randomY(), pictureOf(game.state.animals[index].breed), 0.5f) {
         override fun drawSign(batch: Batch) {
             when (game.animalStatus(index)) {
                 AnimalStatus.HUNGRY -> drawBubble(batch, feedIcon, x, y + 50f, 0.65f)
@@ -278,7 +276,7 @@ class FarmView(
 
     /** A person who walks along a path, stops now and then and works at some of the stops. */
     private inner class Walker(private val place: FarmMap.Walker) : Thing(place.path[0][0], place.path[0][1]) {
-        private val body = bodyOf(place.id, 26f, person = true)
+        private val body = figure(place.id)
         private val pathX = FloatArray(place.path.size) { place.path[it][0] }
         private val pathY = FloatArray(place.path.size) { place.path[it][1] }
         private val work = Array(place.path.size) { stop -> place.work.firstOrNull { it.at == stop } }
@@ -395,7 +393,7 @@ class FarmView(
     private val chickens = Array(game.state.animals.size) { Chicken(it) }
     private val visitors = Array(map.wanderers.size) {
         val place = map.wanderers[it]
-        if (place.id == "chick") Wanderer(place.x, place.y, place.id, 0.6f, 12f) else Wanderer(place.x, place.y, place.id, 0.45f, 25f)
+        if (place.id == "chick") Wanderer(place.x, place.y, place.id, 0.3f) else Wanderer(place.x, place.y, place.id, 0.45f)
     }
     private val obstacles = map.areas.flatMap { (area, places) -> places.mapIndexed { index, place -> Obstacle(place, area, index) } }
     private val walkers = Array(map.walkers.size) { Walker(map.walkers[it]) }

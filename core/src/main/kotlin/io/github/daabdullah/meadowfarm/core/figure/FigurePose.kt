@@ -87,7 +87,7 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View) {
         when (action) {
             Action.PICK -> lean += amount * (0.72f + 0.20f * sin(seconds * 3.4f))
             Action.WATER -> lean += amount * 0.10f
-            Action.PECK -> lean += amount * (0.82f + 0.08f * sin(seconds * 11f))
+            Action.PECK -> lean += amount * (0.95f + 0.08f * sin(seconds * 11f))
             else -> Unit
         }
         bodyX = 0f
@@ -98,7 +98,7 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View) {
         if (spec.bird) lean += 0.09f * pace * sin(turn) else lean += 0.05f * pace * sin(turn)
         leanSin = sin(lean)
         leanCos = cos(lean)
-        place(Part.BODY, bodyX, bodyY + 0.25f * breath, lean)
+        place(Part.BODY, bodyX, bodyY + 0.25f * breath * spec.size, lean)
 
         leg(0, phase, pace, dirX, dirY)
         leg(1, (phase + 0.5f) % 1f, pace, dirX, dirY)
@@ -217,9 +217,9 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View) {
         var turned = 0f
         if (action == Action.PECK) {
             val dip = amount * (0.72f + 0.28f * sin(seconds * 11f))
-            turned = 1.15f * dip
-            headX -= 2.5f * dip
-            headY -= 7f * dip
+            turned = 1.25f * dip
+            headX -= 0.8f * dip * spec.size
+            headY -= 2f * dip * spec.size
         } else {
             // Short quick looks, as hens do.
             turned = 0.10f * (1f - pace) * quick(sin(seconds * 1.7f))

@@ -57,7 +57,7 @@ All pieces are cut out and stored in `tools/parts`. The ten crops are in the gam
 
 ## Jointed characters: first test received (9 pictures)
 
-Originals are in `tools/source`: `farmer_man` and `hen_white` (front and back sheets), `basket`, `watering_can`, `grass`, `path`, `soil`. `tools/cut_figures.py` cuts the sheets, and `content/figures.json` holds the joints. The other characters follow once the test is approved.
+Originals are in `tools/source`: `farmer_man` and `hen_white` (front and back sheets), `basket`, `watering_can`, `grass`, `path`, `soil`. `tools/cut_figures.py` cuts the sheets, and `content/figures.json` holds the joints. Later also `farmer_woman`, `hen_brown` (both front and back) and `rooster_chick` (front only: back views of the rooster and chick are still wanted).
 
 ## Not needed
 
