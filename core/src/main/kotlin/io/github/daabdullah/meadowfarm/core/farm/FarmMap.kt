@@ -8,12 +8,16 @@ import kotlin.math.abs
 @Serializable
 class FarmMap(
     val center: List<Float>,
+    /** Width and height of the ground in world units. */
+    val size: List<Float>,
     /** Centres of the field plots. */
     val plots: List<List<Float>>,
     /** Rectangles as x0, y0, x1, y1. Sides are whole tiles long. */
     val fences: List<List<Float>>,
-    /** Where chickens walk, as x0, y0, x1, y1. */
-    val yard: List<Float>,
+    /** Where the animals of each type walk, as x0, y0, x1, y1. */
+    val yards: Map<String, List<Float>>,
+    /** The types of animals that have two legs. */
+    val birds: List<String>,
     val buildings: List<Place>,
     /** The weeds, trees and rocks on each land area, in the order in which they are cleared. */
     val areas: Map<String, List<Place>>,

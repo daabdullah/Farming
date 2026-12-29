@@ -10,7 +10,10 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.utils.Disposable
+import io.github.daabdullah.meadowfarm.core.farm.StandIn
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** An image that knows its size in world units and which point stands on the ground. */
 class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Float, val anchorY: Float) {
@@ -70,6 +73,76 @@ class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Fl
         GRID[at + 4] = region.v + (region.v2 - region.v) * down
     }
 
+    /**
+     * Draws an animal with four legs, seen from the front left, so that it moves although it is one picture.
+     * [gait] is the place in the walk from 0 to 1 and [pace] how much it walks. [graze] lowers the head and
+     * [tail] swings the tail to one side, both up to 1.
+     */
+    fun drawFourLegged(batch: Batch, x: Float, y: Float, scale: Float, flip: Boolean, gait: Float, pace: Float, graze: Float, tail: Float, breath: Float) {
+        val color = batch.packedColor
+        for (leg in 0 until 4) {
+            // Legs that stand crosswise move together.
+            val turn = (gait + if (leg == 0 || leg == 3) 0f else 0.5f) * MathUtils.PI2
+            LEG_FORWARD[leg] = -pace * STEP * width * sin(turn)
+            LEG_UP[leg] = pace * LIFT * height * maxOf(0f, cos(turn))
+        }
+        val bob = pace * height * 0.014f * cos(gait * 2f * MathUtils.PI2)
+        var at = 0
+        for (row in 0 until BODY_ROWS) for (column in 0 until BODY_COLUMNS) {
+            walking(at, column, row + 1, x, y, scale, flip, bob, graze, tail, breath, color)
+            walking(at + 5, column, row, x, y, scale, flip, bob, graze, tail, breath, color)
+            walking(at + 10, column + 1, row, x, y, scale, flip, bob, graze, tail, breath, color)
+            walking(at + 15, column + 1, row + 1, x, y, scale, flip, bob, graze, tail, breath, color)
+            at += 20
+        }
+        batch.draw(region.texture, BODY, 0, BODY.size)
+    }
+
+    private fun walking(at: Int, column: Int, row: Int, x: Float, y: Float, scale: Float, flip: Boolean, bob: Float, graze: Float, tail: Float, breath: Float, color: Float) {
+        val across = column.toFloat() / BODY_COLUMNS
+        val down = row.toFloat() / BODY_ROWS
+        var pointX = across * width - anchorX
+        var pointY = (1f - down) * height - anchorY
+
+        // The legs swing from the hip. Between two legs the picture stretches.
+        val low = ((down - HIP) / (1f - HIP)).coerceIn(0f, 1f)
+        if (low > 0f) {
+            var leg = 0
+            while (leg < 3 && across > LEGS[leg + 1]) leg++
+            val part = if (across <= LEGS[0]) 0f else if (leg == 3) 0f else ((across - LEGS[leg]) / (LEGS[leg + 1] - LEGS[leg])).let { ((it - 0.36f) / 0.28f).coerceIn(0f, 1f) }
+            val next = minOf(3, leg + 1)
+            pointX += (LEG_FORWARD[leg] + (LEG_FORWARD[next] - LEG_FORWARD[leg]) * part) * low
+            pointY += (LEG_UP[leg] + (LEG_UP[next] - LEG_UP[leg]) * part) * low
+        }
+        // The body goes up and down with the steps and with its breath.
+        val high = 1f - low
+        pointY += (bob + breath * height * 0.006f * (1f - down)) * high
+
+        // The head turns around the neck.
+        val ahead = smooth((NECK_X - across) / 0.2f) * smooth((0.66f - down) / 0.16f)
+        if (ahead > 0f) {
+            val angle = ahead * (graze * 0.5f + bob * 0.05f)
+            val neckX = NECK_X * width - anchorX
+            val neckY = (1f - NECK_Y) * height - anchorY
+            val c = cos(angle)
+            val s = sin(angle)
+            val fromX = pointX - neckX
+            val fromY = pointY - neckY
+            pointX = neckX + fromX * c - fromY * s
+            pointY = neckY + fromX * s + fromY * c - ahead * graze * height * 0.12f
+        }
+        val behind = smooth((across - 0.9f) / 0.1f) * smooth((down - 0.2f) / 0.4f) * high
+        pointX += behind * tail * width * 0.05f
+
+        BODY[at] = x + (if (flip) -pointX else pointX) * scale
+        BODY[at + 1] = y + pointY * scale
+        BODY[at + 2] = color
+        BODY[at + 3] = region.u + (region.u2 - region.u) * across
+        BODY[at + 4] = region.v + (region.v2 - region.v) * down
+    }
+
+    private fun smooth(value: Float): Float = value.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
+
     private fun corner(at: Int, x: Float, y: Float, color: Float, u: Float, v: Float) {
         CORNERS[at] = x
         CORNERS[at + 1] = y
@@ -92,29 +165,51 @@ class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Fl
         batch.draw(region, centerX - width * scale / 2f, centerY - height * scale / 2f, width * scale, height * scale)
     }
 
-    private companion object {
+    companion object {
+        /** How far a foot of an animal swings to each side, as a share of the width of its picture. */
+        const val STEP = 0.055f
+        private const val LIFT = 0.05f
+        private const val BODY_COLUMNS = 22
+        private const val BODY_ROWS = 10
+        private val BODY = FloatArray(20 * BODY_COLUMNS * BODY_ROWS)
+        private val LEG_FORWARD = FloatArray(4)
+        private val LEG_UP = FloatArray(4)
+
+        // Where the legs, the hips and the neck are in all pictures of animals with four legs
+        private val LEGS = floatArrayOf(0.32f, 0.455f, 0.69f, 0.87f)
+        private const val HIP = 0.62f
+        private const val NECK_X = 0.46f
+        private const val NECK_Y = 0.36f
+
         /** Shared by all images, so drawing creates no objects. Drawing happens on one thread. */
-        val CORNERS = FloatArray(20)
-        const val COLUMNS = 3
-        const val ROWS = 5
-        val GRID = FloatArray(20 * COLUMNS * ROWS)
+        private val CORNERS = FloatArray(20)
+        private const val COLUMNS = 3
+        private const val ROWS = 5
+        private val GRID = FloatArray(20 * COLUMNS * ROWS)
     }
 }
 
 /** All farm images and fonts. Colours are already multiplied by their alpha. */
-class FarmImages : Disposable {
+class FarmImages(groundSize: List<Float>) : Disposable {
     // Small screens cannot show the extra detail, so they get the smaller images.
     private val scale = if (Gdx.graphics.height <= 800) 1f else 1.5f
     private val atlas = TextureAtlas(Gdx.files.internal(if (scale == 1f) "farm/farm_1x.atlas" else "farm/farm_1.5x.atlas"))
     private val images = HashMap<String, FarmImage>()
     private val patches = HashMap<String, NinePatch>()
 
-    // 16-bit colours halve the memory of this very large picture.
-    val ground = Texture(
-        Gdx.files.internal(if (scale == 1f) "farm/ground_1x.jpg" else "farm/ground_1.5x.jpg"), Pixmap.Format.RGB565, true,
-    ).apply {
-        setFilter(Texture.TextureFilter.MipMapLinearNearest, Texture.TextureFilter.Linear)
+    private val groundColumns = (groundSize[0] / GROUND_WIDTH).toInt()
+    private val groundRows = (groundSize[1] / GROUND_HEIGHT).toInt()
+
+    /** Row by row from the top left. 16-bit colours halve the memory of these very large pictures. */
+    private val ground = Array(groundColumns * groundRows) {
+        val name = "farm/ground_${if (scale == 1f) "1x" else "1.5x"}_${it % groundColumns}_${it / groundColumns}.jpg"
+        Texture(Gdx.files.internal(name), Pixmap.Format.RGB565, true).apply {
+            setFilter(Texture.TextureFilter.MipMapLinearNearest, Texture.TextureFilter.Linear)
+        }
     }
+
+    /** Pictures that are still missing, and what is shown instead. */
+    private val standIns = HashMap<String, StandIn>()
 
     /** Plain letters that can have any colour. */
     val text = font("text")
@@ -128,11 +223,34 @@ class FarmImages : Disposable {
             val anchor = requireNotNull(region.findValue("anchor")) { "No anchor for ${region.name}" }
             images[region.name] = FarmImage(region, scale, anchor[0] / 100f, anchor[1] / 100f)
         }
+        for ((name, other) in StandIn.load { Gdx.files.internal("content/$it").readString("UTF-8") }) {
+            if (name in images) continue
+            val region = requireNotNull(atlas.findRegion(other.picture)) { "Missing image: ${other.picture}" }
+            val picture = this[other.picture]
+            images[name] = FarmImage(region, scale / other.size, picture.anchorX * other.size, picture.anchorY * other.size)
+            standIns[name] = other
+        }
     }
 
     operator fun get(name: String): FarmImage = requireNotNull(images[name]) { "Missing image: $name" }
 
     operator fun contains(name: String) = name in images
+
+    fun isStandIn(name: String) = name in standIns
+
+    /** The name of the picture that is really shown for [name]. */
+    fun shownFor(name: String): String = standIns[name]?.picture ?: name
+
+    /** Draws the part of the ground that can be seen. [left] and [top] are the corner of the whole ground. */
+    fun drawGround(batch: Batch, left: Float, top: Float, seenX: Float, seenY: Float, seenWidth: Float, seenHeight: Float) {
+        for (index in ground.indices) {
+            val x = left + index % groundColumns * GROUND_WIDTH
+            val y = top - (index / groundColumns + 1) * GROUND_HEIGHT
+            if (x < seenX + seenWidth && x + GROUND_WIDTH > seenX && y < seenY + seenHeight && y + GROUND_HEIGHT > seenY) {
+                batch.draw(ground[index], x, y, GROUND_WIDTH, GROUND_HEIGHT)
+            }
+        }
+    }
 
     /** A stretchable box. [corner] is the size of the corners that keep their shape. */
     fun patch(name: String, corner: Int): NinePatch = patches.getOrPut(name) {
@@ -152,8 +270,14 @@ class FarmImages : Disposable {
 
     override fun dispose() {
         atlas.dispose()
-        ground.dispose()
+        for (part in ground) part.dispose()
         text.dispose()
         title.dispose()
+    }
+
+    private companion object {
+        /** The size of one part of the ground in world units. */
+        const val GROUND_WIDTH = 1280f
+        const val GROUND_HEIGHT = 640f
     }
 }

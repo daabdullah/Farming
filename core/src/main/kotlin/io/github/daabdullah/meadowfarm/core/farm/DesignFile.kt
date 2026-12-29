@@ -26,6 +26,7 @@ internal class DesignFile(
         val minutes: Int,
         val feed: String,
         val price: Int,
+        @SerialName("first_price") val firstPrice: Int,
         val breeds: List<String>,
     )
 
@@ -73,7 +74,7 @@ internal class DesignFile(
 @Serializable
 internal class InGameFile(
     val crops: Map<String, Crop>,
-    val animals: Map<String, Reward>,
+    val animals: Map<String, Animal>,
     val workshops: List<String>,
     val recipes: Map<String, Reward>,
     val tools: List<String>,
@@ -83,16 +84,22 @@ internal class InGameFile(
     val storage: StorageRules,
     val orders: OrderRules,
     val market: MarketRules,
+    val livestock: LivestockRules,
+    val breeding: BreedingRules,
 ) {
     @Serializable
     class Crop(val harvest: Int, val xp: Int)
 
+    /** [homes] are the buildings the animals live in. */
+    @Serializable
+    class Animal(val homes: List<String>)
+
     @Serializable
     class Reward(val xp: Int)
 
-    /** [repairs] is what the quests call the broken thing, such as "oven". */
+    /** [repairs] is what the quests call the broken thing, such as "oven". The [building] is a workshop or a home for animals. */
     @Serializable
-    class Area(val workshop: String, val repairs: String, val obstacles: List<Obstacle>)
+    class Area(val building: String, val repairs: String, val obstacles: List<Obstacle>)
 
     @Serializable
     class Obstacle(val kind: String, val gives: Map<String, Int> = emptyMap())

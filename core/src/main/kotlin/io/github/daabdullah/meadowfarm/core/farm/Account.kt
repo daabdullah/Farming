@@ -13,6 +13,11 @@ sealed interface News {
     data class LevelUp(val reward: io.github.daabdullah.meadowfarm.core.farm.LevelUp) : News
     data class Cleared(val area: String) : News
     data class Completed(val area: String) : News
+    /** A breed that was not in the collection book yet. [gems] are for finding several of its type. */
+    data class NewBreed(val type: String, val breed: Breed, val xp: Int, val gems: Int) : News
+
+    /** A baby grew up. */
+    data class Grown(val type: String, val breed: Breed) : News
     data class FoundTool(val item: String) : News
 
     /** Rewards went to the mailbox because the storage is full. */

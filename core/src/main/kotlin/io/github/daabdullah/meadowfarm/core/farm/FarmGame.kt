@@ -19,6 +19,9 @@ sealed interface FarmTimer {
 
     /** Goods on the market stall. */
     data class Shelf(val index: Int) : FarmTimer
+
+    /** A pair in the Breeding Barn. */
+    data class Pair(val index: Int) : FarmTimer
 }
 
 /**
@@ -36,6 +39,8 @@ class FarmGame(val content: GameContent, val state: GameState, random: Random = 
     val quests = Quests(content, state, account, land, farmhands)
     val orders = Orders(content, state, account, storage, land, quests, random)
     val market = Market(content, state, account, storage, quests)
+    val livestock = Livestock(content, state, account, storage, land, quests, random, news)
+    val breeding = Breeding(content, state, account, livestock, quests, random)
 
     /** Goes up whenever something may have changed that the screen shows. */
     var changes = 0
@@ -138,9 +143,9 @@ class FarmGame(val content: GameContent, val state: GameState, random: Random = 
     /** The crops the player may plant. */
     fun openCrops(): List<Crop> = content.crops.values.filter { it.level <= state.level }
 
-    /** Everything that can be sold. Crops that are still locked are left out unless the player has some. */
+    /** Everything that can be sold. What is still locked is left out unless the player has some. */
     fun marketItems(): List<Item> = content.items.values.filter { item ->
-        market.canSell(item.id) && (count(item.id) > 0 || (content.crops[item.id]?.level ?: 0) <= state.level)
+        market.canSell(item.id) && (count(item.id) > 0 || content.levelOf(item.id) <= state.level)
     }
 
     fun fieldLimit(): Int = content.fieldLimit(state.level)
@@ -193,40 +198,6 @@ class FarmGame(val content: GameContent, val state: GameState, random: Random = 
         quests.count(TaskKind.HARVEST, crop.id, crop.harvest)
         account.addTool()
         account.addXp(crop.xp)
-        update()
-        return true
-    }
-
-    // Animals
-
-    fun animalStatus(index: Int): AnimalStatus {
-        val animal = state.animals[index]
-        return when {
-            animal.fedAt == null -> AnimalStatus.HUNGRY
-            animalMillisLeft(animal) > 0 -> AnimalStatus.BUSY
-            else -> AnimalStatus.READY
-        }
-    }
-
-    fun feed(index: Int): Boolean {
-        if (animalStatus(index) != AnimalStatus.HUNGRY) return false
-        val animal = state.animals[index]
-        if (!storage.take(content.animal(animal.type).feed, 1)) return false
-        animal.fedAt = now
-        update()
-        return true
-    }
-
-    /** The product stays with the animal while the Barn is full. */
-    fun collect(index: Int): Boolean {
-        if (animalStatus(index) != AnimalStatus.READY) return false
-        val animal = state.animals[index]
-        val type = content.animal(animal.type)
-        if (!storage.add(type.product, 1)) return false
-        animal.fedAt = null
-        quests.count(TaskKind.COLLECT, type.product, 1)
-        account.addTool()
-        account.addXp(type.xp)
         update()
         return true
     }
@@ -288,10 +259,11 @@ class FarmGame(val content: GameContent, val state: GameState, random: Random = 
     /** Milliseconds left, or 0 if nothing is running. */
     fun millisLeft(timer: FarmTimer): Long = when (timer) {
         is FarmTimer.Plot -> state.plots[timer.index].let { if (it.wateredAt == null) 0 else plotMillisLeft(it) }
-        is FarmTimer.Animal -> state.animals[timer.index].let { if (it.fedAt == null) 0 else animalMillisLeft(it) }
+        is FarmTimer.Animal -> livestock.millisLeft(timer.index)
         is FarmTimer.Workshop -> jobs(timer.id).firstOrNull { !isDone(it) }?.let { jobMillisLeft(it) } ?: 0
         is FarmTimer.Area -> if (land.step(timer.id) == AreaStep.CLEARING) (land.clearedAt(timer.id) - now).coerceAtLeast(0) else 0
         is FarmTimer.Shelf -> market.millisLeft(timer.index)
+        is FarmTimer.Pair -> if (timer.index in state.pairs.indices) breeding.millisLeft(timer.index) else 0
     }
 
     /** One Gem for each started hour. The exact time is in the content. */
@@ -310,6 +282,7 @@ class FarmGame(val content: GameContent, val state: GameState, random: Random = 
             is FarmTimer.Workshop -> jobs(timer.id).filter { !isDone(it) }.forEach { it.startedAt -= left }
             is FarmTimer.Area -> land.finishNow(timer.id, left)
             is FarmTimer.Shelf -> market.finishNow(timer.index, left)
+            is FarmTimer.Pair -> breeding.finishNow(timer.index, left)
         }
         update()
         return true
@@ -319,9 +292,6 @@ class FarmGame(val content: GameContent, val state: GameState, random: Random = 
 
     private fun plotMillisLeft(plot: GameState.Plot): Long =
         left(plot.wateredAt!!, content.crop(plot.crop!!).growSeconds)
-
-    private fun animalMillisLeft(animal: GameState.Animal): Long =
-        left(animal.fedAt!!, content.animal(animal.type).productSeconds)
 
     private fun jobMillisLeft(job: GameState.Job): Long = left(job.startedAt, content.recipe(job.recipe).seconds)
 

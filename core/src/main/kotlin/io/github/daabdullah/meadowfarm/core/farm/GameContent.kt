@@ -23,8 +23,14 @@ data class AnimalType(
     val product: String,
     val productSeconds: Int,
     val xp: Int,
+    /** What the first one costs. */
+    val firstPrice: Int,
     val breeds: List<Breed>,
-)
+    /** The buildings they live in. */
+    val homes: List<String>,
+) {
+    fun breed(id: String): Breed = requireNotNull(breeds.firstOrNull { it.id == id }) { "Unknown breed: $id" }
+}
 
 data class Workshop(val id: String, val name: String, val level: Int)
 
@@ -47,7 +53,8 @@ data class Area(
     val name: String,
     val level: Int,
     val cost: Int,
-    val workshop: String,
+    /** A workshop or a home for animals. */
+    val building: String,
     /** What the repair fixes, such as "oven". */
     val repairs: String,
     val obstacles: List<Obstacle>,
@@ -58,9 +65,9 @@ data class Area(
 @Serializable
 data class Farmhand(val number: Int, val level: Int, val name: String, val job: String, val cost: Int, val note: String)
 
-enum class UnlockKind { CROP, AREA, ORDERS, MARKET, FARMHAND, FIELDS }
+enum class UnlockKind { CROP, AREA, ANIMAL, BREED, BREEDING, ORDERS, MARKET, FARMHAND, FIELDS }
 
-/** One card of the level-up window. [id] is the crop, area or name. */
+/** One card of the level-up window. [id] is the crop, area, animal or name. For a new breed it is "cow_jersey". */
 data class Unlock(val kind: UnlockKind, val id: String, val name: String)
 
 /** All content of the game so far. Mistakes in the files fail at start-up, not during play. */
@@ -78,6 +85,9 @@ class GameContent(
     val storage: StorageRules,
     val orders: OrderRules,
     val market: MarketRules,
+    val livestock: LivestockRules,
+    val breeding: BreedingRules,
+    private val names: Map<String, String>,
     private val fieldLimits: List<Int>,
     /** XP needed to finish each level, starting with level 1. The last level has none. */
     private val xpToNext: List<Int>,
@@ -104,7 +114,7 @@ class GameContent(
         for (animal in animals) {
             item(animal.feed)
             item(animal.product)
-            require(animal.productSeconds > 0) { "Bad numbers for animal ${animal.id}" }
+            require(animal.productSeconds > 0 && animal.firstPrice > 0) { "Bad numbers for animal ${animal.id}" }
         }
         for (recipe in recipes) {
             item(recipe.id)
@@ -116,12 +126,12 @@ class GameContent(
         }
         for (item in items) require(item.sellPrice > 0) { "Bad price for ${item.id}" }
         for (start in economy.startAnimals) {
-            require(animal(start.type).breeds.any { it.id == start.breed }) { "Unknown breed ${start.breed}" }
+            animal(start.type).breed(start.breed)
         }
         economy.startItems.keys.forEach { item(it) }
         economy.rescueSeeds.keys.forEach { crop(it) }
         for (area in areas) {
-            workshop(area.workshop)
+            require(area.building in this.workshops || animals.any { area.building in it.homes }) { "Nothing lives or works in ${area.building}" }
             for ((tool, needed) in area.repair) {
                 require(item(tool).kind == ItemKind.TOOL)
                 require(area.obstacles.sumOf { it.gives[tool] ?: 0 } >= needed) { "Clearing ${area.id} gives too few of $tool" }
@@ -129,6 +139,8 @@ class GameContent(
         }
         require(farmhands.map { it.number } == (1..farmhands.size).toList()) { "The farmhands are not in order" }
         require(xpToNext.all { it > 0 }) { "Bad XP in the level table" }
+        require(breeding.tierPercent.sum() == 100) { "The breeding chances are not 100%" }
+        for (rarity in Rarity.entries) require(breeding.hours.getValue(rarity) > 0 && livestock.discoveryXp.getValue(rarity) > 0 && livestock.doublePercent.getValue(rarity) >= 0)
         require(minutesPerGem > 0) { "Bad Gem price for skipping time" }
     }
 
@@ -143,8 +155,25 @@ class GameContent(
 
     fun area(id: String): Area = requireNotNull(areas[id]) { "Unknown area: $id" }
 
-    /** The area a workshop stands in, if it has one. */
-    fun areaOf(workshopId: String): Area? = areas.values.firstOrNull { it.workshop == workshopId }
+    /** The area a building stands in, if it has one. */
+    fun areaOf(buildingId: String): Area? = areas.values.firstOrNull { it.building == buildingId }
+
+    /** The animals that live in this building. */
+    fun animalIn(buildingId: String): AnimalType? = animals.values.firstOrNull { buildingId in it.homes }
+
+    /** The name of anything that has one, such as a building. */
+    fun name(id: String): String = requireNotNull(names[id]) { "No name for $id" }
+
+    /** The breeds that are sold, with the level from which they are. The others come from breeding. */
+    fun soldBreeds(type: AnimalType): List<Pair<Breed, Int>> =
+        type.breeds.filter { it.rarity == Rarity.COMMON }.mapIndexed { index, breed -> breed to type.level + index * livestock.secondBreedAfter }
+
+    /** Where this animal's product comes from on the map: its first building. */
+    fun homeOf(typeId: String): String = animal(typeId).homes.first()
+
+    /** The level from which a player can have this item at all. */
+    fun levelOf(itemId: String): Int =
+        crops[itemId]?.level ?: recipes[itemId]?.level ?: animals.values.firstOrNull { it.product == itemId }?.level ?: 1
 
     /** The most fields a player of this level may own. */
     fun fieldLimit(level: Int): Int = minOf(fieldLimits[level - 1], economy.fieldPlaces)
@@ -153,6 +182,11 @@ class GameContent(
     fun unlocks(level: Int): List<Unlock> = buildList {
         newCrops(level).forEach { add(Unlock(UnlockKind.CROP, it.id, item(it.id).name)) }
         areas.values.filter { it.level == level }.forEach { add(Unlock(UnlockKind.AREA, it.id, it.name)) }
+        for (animal in animals.values) soldBreeds(animal).forEachIndexed { index, (breed, from) ->
+            if (from == level && index == 0) add(Unlock(UnlockKind.ANIMAL, animal.id, animal.name))
+            if (from == level && index > 0) add(Unlock(UnlockKind.BREED, "${animal.id}_${breed.id}", breed.name))
+        }
+        if (level == breeding.fromLevel) add(Unlock(UnlockKind.BREEDING, breeding.building, name(breeding.building)))
         if (level == orders.fromLevel) add(Unlock(UnlockKind.ORDERS, "", "Truck orders"))
         if (level == market.fromLevel) add(Unlock(UnlockKind.MARKET, "", "Market stall"))
         farmhands.filter { it.level == level }.forEach { add(Unlock(UnlockKind.FARMHAND, it.name, it.name)) }
@@ -192,7 +226,8 @@ class GameContent(
             val animals = inGame.animals.map { (id, extra) ->
                 val animal = design.animals.find(id)
                 addItem(animal.product, animal.price, ItemKind.GOODS)
-                AnimalType(id, name(id), animal.level, animal.feed, animal.product, animal.minutes * 60, extra.xp, breeds(animal.breeds))
+                val xp = (animal.price + inGame.livestock.valuePerXp - 1) / inGame.livestock.valuePerXp
+                AnimalType(id, name(id), animal.level, animal.feed, animal.product, animal.minutes * 60, xp, animal.firstPrice, breeds(animal.breeds), extra.homes)
             }
             val recipes = inGame.recipes.map { (id, extra) ->
                 val recipe = design.recipes.find(id)
@@ -201,7 +236,7 @@ class GameContent(
             }
             inGame.tools.forEach { addItem(it, inGame.economy.toolValue, ItemKind.TOOL) }
             val areas = inGame.areas.map { (id, extra) -> area(id, extra, design, inGame.economy) }
-            val parser = TaskParser(crops, animals, recipes, areas, design.farmhands, ::name)
+            val parser = TaskParser(crops, animals, recipes, areas, design.farmhands, inGame.breeding.building, ::name)
             return GameContent(
                 items = items.values.toList(),
                 crops = crops,
@@ -215,6 +250,9 @@ class GameContent(
                 storage = inGame.storage,
                 orders = inGame.orders,
                 market = inGame.market,
+                livestock = inGame.livestock,
+                breeding = inGame.breeding,
+                names = inGame.names,
                 fieldLimits = design.levels.map { it.fields },
                 xpToNext = xpToNext(design.levels),
                 minutesPerGem = design.gemPrices.minutesPerGem,
@@ -228,7 +266,7 @@ class GameContent(
             }
             // Section 2 of the design: planks level / 2 and nails level / 3, rounded up. Bricks level / 5, rounded down.
             val repair = mapOf("plank" to (level.level + 1) / 2, "nail" to (level.level + 2) / 3, "brick" to level.level / 5)
-            return Area(id, level.area!!, level.level, level.areaCost ?: 0, extra.workshop, extra.repairs, obstacles, repair.filterValues { it > 0 })
+            return Area(id, level.area!!, level.level, level.areaCost ?: 0, extra.building, extra.repairs, obstacles, repair.filterValues { it > 0 })
         }
 
         /** "Baker's Corner" is saved as "bakers_corner". */

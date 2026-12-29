@@ -20,8 +20,8 @@ class QuestsTest {
 
     @Test
     fun onlyQuestsWhoseFeaturesExistAreInTheGame() {
-        // 5 needs cows, 7 a dairy, 8 breeding, 9 sheep and 10 fishing.
-        assertEquals(listOf(1, 2, 3, 4, 6), content.quests.keys.toList())
+        // 7 needs a dairy, 10 fishing and 12 goat cheese.
+        assertEquals(listOf(1, 2, 3, 4, 5, 6, 8, 9, 16), content.quests.keys.toList())
         assertEquals(listOf("Harvest 12 wheat", "Collect 3 eggs", "Plant 6 corn"), content.quests.getValue(1).tasks.map { it.text })
     }
 
@@ -32,6 +32,8 @@ class QuestsTest {
                 TaskKind.HARVEST, TaskKind.PLANT -> content.crop(task.target).level
                 TaskKind.COLLECT -> content.animals.values.first { it.product == task.target }.level
                 TaskKind.MAKE -> content.recipe(task.target).let { maxOf(it.level, content.workshop(it.workshop).level) }
+                TaskKind.BUY, TaskKind.BREED -> content.animal(task.target).level
+                TaskKind.BUILD -> content.breeding.fromLevel
                 TaskKind.OPEN, TaskKind.REPAIR -> content.area(task.target).level
                 TaskKind.WELCOME -> content.farmhands.first { it.name == task.target }.level
                 TaskKind.ORDER -> 3
@@ -49,7 +51,7 @@ class QuestsTest {
         assertFalse(quests.claim(1))
         harvest("wheat", 2)
         assertEquals(12, quests.progress(1, 0)) // stops at the goal
-        repeat(3) { state.animals[it].fedAt = START - DAY; assertTrue(game.collect(it)) }
+        repeat(3) { state.animals[it % 2].fedAt = START - DAY; assertEquals(1, game.livestock.collect(it % 2)) }
         state.coins = 6
         repeat(6) { state.plots[it].apply { plowed = true; crop = null }; assertTrue(game.plant(it, "corn")) }
         assertTrue(quests.isFinished(1))

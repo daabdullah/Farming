@@ -4,6 +4,8 @@ import com.badlogic.gdx.utils.Align
 import io.github.daabdullah.meadowfarm.core.farm.AreaStep
 import io.github.daabdullah.meadowfarm.core.farm.Cost
 import io.github.daabdullah.meadowfarm.core.farm.FarmTimer
+import io.github.daabdullah.meadowfarm.core.farm.GameContent
+import io.github.daabdullah.meadowfarm.core.farm.Task
 import io.github.daabdullah.meadowfarm.core.farm.TaskKind
 import io.github.daabdullah.meadowfarm.core.farm.formatTimeLeft
 
@@ -16,15 +18,16 @@ internal fun FarmUi.buildLand(id: String) = with(windowLayer) {
     val area = game.content.area(id)
     val step = game.land.step(id)
     val (x, y) = frame(area.name, 760f, 430f)
-    icon(area.workshop, x + 160f, y + 230f, 240f, if (step >= AreaStep.REPAIRED) 1f else 0.7f)
-    val workshop = game.content.workshop(area.workshop).name
+    icon(area.building, x + 160f, y + 230f, 240f, if (step >= AreaStep.REPAIRED) 1f else 0.7f)
+    val building = game.content.name(area.building)
+    val animals = game.content.animalIn(area.building)
     fun title(text: String) = text(text, x + 310f, y + 334f, 0.76f)
     fun line(text: String) = text(text, x + 310f, y + 296f, 0.58f, 400f, wrap = true, color = UiLayer.SOFT_INK)
     when (step) {
         AreaStep.LOCKED -> title("Opens at level ${area.level}")
         AreaStep.FOR_SALE -> {
             title("Open this land?")
-            line("An old $workshop stands here, hidden behind weeds.")
+            line("An old $building stands here, hidden behind weeds.")
             coinButton("OPEN", area.cost, x + 400f, y + 40f, 300f, 74f) { payOrAsk(Cost(area.cost)) { game.land.buy(id, it) } }
         }
         AreaStep.OVERGROWN -> {
@@ -45,11 +48,11 @@ internal fun FarmUi.buildLand(id: String) = with(windowLayer) {
             needs(cost.items, x + 356f, y + 250f, step = 120f, size = 72f)
             button("REPAIR", x + 400f, y + 40f, 300f, 74f) {
                 payOrAsk(cost) { gems ->
-                    game.land.repair(id, gems).also { if (it) open(Window.WorkshopWindow(area.workshop)) }
+                    game.land.repair(id, gems).also { if (it) open(if (animals != null) Window.Animals(animals.id) else Window.WorkshopWindow(area.building)) }
                 }
             }
         }
-        AreaStep.REPAIRED, AreaStep.COMPLETE -> title("$workshop is ready")
+        AreaStep.REPAIRED, AreaStep.COMPLETE -> title("$building is ready")
     }
 }
 
@@ -147,11 +150,13 @@ internal fun FarmUi.buildFarmhands() = with(windowLayer) {
 }
 
 /** Where a task can be done: a building of the map, or null for the fields. */
-internal fun buildingFor(kind: TaskKind, target: String, workshopOfArea: (String) -> String, workshopOfRecipe: (String) -> String): String? = when (kind) {
+internal fun buildingFor(task: Task, content: GameContent): String? = when (task.kind) {
     TaskKind.HARVEST, TaskKind.PLANT -> null
-    TaskKind.COLLECT -> "coop"
-    TaskKind.MAKE -> workshopOfRecipe(target)
-    TaskKind.OPEN, TaskKind.REPAIR -> workshopOfArea(target)
+    TaskKind.COLLECT -> content.homeOf(content.animals.values.first { it.product == task.target }.id)
+    TaskKind.BUY -> content.homeOf(task.target)
+    TaskKind.BUILD, TaskKind.BREED -> content.breeding.building
+    TaskKind.MAKE -> content.recipe(task.target).workshop
+    TaskKind.OPEN, TaskKind.REPAIR -> content.area(task.target).building
     TaskKind.WELCOME -> "banyan_tree"
     TaskKind.ORDER -> "order_board"
     TaskKind.SELL -> "market"

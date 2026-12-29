@@ -13,19 +13,35 @@ class FarmMapTest {
     @Test
     fun everyPlotAndWorkshopHasAPlace() {
         assertEquals(content.economy.fieldPlaces, map.plots.size)
-        val others = setOf("market", "barn", "coop", "hen_house", "order_board", "mailbox", "banyan_tree")
-        assertEquals(content.workshops.keys + others, map.buildings.map { it.id }.toSet())
+        val others = setOf("market", "barn", "coop", "hen_house", "order_board", "mailbox", "banyan_tree", "breeding_barn")
+        val homes = content.animals.values.flatMap { it.homes }
+        assertEquals(content.workshops.keys + others + homes, map.buildings.map { it.id }.toSet())
         assertEquals(content.areas.mapValues { it.value.obstacles.size }, map.areas.mapValues { it.value.size })
     }
 
     @Test
     fun wanderersStartInTheYardAndWalkersStayOffThePlots() {
         for (animal in map.wanderers) {
-            assertTrue(animal.x in map.yard[0]..map.yard[2] && animal.y in map.yard[1]..map.yard[3], animal.id)
+            val (x0, y0, x1, y1) = map.yards.getValue("chicken")
+            assertTrue(animal.x in x0..x1 && animal.y in y0..y1, animal.id)
         }
         for (walker in map.walkers) {
             assertTrue(walker.path.size >= 2)
             for ((x, y) in walker.path) assertEquals(-1, map.plotAt(x, y))
+        }
+    }
+
+    @Test
+    fun everyAnimalHasAFencedYardOnTheGround() {
+        assertEquals(content.animals.keys, map.yards.keys)
+        val center = map.center
+        for ((type, yard) in map.yards) {
+            val (x0, y0, x1, y1) = yard
+            assertTrue(map.fences.any { (a, b, c, d) -> x0 > a && y0 > b && x1 < c && y1 < d }, type)
+            for ((x, y) in listOf(x0 to y0, x1 to y0, x0 to y1, x1 to y1)) {
+                assertTrue(abs(Iso.worldX(x - center[0], y - center[1])) < map.size[0] / 2, type)
+                assertTrue(abs(Iso.worldY(x - center[0], y - center[1])) < map.size[1] / 2, type)
+            }
         }
     }
 

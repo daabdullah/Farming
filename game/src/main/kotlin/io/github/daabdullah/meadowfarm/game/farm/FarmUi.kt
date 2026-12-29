@@ -40,6 +40,15 @@ sealed interface Window {
     data object Farmhands : Window
     data class Land(val area: String) : Window
     data object NewField : Window
+
+    /** The animals of one type and where to buy more. */
+    data class Animals(val type: String) : Window
+    data class AnimalCard(val index: Int) : Window
+
+    /** Two breeds of one type are chosen as parents. */
+    data class Breeding(val type: String = "chicken", val first: String? = null, val second: String? = null) : Window
+    data object Pasture : Window
+    data class Collection(val type: String) : Window
     data class Timer(val timer: FarmTimer) : Window
 
     /** Asks before Gems are spent. */
@@ -57,7 +66,7 @@ sealed interface Window {
 enum class StorageTab { SILO, BARN, MAIL }
 
 /** The bar at the top, the tools at the bottom and all windows. */
-class FarmUi(internal val game: FarmGame, private val images: FarmImages, internal val actions: Actions) {
+class FarmUi(internal val game: FarmGame, internal val images: FarmImages, internal val actions: Actions) {
     interface Actions {
         /** Runs a change of the game. If it worked, the farm is saved and everything is drawn again. */
         fun act(change: () -> Boolean): Boolean
@@ -172,7 +181,8 @@ class FarmUi(internal val game: FarmGame, private val images: FarmImages, intern
         val timer = when (current) {
             is Window.Timer -> current.timer
             is Window.ConfirmGems -> current.timer
-            is Window.WorkshopWindow, is Window.Land, is Window.Market, Window.Orders -> null
+            is Window.WorkshopWindow, is Window.Land, is Window.Market, Window.Orders,
+            is Window.Animals, is Window.AnimalCard, is Window.Breeding -> null
             else -> return
         }
         val second = game.state.farmMillis / 1000
@@ -284,6 +294,9 @@ class FarmUi(internal val game: FarmGame, private val images: FarmImages, intern
             sideButton("icon_truck_order", bottom, state.orders.indices.any { game.orders.canFill(it) }) { open(Window.Orders) }
         }
 
+        val baby = state.pairs.indices.any { game.breeding.millisLeft(it) == 0L && game.livestock.hasRoom(state.pairs[it].type) }
+        sideButton("chicken_leghorn", top - 158f, baby, x = right - 72f) { open(if (baby) Window.Breeding() else Window.Animals("chicken")) }
+
         // Tools. Arrows beside the seeds show the others when there are many.
         val seeds = game.openCrops()
         firstSeed = firstSeed.coerceIn(0, maxOf(0, seeds.size - SEEDS_SHOWN))
@@ -374,15 +387,15 @@ class FarmUi(internal val game: FarmGame, private val images: FarmImages, intern
         return if (free > 0) "$free free" else game.content.crop(crop).seedCost.toString()
     }
 
-    /** A button at the left edge. The red mark says that something can be done there. */
-    private fun UiLayer.sideButton(icon: String, y: Float, marked: Boolean, action: () -> Unit) {
-        box("ui_glass", left, y, 72f, 72f)
-        icon(icon, left + 36f, y + 36f, 54f)
+    /** A button at the edge. The red mark says that something can be done there. */
+    private fun UiLayer.sideButton(icon: String, y: Float, marked: Boolean, x: Float = left, action: () -> Unit) {
+        box("ui_glass", x, y, 72f, 72f)
+        icon(icon, x + 36f, y + 36f, 54f)
         if (marked) {
-            box("ui_red", left + 46f, y + 42f, 40f, 40f)
-            text("!", left + 46f, y + 63f, 0.7f, 40f, Align.center, outlined = true)
+            box("ui_red", x + 46f, y + 42f, 40f, 40f)
+            text("!", x + 46f, y + 63f, 0.7f, 40f, Align.center, outlined = true)
         }
-        touchArea(left - 4f, y - 4f, 92f, 80f, action)
+        touchArea(x - 4f, y - 4f, 92f, 80f, action)
     }
 
     private fun UiLayer.seedArrow(label: String, x: Float, enabled: Boolean, move: Int) {
@@ -422,6 +435,11 @@ class FarmUi(internal val game: FarmGame, private val images: FarmImages, intern
             Window.Farmhands -> buildFarmhands()
             is Window.Land -> buildLand(current.area)
             Window.NewField -> buildNewField()
+            is Window.Animals -> buildAnimals(current.type)
+            is Window.AnimalCard -> buildAnimalCard(current.index)
+            is Window.Breeding -> buildBreeding(current)
+            Window.Pasture -> buildPasture()
+            is Window.Collection -> buildCollection(current.type)
             is Window.Timer -> buildTimer(current.timer)
             is Window.ConfirmGems -> buildConfirm(current)
             is Window.PayWithGems -> buildPayWithGems(current)
@@ -639,7 +657,9 @@ class FarmUi(internal val game: FarmGame, private val images: FarmImages, intern
 
     private fun pictureOf(card: Unlock): String = when (card.kind) {
         UnlockKind.CROP -> "icon_${card.id}"
-        UnlockKind.AREA -> game.content.area(card.id).workshop
+        UnlockKind.AREA -> game.content.area(card.id).building
+        UnlockKind.ANIMAL -> "${card.id}_${game.content.animal(card.id).breeds[0].id}"
+        UnlockKind.BREED, UnlockKind.BREEDING -> card.id
         UnlockKind.ORDERS -> "icon_truck_order"
         UnlockKind.MARKET -> "market"
         UnlockKind.FARMHAND -> "icon_lantern"
@@ -649,6 +669,9 @@ class FarmUi(internal val game: FarmGame, private val images: FarmImages, intern
     private fun explain(card: Unlock, seeds: Int): String = when (card.kind) {
         UnlockKind.CROP -> "A new crop. The first $seeds fields are free."
         UnlockKind.AREA -> "New land for ${number(game.content.area(card.id).cost)} Coins. Tap it on the farm to open it."
+        UnlockKind.ANIMAL -> game.content.animal(card.id).let { "It eats ${game.content.item(it.feed).name.lowercase()} and gives ${game.content.item(it.product).name.lowercase()}. Repair its home first." }
+        UnlockKind.BREED -> "A new breed for your farm. You can buy it now."
+        UnlockKind.BREEDING -> "Build it for ${number(game.content.breeding.buildCost)} Coins. Two grown animals of one type can have a baby there, with luck of a rarer breed."
         UnlockKind.ORDERS -> "Fill orders at the board beside the truck for Coins and XP."
         UnlockKind.MARKET -> "Put goods on the shelves. They sell for more than at the farm gate, even while you are away."
         UnlockKind.FARMHAND -> game.content.farmhands.first { it.name == card.id }.let { "${it.job}. Welcome ${it.name} home for ${it.cost} Coins to light a lantern." }
@@ -673,13 +696,15 @@ class FarmUi(internal val game: FarmGame, private val images: FarmImages, intern
         is FarmTimer.Workshop -> activeRecipe(timer)?.let { game.content.item(it).name } ?: ""
         is FarmTimer.Area -> game.content.area(timer.id).name
         is FarmTimer.Shelf -> game.state.shelves[timer.index].let { if (it.amount > 0) game.content.item(it.item).name else "" }
+        is FarmTimer.Pair -> "Baby ${game.content.animal(game.state.pairs[timer.index].type).name.lowercase()}"
     }
 
     private fun iconOf(timer: FarmTimer): String = when (timer) {
         is FarmTimer.Plot -> "icon_${game.state.plots[timer.index].crop}"
         is FarmTimer.Animal -> "icon_${game.content.animal(game.state.animals[timer.index].type).product}"
         is FarmTimer.Workshop -> "icon_${activeRecipe(timer)}"
-        is FarmTimer.Area -> game.content.area(timer.id).workshop
+        is FarmTimer.Area -> game.content.area(timer.id).building
+        is FarmTimer.Pair -> game.content.animal(game.state.pairs[timer.index].type).let { "${it.id}_${it.breeds[0].id}" }
         is FarmTimer.Shelf -> "icon_${game.state.shelves[timer.index].item}"
     }
 

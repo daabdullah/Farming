@@ -14,18 +14,26 @@
     "onion": { "harvest": 2, "xp": 2 }
   },
   "animals": {
-    "chicken": { "xp": 1 }
+    "chicken": { "homes": ["coop", "hen_house"] },
+    "cow": { "homes": ["cow_shed"] },
+    "sheep": { "homes": ["sheep_shed"] },
+    "goat": { "homes": ["goat_house"] },
+    "horse": { "homes": ["stable"] },
+    "rabbit": { "homes": ["rabbit_hutch"] }
   },
   "workshops": ["feed_mill", "bakery"],
   "recipes": {
     "poultry_feed": { "xp": 1 },
+    "livestock_feed": { "xp": 2 },
+    "herd_feed": { "xp": 2 },
+    "rabbit_feed": { "xp": 2 },
     "bread": { "xp": 2 },
     "corn_muffin": { "xp": 3 }
   },
   "tools": ["plank", "nail", "brick"],
   "areas": {
     "mill_yard": {
-      "workshop": "feed_mill",
+      "building": "feed_mill",
       "repairs": "mill",
       "obstacles": [
         { "kind": "weeds", "gives": { "nail": 1 } },
@@ -34,13 +42,67 @@
       ]
     },
     "bakers_corner": {
-      "workshop": "bakery",
+      "building": "bakery",
       "repairs": "oven",
       "obstacles": [
         { "kind": "weeds", "gives": { "nail": 1 } },
         { "kind": "weeds" },
         { "kind": "small_tree", "gives": { "plank": 2 } },
         { "kind": "rock", "gives": { "nail": 1 } }
+      ]
+    },
+    "cow_meadow": {
+      "building": "cow_shed",
+      "repairs": "cow shed",
+      "obstacles": [
+        { "kind": "weeds", "gives": { "nail": 1 } },
+        { "kind": "weeds", "gives": { "nail": 1 } },
+        { "kind": "small_tree", "gives": { "plank": 1 } },
+        { "kind": "small_tree", "gives": { "plank": 2 } },
+        { "kind": "rock", "gives": { "brick": 1 } }
+      ]
+    },
+    "sheep_hill": {
+      "building": "sheep_shed",
+      "repairs": "sheep shed",
+      "obstacles": [
+        { "kind": "weeds", "gives": { "nail": 1 } },
+        { "kind": "weeds", "gives": { "nail": 2 } },
+        { "kind": "small_tree", "gives": { "plank": 2 } },
+        { "kind": "rock", "gives": { "brick": 1 } },
+        { "kind": "large_tree", "gives": { "plank": 3 } }
+      ]
+    },
+    "goat_rocks": {
+      "building": "goat_house",
+      "repairs": "goat house",
+      "obstacles": [
+        { "kind": "weeds", "gives": { "nail": 4 } },
+        { "kind": "small_tree", "gives": { "plank": 2 } },
+        { "kind": "rock", "gives": { "brick": 1 } },
+        { "kind": "rock", "gives": { "brick": 1 } },
+        { "kind": "large_tree", "gives": { "plank": 4 } }
+      ]
+    },
+    "horse_paddock": {
+      "building": "stable",
+      "repairs": "stable",
+      "obstacles": [
+        { "kind": "weeds", "gives": { "nail": 3 } },
+        { "kind": "weeds", "gives": { "nail": 3 } },
+        { "kind": "small_tree", "gives": { "plank": 3 } },
+        { "kind": "rock", "gives": { "brick": 3 } },
+        { "kind": "large_tree", "gives": { "plank": 5 } }
+      ]
+    },
+    "rabbit_dell": {
+      "building": "rabbit_hutch",
+      "repairs": "rabbit hutch",
+      "obstacles": [
+        { "kind": "weeds", "gives": { "nail": 8 } },
+        { "kind": "rock", "gives": { "brick": 4 } },
+        { "kind": "large_tree", "gives": { "plank": 5 } },
+        { "kind": "large_tree", "gives": { "plank": 6 } }
       ]
     }
   },
@@ -61,7 +123,28 @@
     "poultry_feed": "Poultry feed",
     "bread": "Bread",
     "corn_muffin": "Corn muffin",
+    "milk": "Milk",
+    "wool": "Wool",
+    "goat_milk": "Goat milk",
+    "horsehair": "Horsehair",
+    "angora_wool": "Angora wool",
+    "livestock_feed": "Livestock feed",
+    "herd_feed": "Herd feed",
+    "rabbit_feed": "Rabbit feed",
     "chicken": "Chicken",
+    "cow": "Cow",
+    "sheep": "Sheep",
+    "goat": "Goat",
+    "horse": "Horse",
+    "rabbit": "Rabbit",
+    "coop": "Coop",
+    "hen_house": "Hen House",
+    "cow_shed": "Cow Shed",
+    "sheep_shed": "Sheep Shed",
+    "goat_house": "Goat House",
+    "stable": "Stable",
+    "rabbit_hutch": "Rabbit Hutch",
+    "breeding_barn": "Breeding Barn",
     "feed_mill": "Feed Mill",
     "bakery": "Bakery",
     "plank": "Plank",
@@ -73,10 +156,6 @@
     "startGems": 10,
     "startItems": { "wheat": 12, "poultry_feed": 10 },
     "startAnimals": [
-      { "type": "chicken", "breed": "leghorn" },
-      { "type": "chicken", "breed": "rhode_island_red" },
-      { "type": "chicken", "breed": "leghorn" },
-      { "type": "chicken", "breed": "rhode_island_red" },
       { "type": "chicken", "breed": "leghorn" },
       { "type": "chicken", "breed": "rhode_island_red" }
     ],
@@ -131,5 +210,29 @@
     "low": { "percent": 80, "minutes": 5 },
     "normal": { "percent": 100, "minutes": 30 },
     "high": { "percent": 120, "minutes": 120 }
+  },
+  "livestock": {
+    "homeStart": 4,
+    "homeStep": 2,
+    "levelsPerStep": 5,
+    "homeMost": 12,
+    "dearerPercent": 10,
+    "secondBreedAfter": 3,
+    "doublePercent": { "COMMON": 0, "UNCOMMON": 10, "RARE": 25, "EPIC": 50 },
+    "valuePerXp": 10,
+    "petXp": 1,
+    "discoveryXp": { "COMMON": 20, "UNCOMMON": 50, "RARE": 150, "EPIC": 400 },
+    "collectionGems": { "3": 5, "6": 20 },
+    "babyMeals": 3,
+    "babyMealMinutes": 60
+  },
+  "breeding": {
+    "building": "breeding_barn",
+    "coinsPerLevelToBuild": 50,
+    "coinsPerAnimalLevel": 10,
+    "tierPercent": [70, 25, 5],
+    "sureAfter": 8,
+    "hours": { "COMMON": 1, "UNCOMMON": 4, "RARE": 12, "EPIC": 24 },
+    "pairs": { "8": 1, "20": 2, "40": 3 }
   }
 }

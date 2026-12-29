@@ -28,6 +28,28 @@ class OldSavesTest {
         assertEquals(50, game.storage.capacity(Room.BARN))
     }
 
+    /** Saved at level 9 by the version before cows. Its six chickens are more than a home holds today. */
+    @Test
+    fun aFarmFromBeforeTheCowsKeepsEverything() {
+        val farm = TestFarm(state = GameState.fromJson(readTestFile("old_saves/version_2.json"), loadTestContent()))
+        assertEquals(GameState.VERSION, farm.state.version)
+        assertEquals(6, farm.game.livestock.atHome("chicken"))
+        assertTrue(!farm.game.livestock.hasRoom("sheep") || !farm.game.livestock.isOpen("sheep"))
+        assertEquals(setOf("leghorn", "rhode_island_red"), farm.state.found.getValue("chicken"))
+        assertEquals(AreaStep.FOR_SALE, farm.game.land.step("cow_meadow"))
+        assertEquals(AreaStep.LOCKED, farm.game.land.step("sheep_hill"))
+        assertEquals(1234 to 31, farm.state.coins to farm.state.gems)
+        assertEquals(3, farm.game.count("egg"))
+        farm.wait(DAY)
+        assertEquals(1, farm.game.livestock.collect(1))
+        assertEquals(listOf(5, 8, 9), farm.game.quests.open().filter { it in listOf(5, 8, 9) })
+    }
+
+    @Test
+    fun landThatCameLaterIsNotGivenAwayToOldFarms() {
+        assertEquals(setOf("mill_yard", "bakers_corner"), state.areas.keys)
+    }
+
     @Test
     fun everythingIsTheSameAfterSavingAndLoading() {
         farm.reach(6)

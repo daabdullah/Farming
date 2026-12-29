@@ -7,6 +7,8 @@ import kotlin.test.assertTrue
 
 /** Checks the picture lists made by tools/generate_farm_art.py. */
 class FarmPicturesTest {
+    private val standIns = StandIn.load(::readTestFile)
+
     private val folder = File("../android/src/main/assets/farm")
     private val lists = listOf("farm_1x.atlas", "farm_1.5x.atlas").map { File(folder, it).readLines() }
 
@@ -32,12 +34,16 @@ class FarmPicturesTest {
         for (lines in lists) {
             val anchors = anchors(lines)
             for (id in map.buildings.map { it.id } + map.decorations.map { it.id } + map.areas.values.flatten().map { it.id }) {
-                assertTrue(anchors.getValue(id).all { it.toFloat() > 0f }, id)
+                assertTrue(anchors.getValue(if (id in anchors) id else standIns.getValue(id).picture).all { it.toFloat() > 0f }, id)
             }
             for (crop in content.crops.keys) {
                 assertTrue(anchors.keys.containsAll(listOf("${crop}_mid", "${crop}_ripe", "icon_$crop")), crop)
             }
-            for (item in content.items.keys) assertTrue("icon_$item" in anchors, item)
+            for (item in content.items.keys) assertTrue("icon_$item" in anchors || standIns["icon_$item"]?.picture in anchors, item)
+            for (animal in content.animals.values) for (breed in animal.breeds) {
+                val name = "${animal.id}_${breed.id}"
+                assertTrue(name in anchors || standIns[name]?.picture in anchors, name)
+            }
         }
     }
 }

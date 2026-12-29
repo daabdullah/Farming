@@ -72,6 +72,46 @@ data class OrderRules(
     data class Types(val fromLevel: Int, val least: Int, val most: Int)
 }
 
+/** Homes, prices and rewards of the animals. */
+@Serializable
+data class LivestockRules(
+    val homeStart: Int,
+    val homeStep: Int,
+    val levelsPerStep: Int,
+    val homeMost: Int,
+    /** Each animal that was bought makes the next one of its type this much dearer. */
+    val dearerPercent: Int,
+    /** The second common breed is sold this many levels after the first. */
+    val secondBreedAfter: Int,
+    val doublePercent: Map<Rarity, Int>,
+    /** Collecting gives one XP for this much value. */
+    val valuePerXp: Int,
+    val petXp: Int,
+    val discoveryXp: Map<Rarity, Int>,
+    /** Gems for finding this many breeds of one type. */
+    val collectionGems: Map<Int, Int>,
+    val babyMeals: Int,
+    val babyMealMinutes: Int,
+)
+
+@Serializable
+data class BreedingRules(
+    /** The building where the pairs live. */
+    val building: String,
+    val coinsPerLevelToBuild: Int,
+    val coinsPerAnimalLevel: Int,
+    /** Chance for the breed of a parent, one tier up, two tiers up and so on. */
+    val tierPercent: List<Int>,
+    /** After this many tries without an upgrade the next one is sure. */
+    val sureAfter: Int,
+    val hours: Map<Rarity, Int>,
+    /** How many pairs at once from each level on. */
+    val pairs: Map<Int, Int>,
+) {
+    val fromLevel: Int get() = pairs.keys.min()
+    val buildCost: Int get() = coinsPerLevelToBuild * fromLevel
+}
+
 enum class Price { LOW, NORMAL, HIGH }
 
 @Serializable

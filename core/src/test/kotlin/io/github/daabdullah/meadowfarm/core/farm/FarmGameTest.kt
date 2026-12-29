@@ -108,8 +108,8 @@ class FarmGameTest {
     @Test
     fun theMarketHidesLockedCropsUnlessThePlayerHasSome() {
         val shown = game.marketItems().map { it.id }
-        assertTrue("wheat" in shown && "egg" in shown && "bread" in shown)
-        assertFalse("tomato" in shown)
+        assertTrue("wheat" in shown && "egg" in shown)
+        assertFalse("tomato" in shown || "bread" in shown || "milk" in shown)
         give("tomato", 1)
         assertTrue("tomato" in game.marketItems().map { it.id })
     }
@@ -154,24 +154,24 @@ class FarmGameTest {
 
     @Test
     fun chickenEatsLaysAndWaitsForever() {
-        assertFalse(game.collect(0))
-        assertTrue(game.feed(0))
-        assertFalse(game.feed(0))
+        assertEquals(0, game.livestock.collect(0))
+        assertTrue(game.livestock.feed(0))
+        assertFalse(game.livestock.feed(0))
         assertEquals(9, game.count("poultry_feed"))
         wait(20 * MINUTE - 1)
-        assertFalse(game.collect(0))
+        assertEquals(0, game.livestock.collect(0))
         wait(1)
-        assertEquals(AnimalStatus.READY, game.animalStatus(0))
+        assertEquals(AnimalStatus.READY, game.livestock.status(0))
         wait(100L * 24 * 60 * MINUTE)
-        assertTrue(game.collect(0))
+        assertEquals(1, game.livestock.collect(0))
         assertEquals(1, game.count("egg"))
-        assertEquals(AnimalStatus.HUNGRY, game.animalStatus(0))
+        assertEquals(AnimalStatus.HUNGRY, game.livestock.status(0))
     }
 
     @Test
     fun cannotFeedWithoutFeed() {
         state.items["poultry_feed"] = 0
-        assertFalse(game.feed(0))
+        assertFalse(game.livestock.feed(0))
         assertEquals(0, game.count("poultry_feed"))
     }
 
@@ -276,7 +276,7 @@ class FarmGameTest {
         openWorkshops()
         give("wheat", 6)
         plantAndWater(0, "corn")
-        game.feed(0)
+        game.livestock.feed(0)
         game.craft("bread")
         game.craft("bread")
         assertTrue(game.finishNow(FarmTimer.Plot(0)))
@@ -284,7 +284,7 @@ class FarmGameTest {
         assertTrue(game.finishNow(FarmTimer.Workshop("bakery")))
         assertEquals(7, state.gems)
         assertEquals(PlotStatus.READY, game.plotStatus(0))
-        assertEquals(AnimalStatus.READY, game.animalStatus(0))
+        assertEquals(AnimalStatus.READY, game.livestock.status(0))
         assertEquals(1, game.jobs("bakery").count { game.isDone(it) })
         assertEquals(15 * MINUTE, game.millisLeft(FarmTimer.Workshop("bakery")))
     }
@@ -320,9 +320,9 @@ class FarmGameTest {
         assertTrue(rewards.values.all { it == 2 || it == 10 })
         state.level = 9
         state.xp = content.xpForNextLevel(9) - 1
-        game.feed(0)
+        game.livestock.feed(0)
         wait(20 * MINUTE)
-        game.collect(0)
+        game.livestock.collect(0)
         assertEquals(10, state.level)
         assertEquals(20, state.gems)
     }
@@ -331,9 +331,9 @@ class FarmGameTest {
     fun levelStopsAtTheMaximum() {
         state.level = 60
         state.xp = 1_000_000
-        game.feed(0)
+        game.livestock.feed(0)
         wait(20 * MINUTE)
-        game.collect(0)
+        game.livestock.collect(0)
         assertEquals(60, state.level)
         assertEquals(10, state.gems)
     }
@@ -343,7 +343,7 @@ class FarmGameTest {
     @Test
     fun timersContinueWhileTheAppIsClosed() {
         plantAndWater(0, "wheat")
-        game.feed(0)
+        game.livestock.feed(0)
         val saved = state.toJson()
         val later = FarmGame(content, GameState.fromJson(saved, content))
         assertEquals(0L, later.tick(START + 5 * MINUTE))
@@ -389,7 +389,7 @@ class FarmGameTest {
     @Test
     fun impossibleSavesAreRejected() {
         val text = state.toJson()
-        for ((good, bad) in listOf("\"coins\":200" to "\"coins\":-1", "\"gems\":10" to "\"gems\":-1", "leghorn\"" to "leghorn", "poultry_feed\":10" to "gold\":10", "\"version\":2" to "\"version\":3")) {
+        for ((good, bad) in listOf("\"coins\":200" to "\"coins\":-1", "\"gems\":10" to "\"gems\":-1", "leghorn\"" to "leghorn", "poultry_feed\":10" to "gold\":10", "\"version\":3" to "\"version\":4")) {
             assertTrue(text.contains(good), good)
             assertFailsWith<IllegalArgumentException>(bad) { GameState.fromJson(text.replaceFirst(good, bad), content) }
         }

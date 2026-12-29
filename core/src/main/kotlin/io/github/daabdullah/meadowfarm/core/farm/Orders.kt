@@ -69,6 +69,7 @@ class Orders internal constructor(
                 if (open && ids.containsAll(recipe.ingredients.keys)) ids += recipe.id
             }
             for (animal in state.animals) {
+                if (animal.resting || animal.meals != null) continue
                 val type = content.animal(animal.type)
                 if (type.feed in ids) ids += type.product
             }

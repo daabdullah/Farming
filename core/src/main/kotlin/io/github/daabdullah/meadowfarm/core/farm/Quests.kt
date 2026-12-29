@@ -1,6 +1,6 @@
 package io.github.daabdullah.meadowfarm.core.farm
 
-enum class TaskKind { HARVEST, PLANT, COLLECT, MAKE, OPEN, REPAIR, WELCOME, ORDER, SELL }
+enum class TaskKind { HARVEST, PLANT, COLLECT, MAKE, BUY, BUILD, BREED, OPEN, REPAIR, WELCOME, ORDER, SELL }
 
 /** One task of a main quest. [target] is an item, area or name, or empty. [batches] counts crafts instead of pieces. */
 data class Task(val kind: TaskKind, val target: String, val amount: Int, val text: String, val batches: Boolean = false)
@@ -17,6 +17,7 @@ internal class TaskParser(
     private val recipes: List<Recipe>,
     private val areas: List<Area>,
     private val farmhands: List<Farmhand>,
+    private val breedingBarn: String,
     private val name: (String) -> String,
 ) {
     fun quest(level: Int, texts: List<String>): Quest? {
@@ -35,11 +36,13 @@ internal class TaskParser(
     }
 
     private fun target(kind: TaskKind, words: String): String? {
-        fun find(ids: List<String>) = ids.firstOrNull { words == name(it).lowercase() || words == name(it).lowercase() + "s" }
+        fun find(ids: List<String>) = ids.firstOrNull { words.lowercase() == name(it).lowercase() || words == name(it).lowercase() + "s" }
         return when (kind) {
             TaskKind.HARVEST, TaskKind.PLANT -> find(crops.map { it.id })
             TaskKind.COLLECT -> find(animals.map { it.product })
             TaskKind.MAKE -> find(recipes.map { it.id })
+            TaskKind.BUY, TaskKind.BREED -> find(animals.map { it.id })
+            TaskKind.BUILD -> find(listOf(breedingBarn))
             TaskKind.OPEN -> areas.firstOrNull { it.name == words }?.id
             TaskKind.REPAIR -> areas.firstOrNull { it.repairs == words }?.id
             TaskKind.WELCOME -> farmhands.firstOrNull { it.name == words }?.name
@@ -54,6 +57,9 @@ internal class TaskParser(
             Regex("plant (\\d+) (.+)") to TaskKind.PLANT,
             Regex("collect (\\d+) (.+)") to TaskKind.COLLECT,
             Regex("(?:make|bake) (\\d+) (?:batch(?:es)? of )?(.+)") to TaskKind.MAKE,
+            Regex("buy (?:a |(\\d+) )(.+)") to TaskKind.BUY,
+            Regex("()build the (.+)") to TaskKind.BUILD,
+            Regex("breed (\\d+) (.+)") to TaskKind.BREED,
             Regex("()open (.+)") to TaskKind.OPEN,
             Regex("()repair the (.+)") to TaskKind.REPAIR,
             Regex("()welcome (.+) home") to TaskKind.WELCOME,
@@ -89,6 +95,7 @@ class Quests internal constructor(
             // It does not matter when these were done.
             TaskKind.OPEN -> if (task.target in state.areas) 1 else 0
             TaskKind.REPAIR -> if (land.step(task.target) >= AreaStep.REPAIRED) 1 else 0
+            TaskKind.BUILD -> if (state.breedingBarn) 1 else 0
             TaskKind.WELCOME -> if (farmhands.isHome(task.target)) 1 else 0
             else -> state.quests.getValue(level).counts[taskIndex]
         }

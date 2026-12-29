@@ -373,6 +373,55 @@ def figures(result, scale):
         cutout(result, scale, f"fig_{name}", name, size, (pivot[0] - x, pivot[1] - y))
 
 
+def stand_ins():
+    """The pictures that are still missing, and what is shown instead."""
+    return json.loads((ASSETS / "content/stand_ins.json").read_text(encoding="utf-8"))
+
+
+def portrait(scale, figure):
+    """A standing bird put together from its parts, for the menus."""
+    spec = json.loads((ASSETS / "content/figures.json").read_text(encoding="utf-8"))[figure]
+    look, k = spec["views"]["front"], 2.0
+    size, ground = 1100, (550, 960)
+    page = Image.new("RGBA", (size, size))
+    body = look["parts"]["body"]
+    legs = {"thigh": "body", "shin": "thigh", "foot": "shin"}
+    places = {}
+
+    def place(part):
+        """Where the pivot of a part is, in sheet pixels of the body's size, from the pivot of the body."""
+        if part == "body":
+            return 0.0, 0.0
+        kind, _, side = part.partition("_")
+        if kind in ("shin", "foot"):
+            above = look["parts"][f"{legs[kind]}_{side}"]
+            x, y = place(f"{legs[kind]}_{side}")
+            return x + above["end"][0] - above["pivot"][0], y + above["end"][1] - above["pivot"][1]
+        joint = look["joints"][{"head": "neck", "wing": "wing", "thigh": f"hip_{side}"}[kind]]
+        return joint[0] - body["pivot"][0], joint[1] - body["pivot"][1]
+
+    for part in look["order"]:
+        places[part] = place(part)
+    foot = look["parts"]["foot_rear"]
+    floor = places["foot_rear"][1] + foot["sole"] - foot["pivot"][1]
+    for part in look["order"]:
+        picture = look["parts"][part]
+        view, name = picture.get("from", f"front/{part}").split("/")
+        source = spec["views"][view]["parts"][name]
+        x0, y0 = SHEETS[source["sheet"]][name][:2]
+        zoom = picture.get("zoom", 1)
+        image = Image.open(PARTS / "figures" / f"{source['sheet']}_{name}.png").convert("RGBA")
+        image = image.resize((round(image.width * zoom), round(image.height * zoom)), Image.Resampling.LANCZOS)
+        layer = Image.new("RGBA", page.size)
+        x, y = places[part]
+        layer.paste(image, (round(ground[0] + x - (picture["pivot"][0] - x0) * zoom), round(ground[1] + y - floor - (picture["pivot"][1] - y0) * zoom)))
+        page = Image.alpha_composite(page, layer)
+    x0, y0, x1, y1 = page.getbbox()
+    k = spec["scale"] * scale * k
+    small = page.crop((x0, y0, x1, y1)).convert("RGBa").resize((round((x1 - x0) * k), round((y1 - y0) * k)), Image.Resampling.LANCZOS)
+    return Image.frombytes("RGBA", small.size, small.tobytes()), ((ground[0] - x0) * k / scale, (y1 - ground[1]) * k / scale)
+
+
 def puff(scale, size, blobs, color, strength):
     """A soft cloud made of round blobs."""
     n = round(size * scale)
@@ -491,9 +540,16 @@ def images(scale):
 
     for name in ("feed_mill", "bakery", "barn", "market", "coop", "hen_house", "trough", "hay_pile", "tractor", "truck",
                  "tree", "tree_b", "tree_c", "bush", "bush_pink", "bush_white", "sunflowers", "fence_x", "fence_y",
+                 "cow_shed", "sheep_shed", "breeding_barn", "cow_holstein", "cow_jersey", "sheep_merino", "sheep_suffolk",
                  "order_board", "mailbox", "banyan_tree", "weeds", "boulder",
                  "wheat_young", "wheat_mid", "wheat_ripe", "corn_young", "corn_mid", "corn_ripe"):
         alone(build, name, None)
+    # New pictures of animals and homes are used as soon as they are in tools/parts.
+    for name in stand_ins():
+        if not name.startswith("icon_") and (PARTS / f"{name}.png").exists():
+            alone(build, name, None)
+    for breed in ("leghorn", "rhode_island_red"):
+        result[f"chicken_{breed}"] = portrait(scale, breed)
     for crop in NEW_CROPS:
         alone(build, f"{crop}_mid", None)
         alone(build, f"{crop}_ripe", None)
@@ -509,7 +565,8 @@ def images(scale):
     grow("tuft", tuft, 18, 18, 20, 4, 4)
 
     for name in ("wheat", "corn", "egg", "poultry_feed", "bread", "corn_muffin", "coin", "gem", "plow", "water", "harvest", "lock", "storage", "drop",
-                 "plank", "nail", "brick", "hammer", "trophy", "letter", "truck_order", "lantern", *NEW_CROPS):
+                 "plank", "nail", "brick", "hammer", "trophy", "letter", "truck_order", "lantern", "milk", "wool", "livestock_feed", "herd_feed", "rabbit_feed", *NEW_CROPS,
+                 *(name[5:] for name in stand_ins() if name.startswith("icon_") and (PARTS / f"{name}.png").exists())):
         picture(result, scale, f"icon_{name}", f"icon_{name}", .92)
     stone = Image.open(PARTS / "icon_rock.png")
     picture(result, scale, "rock", "icon_rock", .5)
@@ -597,7 +654,13 @@ def contact_shadows(farm, drawn, at, size, k):
     """Soft shade where things touch the ground. The sun is at the top left."""
     layer = Image.new("L", size)
     d = ImageDraw.Draw(layer)
-    things = [(q["id"], q["x"], q["y"], q.get("size", 1)) for q in farm["buildings"] + farm["decorations"]]
+    borrowed = stand_ins()
+    things = []
+    for q in farm["buildings"] + farm["decorations"]:
+        name, grow = q["id"], q.get("size", 1)
+        if name not in drawn:
+            name, grow = borrowed[name]["picture"], grow * borrowed[name]["size"]
+        things.append((name, q["x"], q["y"], grow))
     for x0, y0, x1, y1 in farm["fences"]:
         things += [("fence_x", x0 + n + .5, y, 1) for n in range(round(x1 - x0)) for y in (y0, y1)]
         things += [("fence_y", x, y0 + n + .5, 1) for n in range(round(y1 - y0)) for x in (x0, x1)]
@@ -619,20 +682,22 @@ def contact_shadows(farm, drawn, at, size, k):
 
 
 def write_ground(drawn):
-    """The whole ground as one picture of 2560 x 1280 units, put together from the owner's grass and path."""
+    """The whole ground, put together from the owner's grass and path and cut into tiles of 1280 x 640 units."""
     farm = json.loads((ASSETS / "content/map.json").read_text(encoding="utf-8"))
-    big, k = (4096, 2048), 1.6
+    wide, high = farm["size"]
+    k = 1.6
+    big = (round(wide * k), round(high * k))
     center = P(*farm["center"])
 
     def at(gx, gy):
         x, y = P(gx, gy)
-        return ((x - center[0] + 1280) * k, (y - center[1] + 640) * k)
+        return ((x - center[0] + wide / 2) * k, (y - center[1] + high / 2) * k)
 
     def cloudy(cell, seed):
         return np.asarray(noise(big, cell * k, seed, 0, 255), np.float32) / 255
 
     ys, xs = np.mgrid[0:big[1], 0:big[0]].astype(np.float32) / k
-    wx, wy = xs - 1280 + center[0], ys - 640 + center[1]
+    wx, wy = xs - wide / 2 + center[0], ys - high / 2 + center[1]
     gx, gy = wx / 128 + wy / 64, wy / 64 - wx / 128
 
     # Roads bend a little instead of being ruled lines.
@@ -702,9 +767,14 @@ def write_ground(drawn):
     shade = contact_shadows(farm, drawn, at, big, k)[..., None]
     ground = ground * (1 - shade) + ground * np.array([.32, .36, .46], np.float32) * shade
     page = Image.fromarray(np.clip(ground, 0, 255).astype(np.uint8), "RGB")
-    for label, size, quality in (("1x", (2048, 1024), 90), ("1.5x", (4096, 2048), 86)):
-        page.resize(size, Image.Resampling.LANCZOS).save(OUT / f"ground_{label}.jpg", quality=quality)
-    print("ground: 2048x1024 and 4096x2048")
+    for label, tile, quality in (("1x", (1024, 512), 90), ("1.5x", (2048, 1024), 86)):
+        columns, rows = wide // 1280, high // 640
+        whole = page.resize((tile[0] * columns, tile[1] * rows), Image.Resampling.LANCZOS)
+        for row in range(rows):
+            for column in range(columns):
+                x, y = column * tile[0], row * tile[1]
+                whole.crop((x, y, x + tile[0], y + tile[1])).save(OUT / f"ground_{label}_{column}_{row}.jpg", quality=quality)
+    print(f"ground: {columns} x {rows} tiles")
 
 
 def write_font(name, size, weight, outline):

@@ -47,10 +47,10 @@ class StorageTest {
     fun aFullBarnLeavesTheEggWithTheChicken() {
         state.animals[0].fedAt = START - DAY
         fill(Room.BARN)
-        assertFalse(game.collect(0))
-        assertEquals(AnimalStatus.READY, game.animalStatus(0))
+        assertEquals(0, game.livestock.collect(0))
+        assertEquals(AnimalStatus.READY, game.livestock.status(0))
         state.items["poultry_feed"] = 0
-        assertTrue(game.collect(0))
+        assertEquals(1, game.livestock.collect(0))
     }
 
     @Test

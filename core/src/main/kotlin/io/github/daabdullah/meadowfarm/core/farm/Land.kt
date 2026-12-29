@@ -82,9 +82,9 @@ class Land internal constructor(
         return true
     }
 
-    /** The first product of its workshop completes an area. */
-    internal fun madeSomething(workshopId: String) {
-        val area = content.areaOf(workshopId) ?: return
+    /** The first product of its workshop or animals completes an area. */
+    internal fun madeSomething(buildingId: String) {
+        val area = content.areaOf(buildingId) ?: return
         val saved = state.areas[area.id] ?: return
         if (saved.step != AreaStep.REPAIRED) return
         saved.step = AreaStep.COMPLETE

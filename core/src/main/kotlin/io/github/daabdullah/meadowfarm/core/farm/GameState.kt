@@ -20,7 +20,7 @@ class GameState(
     var xp: Int = 0,
     val items: MutableMap<String, Int>,
     val plots: MutableList<Plot>,
-    val animals: List<Animal>,
+    val animals: MutableList<Animal>,
     val workshops: MutableMap<String, MutableList<Job>>,
     /** Rewards that did not fit into storage. */
     val mailbox: MutableMap<String, Int> = LinkedHashMap(),
@@ -38,12 +38,35 @@ class GameState(
     val quests: MutableMap<Int, QuestProgress> = LinkedHashMap(),
     /** How many farmhands are home. They come strictly in order. */
     var farmhands: Int = 0,
+    /** How many animals of each type were bought. It sets the price of the next one. */
+    val bought: MutableMap<String, Int> = LinkedHashMap(),
+    /** The breeds in the collection book, by animal type. */
+    val found: MutableMap<String, MutableSet<String>> = LinkedHashMap(),
+    var breedingBarn: Boolean = false,
+    val pairs: MutableList<Pair> = ArrayList(),
+    /** Breedings in a row without an upgrade, by animal type. */
+    val missedUpgrades: MutableMap<String, Int> = LinkedHashMap(),
 ) {
     @Serializable
     class Plot(var plowed: Boolean = false, var crop: String? = null, var wateredAt: Long? = null)
 
+    /**
+     * A baby has eaten [meals] times; grown animals have none. A [resting] animal is in the storage pasture.
+     * [petDay] is the last day on which it was petted.
+     */
     @Serializable
-    class Animal(val type: String, val breed: String, var fedAt: Long? = null)
+    class Animal(
+        val type: String,
+        val breed: String,
+        var fedAt: Long? = null,
+        var meals: Int? = null,
+        var resting: Boolean = false,
+        var petDay: Long = -1,
+    )
+
+    /** Two parents in the Breeding Barn. The [breed] of the baby is already decided. */
+    @Serializable
+    class Pair(val type: String, val breed: String, var since: Long)
 
     /** A waiting job has a start time in the future. */
     @Serializable
@@ -101,7 +124,14 @@ class GameState(
         }
         require(farmhands in 0..content.farmhands.size) { "Bad number of farmhands" }
         plots.forEach { plot -> plot.crop?.let { content.crop(it) } }
-        animals.forEach { content.animal(it.type) }
+        for (animal in animals) {
+            content.animal(animal.type).breed(animal.breed)
+            require((animal.meals ?: 0) in 0 until content.livestock.babyMeals) { "Bad meals of a baby" }
+        }
+        found.forEach { (type, breeds) -> breeds.forEach { content.animal(type).breed(it) } }
+        pairs.forEach { content.animal(it.type).breed(it.breed) }
+        require((bought.values + missedUpgrades.values).all { it >= 0 }) { "Negative animals" }
+        (bought.keys + missedUpgrades.keys).forEach { content.animal(it) }
         require(workshops.keys == content.workshops.keys) { "Workshops do not match" }
         workshops.values.flatten().forEach { content.recipe(it.recipe) }
     }
@@ -110,15 +140,20 @@ class GameState(
     private fun upgrade(content: GameContent) {
         if (version == 1) {
             // Workshops used to open with the level alone, so their land is already there.
-            for (area in content.areas.values) if (area.level <= level) areas[area.id] = Area(AreaStep.COMPLETE)
+            for (id in listOf("mill_yard", "bakers_corner")) if (content.area(id).level <= level) areas[id] = Area(AreaStep.COMPLETE)
             version = 2
+        }
+        if (version == 2) {
+            // The collection book starts with the animals that are already there.
+            for (animal in animals) found.getOrPut(animal.type) { LinkedHashSet() } += animal.breed
+            version = 3
         }
         // Workshops added by an update
         for (id in content.workshops.keys) workshops.getOrPut(id) { mutableListOf() }
     }
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
 
         fun new(content: GameContent, phoneMillis: Long): GameState {
             val economy = content.economy
@@ -130,7 +165,8 @@ class GameState(
                 gems = economy.startGems,
                 items = economy.startItems.toMutableMap(),
                 plots = MutableList(economy.startPlots) { Plot() },
-                animals = economy.startAnimals.map { Animal(it.type, it.breed) },
+                animals = economy.startAnimals.mapTo(ArrayList()) { Animal(it.type, it.breed) },
+                found = economy.startAnimals.groupBy({ it.type }, { it.breed }).mapValuesTo(LinkedHashMap()) { it.value.toMutableSet() },
                 workshops = content.workshops.keys.associateWithTo(LinkedHashMap()) { mutableListOf() },
             )
         }

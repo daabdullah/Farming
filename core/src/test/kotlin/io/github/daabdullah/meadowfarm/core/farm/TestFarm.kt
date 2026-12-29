@@ -1,6 +1,7 @@
 package io.github.daabdullah.meadowfarm.core.farm
 
 import kotlin.random.Random
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 const val START = 1_800_000_000_000L
@@ -33,9 +34,9 @@ class TestFarm(val content: GameContent = loadTestContent(), state: GameState = 
         state.items.clear()
         state.items["poultry_feed"] = 1
         state.animals[0].fedAt = null
-        assertTrue(game.feed(0))
+        assertTrue(game.livestock.feed(0))
         state.animals[0].fedAt = state.farmMillis - DAY
-        assertTrue(game.collect(0))
+        assertEquals(1, game.livestock.collect(0))
         state.items.clear()
         state.items.putAll(items)
         state.mailbox.clear()
