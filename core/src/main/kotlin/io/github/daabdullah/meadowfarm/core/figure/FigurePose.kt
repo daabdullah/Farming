@@ -9,7 +9,7 @@ import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-enum class Action { NONE, CARRY, WATER, PICK, PECK, FLAP }
+enum class Action { NONE, CARRY, WATER, PICK, WAVE, PECK, FLAP }
 
 /**
  * Works out where each part of a figure goes. The origin is the ground point below the body, x goes right and y up.
@@ -85,7 +85,7 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View) {
         val breath = sin(seconds * 2.1f) * (1f - pace)
         var lean = 0.045f * pace
         when (action) {
-            Action.PICK -> lean += amount * (0.62f + 0.16f * sin(seconds * 3.4f))
+            Action.PICK -> lean += amount * (0.72f + 0.20f * sin(seconds * 3.4f))
             Action.WATER -> lean += amount * 0.10f
             Action.PECK -> lean += amount * (0.82f + 0.08f * sin(seconds * 11f))
             else -> Unit
@@ -95,7 +95,7 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View) {
         val nominal = standing - spec.bounce * pace * (1f + cos(turn * 2f))
         bodyY = minOf(nominal, highest(0, phase, pace, dirX, dirY), highest(1, (phase + 0.5f) % 1f, pace, dirX, dirY))
         // Birds rock a little from side to side.
-        if (spec.bird) lean += 0.045f * pace * sin(turn)
+        if (spec.bird) lean += 0.09f * pace * sin(turn) else lean += 0.05f * pace * sin(turn)
         leanSin = sin(lean)
         leanCos = cos(lean)
         place(Part.BODY, bodyX, bodyY + 0.25f * breath, lean)
@@ -152,10 +152,10 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View) {
         if (phase < spec.stance) 0f else sin((phase - spec.stance) / (1f - spec.stance) * PI.toFloat())
 
     private fun personTop(turn: Float, pace: Float, action: Action, amount: Float, seconds: Float, lean: Float, breath: Float) {
-        val swing = 0.30f * pace * cos(turn)
+        val swing = 0.42f * pace * cos(turn)
         // The arms swing against the legs. Angles are measured from straight down, forwards is positive.
         var rearArm = 0.10f - swing + 0.02f * breath
-        var rearHand = rearArm + 0.18f + 0.22f * pace
+        var rearHand = rearArm + 0.12f + 0.16f * pace
         var frontArm = -0.10f + swing + 0.02f * breath
         var frontHand = frontArm + 0.18f + 0.22f * pace
         when (action) {
@@ -170,19 +170,25 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View) {
                 rearArm = mix(rearArm, 0.30f + move, amount)
                 rearHand = mix(rearHand, 0.75f + move, amount)
             }
+            Action.WAVE -> {
+                rearArm = mix(rearArm, 2.05f, amount)
+                rearHand = mix(rearHand, 2.75f + 0.45f * sin(seconds * 9f), amount)
+                frontArm = mix(frontArm, 0.05f, amount)
+                frontHand = mix(frontHand, 0.55f, amount)
+            }
             Action.PICK -> {
                 val reach = sin(seconds * 3.4f)
-                frontArm = mix(frontArm, 0.62f + 0.22f * reach, amount)
-                frontHand = mix(frontHand, 0.80f + 0.30f * reach, amount)
-                rearArm = mix(rearArm, 0.62f - 0.22f * reach, amount)
-                rearHand = mix(rearHand, 0.80f - 0.30f * reach, amount)
+                frontArm = mix(frontArm, 0.40f + 0.35f * reach, amount)
+                frontHand = mix(frontHand, 0.55f + 0.45f * reach, amount)
+                rearArm = mix(rearArm, 0.40f - 0.35f * reach, amount)
+                rearHand = mix(rearHand, 0.55f - 0.45f * reach, amount)
             }
             else -> Unit
         }
         arm(0, rearArm, rearHand)
         arm(1, frontArm, frontHand)
         // The head stays nearly level, and looks around when there is nothing to do.
-        val look = 0.05f * sin(seconds * 0.9f) * (1f - pace)
+        val look = 0.08f * sin(seconds * 1.3f) * (1f - pace) + 0.04f * pace * sin(turn * 2f)
         place(Part.HEAD, onBodyX(neckX, neckY), onBodyY(neckX, neckY) + 0.4f * breath, lean * 0.55f + look)
     }
 
@@ -250,6 +256,6 @@ class FigurePose(private val spec: FigureSpec, view: FigureSpec.View) {
         const val TAU = (2.0 * PI).toFloat()
         const val DOWN = (-PI / 2.0).toFloat()
         const val DEGREES = (180.0 / PI).toFloat()
-        const val HEAD_BOB = 0.2f
+        const val HEAD_BOB = 0.3f
     }
 }

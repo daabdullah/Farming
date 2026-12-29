@@ -40,7 +40,7 @@ class FarmView(
         private val size = place.size
         private val sway = SWAY[place.id.substringBefore('_')] ?: 0f
         override fun draw(batch: Batch) {
-            if (sway == 0f) image.draw(batch, x, y, size) else image.drawLeaning(batch, x, y, sway * wind(x, y), size)
+            if (sway == 0f) image.draw(batch, x, y, size) else image.drawBending(batch, x, y, sway * gust(x, y), sway * 0.32f, seconds * 2.4f + x * 0.05f, size)
         }
     }
 
@@ -75,7 +75,7 @@ class FarmView(
                 growth >= 0.35f -> 0.86f + 0.14f * (growth - 0.35f) / 0.65f
                 else -> 0.9f + 0.1f * growth / 0.35f
             }
-            image.drawLeaning(batch, x, y, (if (growth < 0.35f) 0.8f else 3.2f) * wind(x, y), size)
+            (if (growth < 0.35f) 1.6f else 7f).let { image.drawBending(batch, x, y, it * gust(x, y), it * 0.25f, seconds * 3f + x * 0.05f, size) }
         }
 
         override fun drawSign(batch: Batch) {
@@ -221,13 +221,16 @@ class FarmView(
         private var action = Action.NONE
         private var actionLeft = 0f
 
+        /** Sometimes they run. */
+        private var hurry = 1f
+
         fun move(delta: Float) {
             if (rest > 0f) {
                 rest -= delta
                 actionLeft -= delta
                 if (actionLeft <= 0f) {
                     val luck = MathUtils.random()
-                    action = if (luck < 0.55f) Action.PECK else if (luck < 0.9f) Action.NONE else Action.FLAP
+                    action = if (luck < 0.6f) Action.PECK else if (luck < 0.8f) Action.NONE else Action.FLAP
                     actionLeft = if (action == Action.FLAP) 0.9f else MathUtils.random(1f, 2.4f)
                 }
                 body.rest(delta, action)
@@ -235,6 +238,7 @@ class FarmView(
                     targetX = randomX()
                     targetY = randomY()
                     pace = 0f
+                    hurry = if (MathUtils.random() < 0.3f) 2f else 1.1f
                 }
                 return
             }
@@ -243,9 +247,9 @@ class FarmView(
             val distance = hypot(dx, dy)
             // Starts and stops gently.
             pace = minOf(pace + delta * 2.5f, 1f, 0.25f + distance * 2.5f)
-            val step = speed * pace * delta
+            val step = speed * hurry * pace * delta
             if (distance <= step) {
-                rest = MathUtils.random(2f, 7f)
+                rest = MathUtils.random(1.5f, 4.5f)
                 actionLeft = MathUtils.random(0.3f, 0.8f)
                 action = Action.NONE
             } else {
@@ -265,8 +269,8 @@ class FarmView(
     private inner class Chicken(val index: Int) : Wanderer(randomX(), randomY(), pictureOf(game.state.animals[index].breed), 0.5f, 21f) {
         override fun drawSign(batch: Batch) {
             when (game.animalStatus(index)) {
-                AnimalStatus.HUNGRY -> drawBubble(batch, feedIcon, x, y + 40f, 0.8f)
-                AnimalStatus.READY -> drawBubble(batch, eggIcon, x, y + 40f, 0.95f, ready = true)
+                AnimalStatus.HUNGRY -> drawBubble(batch, feedIcon, x, y + 50f, 0.65f)
+                AnimalStatus.READY -> drawBubble(batch, eggIcon, x, y + 50f, 0.95f, ready = true)
                 AnimalStatus.BUSY -> Unit
             }
         }
@@ -284,6 +288,7 @@ class FarmView(
         private var rest = 1f
         private var pace = 0f
         private var here = true
+        private var waves = false
 
         fun refresh() {
             here = place.farmhand.let { it == null || game.farmhands.isHome(it) }
@@ -293,21 +298,24 @@ class FarmView(
             if (rest > 0f) {
                 rest -= delta
                 // Puts the tool away before walking on.
-                body.rest(delta, if (rest > 0.4f) actions[stop] else Action.NONE)
+                body.rest(delta, if (rest > 0.4f) (if (work[stop] == null && waves) Action.WAVE else actions[stop]) else Action.NONE)
                 return
             }
             val dx = pathX[next] - gridX
             val dy = pathY[next] - gridY
             val distance = hypot(dx, dy)
             pace = minOf(pace + delta * 2f, 1f, 0.3f + distance * 2.2f)
-            val step = 0.42f * pace * delta
+            val step = 0.5f * pace * delta
             if (distance <= step) {
                 stop = next
                 next = (next + 1) % pathX.size
                 pace = 0f
                 val job = work[stop]
                 if (job == null) {
-                    rest = MathUtils.random(0.5f, 2.5f)
+                    // Only stops to greet the player now and then.
+                    waves = MathUtils.random() < 0.4f
+                    rest = if (waves) 2.6f else 0.1f
+                    if (waves) body.lookTowards(-2f, -1f)
                 } else {
                     rest = MathUtils.random(4f, 7f)
                     body.lookTowards(Iso.worldX(job.x - gridX, job.y - gridY), Iso.worldY(job.x - gridX, job.y - gridY))
@@ -509,6 +517,12 @@ class FarmView(
         pop.time = 0f
     }
 
+    /** Mostly to the right, with a stronger push now and then. */
+    private fun gust(x: Float, y: Float): Float {
+        val push = maxOf(0f, MathUtils.sin(seconds * 0.55f - x * 0.002f))
+        return wind(x, y) * (0.7f + 0.6f * push) + 0.7f * push
+    }
+
     /** The wind between -1 and 1. It rolls over the farm in waves. */
     private fun wind(x: Float, y: Float): Float =
         0.7f * MathUtils.sin(seconds * 1.5f - x * 0.006f + y * 0.004f) + 0.3f * MathUtils.sin(seconds * 3.7f + x * 0.03f)
@@ -624,7 +638,7 @@ class FarmView(
         private const val SIGN_TEXT = 68f
 
         /** How far the top of a plant leans in the wind. */
-        private val SWAY = mapOf("tree" to 4.5f, "bush" to 1.6f, "sunflowers" to 3.5f, "flowers" to 1.8f, "tuft" to 1.8f)
+        private val SWAY = mapOf("tree" to 9f, "bush" to 3.5f, "sunflowers" to 8f, "flowers" to 4f, "tuft" to 5f)
 
         private const val POP_SECONDS = 0.45f
     }

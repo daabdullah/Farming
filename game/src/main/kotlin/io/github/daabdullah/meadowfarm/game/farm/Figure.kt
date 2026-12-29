@@ -39,6 +39,7 @@ class Figure(images: FarmImages, name: String, private val spec: FigureSpec) : B
     private val shadow = images["shadow"]
     private val basket = images["fig_basket"]
     private val can = images["fig_watering_can"]
+    private val dust = images["smoke"]
     private val drop = images["icon_drop"]
     private var phase = MathUtils.random(1f)
     private var pace = 0f
@@ -88,8 +89,11 @@ class Figure(images: FarmImages, name: String, private val spec: FigureSpec) : B
         val wide = side * facing.width
         val smooth = amount * amount * (3f - 2f * amount)
         pose.set(phase, pace, dirX * side, dirY, action, smooth, seconds)
-        if (spec.bird) shadow.drawStretched(batch, x + 2f, y, 1.05f, 0.36f) else shadow.drawStretched(batch, x + 3f, y, 1.35f, 0.46f)
+        if (spec.bird) shadow.drawStretched(batch, x + 2f, y, 1.25f, 0.42f) else shadow.drawStretched(batch, x + 3f, y, 1.6f, 0.55f)
         // From behind, the body hides what is carried in front.
+        if (pace > 0.2f) drawDust(batch, x, y)
+        // A flapping bird hops.
+        val y = if (action == Action.FLAP) y + smooth * 9f * abs(MathUtils.sin(seconds * 9f)) else y
         val held = !spec.bird && action != Action.PICK && amount > 0.05f
         if (held && !facing.front) drawHeld(batch, pose, x, y, wide)
         for (i in look.order.indices) {
@@ -99,8 +103,18 @@ class Figure(images: FarmImages, name: String, private val spec: FigureSpec) : B
         }
         if (action == Action.PICK) {
             val away = if (facing.front) -5f else 6f
-            basket.drawTurned(batch, x - 21f * wide, y + away + 20f, wide / FINE, 1f / FINE, 0f)
+            basket.drawTurned(batch, x - 25f * wide, y + away + 24f, wide / FINE, 1f / FINE, 0f)
         }
+    }
+
+    /** Every step raises a little dust behind the foot. */
+    private fun drawDust(batch: Batch, x: Float, y: Float) {
+        val t = phase * 2f % 1f
+        val light = 0.38f * (1f - t) * pace
+        batch.setColor(light, light * 0.86f, light * 0.62f, light)
+        val size = (if (spec.bird) 0.10f else 0.17f) + 0.22f * t
+        dust.drawStretched(batch, x - dirX * (6f + 10f * t), y - dirY * (6f + 10f * t) + 5f * t, size, size * 0.7f)
+        batch.setColor(1f, 1f, 1f, 1f)
     }
 
     private fun drawHeld(batch: Batch, pose: FigurePose, x: Float, y: Float, wide: Float) {
@@ -116,7 +130,7 @@ class Figure(images: FarmImages, name: String, private val spec: FigureSpec) : B
         for (i in 0 until DROPS) {
             val t = (seconds * 1.9f + i.toFloat() / DROPS) % 1f
             val spread = abs(i % 3 - 1) * 2.5f + i % 2 * 2f
-            drop.drawIcon(batch, gripX - (14f + spread + 9f * t) * wide, gripY - 15f - 6f * t - 24f * t * t, 5.5f)
+            drop.drawIcon(batch, gripX - (17f + spread + 11f * t) * wide, gripY - 18f - 7f * t - 29f * t * t, 6.5f)
         }
     }
 
@@ -155,12 +169,13 @@ class PictureBody(images: FarmImages, name: String, private val stride: Float, p
             pecks && action == Action.PECK -> frames[PECK + (seconds * 4f).toInt() % 2]
             else -> frames[0]
         }
-        picture.drawStretched(batch, x, y, if (facing.left == looksLeft) facing.width else -facing.width, 1f)
+        picture.drawStretched(batch, x, y, (if (facing.left == looksLeft) facing.width else -facing.width) * SIZE, SIZE)
     }
 
     private companion object {
         /** Picture 0 stands, 1 to 8 walk, 9 and 10 bend down. */
         const val WALK_FRAMES = 8
         const val PECK = 9
+        const val SIZE = 1.2f
     }
 }

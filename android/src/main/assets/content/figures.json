@@ -1,6 +1,6 @@
 {
   "farmer_man": {
-    "scale": 0.112, "stride": 29, "stance": 0.6, "lift": 5, "bounce": 0.5, "reach": 0.965, "knee": 1, "bird": false,
+    "scale": 0.135, "stride": 35, "stance": 0.58, "lift": 9, "bounce": 1.0, "reach": 0.965, "knee": 1, "bird": false,
     "views": {
       "front": {
         "sheet": "farmer_man_front",
@@ -39,7 +39,7 @@
     }
   },
   "leghorn": {
-    "scale": 0.094, "stride": 19, "stance": 0.6, "lift": 4, "bounce": 0.3, "reach": 0.9, "knee": -1, "bird": true,
+    "scale": 0.113, "stride": 23, "stance": 0.58, "lift": 6.5, "bounce": 0.6, "reach": 0.9, "knee": -1, "bird": true,
     "views": {
       "front": {
         "sheet": "hen_white_front",

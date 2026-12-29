@@ -403,7 +403,7 @@ def figures(result, scale):
                     continue  # uses the picture of another part
                 x, y = SHEETS[look["sheet"]][part][:2]
                 cutout(result, scale, f"fig_{figure}_{view}_{part}", f"{look['sheet']}_{part}", spec["scale"], (picture["pivot"][0] - x, picture["pivot"][1] - y))
-    for name, size, pivot in (("basket", .029, (540, 190)), ("watering_can", .031, (592, 200))):
+    for name, size, pivot in (("basket", .035, (540, 190)), ("watering_can", .037, (592, 200))):
         x, y = SHEETS[name][""][:2]
         cutout(result, scale, f"fig_{name}", name, size, (pivot[0] - x, pivot[1] - y))
 

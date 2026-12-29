@@ -8,7 +8,9 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.g2d.NinePatch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.utils.Disposable
+import kotlin.math.abs
 
 /** An image that knows its size in world units and which point stands on the ground. */
 class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Float, val anchorY: Float) {
@@ -38,6 +40,36 @@ class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Fl
         batch.draw(region.texture, CORNERS, 0, CORNERS.size)
     }
 
+    /**
+     * Bends a plant in the wind like something soft: the foot stays, the top moves by [lean] units and
+     * the leaves ripple by [ripple] units. The picture is drawn as a grid whose points all move a little differently.
+     */
+    fun drawBending(batch: Batch, x: Float, y: Float, lean: Float, ripple: Float, time: Float, scale: Float = 1f) {
+        val color = batch.packedColor
+        var at = 0
+        for (row in 0 until ROWS) for (column in 0 until COLUMNS) {
+            bent(at, column, row + 1, x, y, lean, ripple, time, scale, color)
+            bent(at + 5, column, row, x, y, lean, ripple, time, scale, color)
+            bent(at + 10, column + 1, row, x, y, lean, ripple, time, scale, color)
+            bent(at + 15, column + 1, row + 1, x, y, lean, ripple, time, scale, color)
+            at += 20
+        }
+        batch.draw(region.texture, GRID, 0, GRID.size)
+    }
+
+    private fun bent(at: Int, column: Int, row: Int, x: Float, y: Float, lean: Float, ripple: Float, time: Float, scale: Float, color: Float) {
+        val across = column.toFloat() / COLUMNS
+        val down = row.toFloat() / ROWS
+        val high = maxOf(0f, ((1f - down) * height - anchorY) / (height - anchorY))
+        val soft = high * high
+        val wave = time + column * 1.9f + row * 1.3f
+        GRID[at] = x + (across * width - anchorX) * scale + lean * soft + ripple * soft * MathUtils.sin(wave)
+        GRID[at + 1] = y + ((1f - down) * height - anchorY) * scale - abs(lean) * 0.12f * soft + ripple * 0.6f * soft * MathUtils.cos(wave * 0.8f)
+        GRID[at + 2] = color
+        GRID[at + 3] = region.u + (region.u2 - region.u) * across
+        GRID[at + 4] = region.v + (region.v2 - region.v) * down
+    }
+
     private fun corner(at: Int, x: Float, y: Float, color: Float, u: Float, v: Float) {
         CORNERS[at] = x
         CORNERS[at + 1] = y
@@ -63,6 +95,9 @@ class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Fl
     private companion object {
         /** Shared by all images, so drawing creates no objects. Drawing happens on one thread. */
         val CORNERS = FloatArray(20)
+        const val COLUMNS = 3
+        const val ROWS = 5
+        val GRID = FloatArray(20 * COLUMNS * ROWS)
     }
 }
 

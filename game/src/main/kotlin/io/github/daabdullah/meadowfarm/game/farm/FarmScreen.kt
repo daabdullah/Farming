@@ -448,7 +448,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
     }
 
     private companion object {
-        const val START_ZOOM = 1.4f
+        const val START_ZOOM = 1.22f
         const val TITLE_ZOOM = 0.95f
 
         /** Leaves room for the tools at the bottom of the screen. */
