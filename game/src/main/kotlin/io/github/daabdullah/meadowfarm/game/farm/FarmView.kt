@@ -315,16 +315,17 @@ class FarmView(
         override fun drawSign(batch: Batch) = sign.draw(batch, x, y, tall)
     }
 
-    /** An animal with four legs. It walks to a free place, grazes there and looks up now and then. */
+    /** An animal that is one picture. It walks to a free place, grazes there and looks up now and then. */
     private inner class Grazer(override val index: Int, x: Float, y: Float) : Thing(x, y), Beast {
         private val animal = game.state.animals[index]
         private val yard = map.yards.getValue(animal.type)
         private val image = images["${animal.type}_${animal.breed}"]
         override val isBaby = game.livestock.isBaby(index)
-        private val size = if (isBaby) BABY_SIZE else 1f
+        private val size = (map.animalSizes[animal.type] ?: 1f) * if (isBaby) BABY_SIZE else 1f
+        private val hops = animal.type in map.hoppers
         override val tall = (image.height - image.anchorY) * size
         private val sign = BeastSign(index)
-        private val speed = (if (isBaby) 26f else 20f) + image.width * 0.08f
+        private val speed = (if (isBaby) 26f else 20f) + image.width * size * (if (hops) 0.3f else 0.08f)
 
         private var targetX = gridX
         private var targetY = gridY
@@ -367,7 +368,16 @@ class FarmView(
             facing += (wanted - facing).coerceIn(-delta * 5f, delta * 5f)
             graze += ((if (rest > 0f && grazes) 1f else 0f) - graze).let { it.coerceIn(-delta * 1.1f, delta * 0.9f) }
             pace += ((if (walks) minOf(1f, 0.35f + away / 40f) else 0f) - pace).coerceIn(-delta * 3f, delta * 1.8f)
-            if (pace > 0f && away > 0.5f) {
+            if (hops) {
+                // It only moves while it is in the air, and always lands before it rests.
+                val flies = gait < IN_AIR
+                if (walks || flies) gait = (gait + delta * HOPS) % 1f
+                if (walks && flies) {
+                    val moved = minOf(speed / IN_AIR * delta, away)
+                    gridX += dx / away * moved
+                    gridY += dy / away * moved
+                }
+            } else if (pace > 0f && away > 0.5f) {
                 val moved = speed * pace * delta
                 gridX += dx / away * minOf(moved, away)
                 gridY += dy / away * minOf(moved, away)
@@ -398,10 +408,19 @@ class FarmView(
             // While it turns, one side fades into the other.
             val chew = graze * (1f + 0.05f * MathUtils.sin(seconds * 5f + own))
             val new = (abs(facing - (-wanted)) / 2f).coerceIn(0f, 1f)
-            if (new < 1f) image.drawFourLegged(batch, x, y, size, -wanted < 0f, gait, pace, chew, swing, breath)
+            if (new < 1f) show(batch, -wanted < 0f, chew, swing, breath)
             batch.setColor(new, new, new, new)
-            image.drawFourLegged(batch, x, y, size, wanted < 0f, gait, pace, chew, swing, breath)
+            show(batch, wanted < 0f, chew, swing, breath)
             batch.setColor(1f, 1f, 1f, 1f)
+        }
+
+        private fun show(batch: Batch, flip: Boolean, chew: Float, swing: Float, breath: Float) {
+            if (!hops || gait >= IN_AIR) return image.drawWalking(batch, x, y, size, flip, gait, if (hops) 0f else pace, if (hops) chew * 0.6f else chew, swing, breath)
+            val t = gait / IN_AIR
+            val high = MathUtils.sin(t * MathUtils.PI)
+            // Nose up when it jumps and down when it lands
+            val tilt = 11f * MathUtils.cos(t * MathUtils.PI) * if (flip) 1f else -1f
+            image.drawTurned(batch, x, y + 11f * size * 2f * high, (if (flip) -size else size) * (1f + 0.12f * high), size * (1f - 0.05f * high), tilt)
         }
 
         override fun drawSign(batch: Batch) = sign.draw(batch, x, y, tall)
@@ -416,9 +435,7 @@ class FarmView(
 
     private fun henPicture(index: Int): String {
         if (game.livestock.isBaby(index)) return "chick"
-        val name = images.shownFor("chicken_${game.state.animals[index].breed}").removePrefix("chicken_")
-        // A breed may have a picture for the windows before it has moving parts.
-        return if (name in figures) name else "leghorn"
+        return images.shownFor("chicken_${game.state.animals[index].breed}").removePrefix("chicken_")
     }
 
     private fun isTaken(x: Float, y: Float, except: Int): Boolean {
@@ -452,7 +469,7 @@ class FarmView(
                 y = MathUtils.random(yard[1], yard[3])
                 attempt++
             }
-            beasts[index] = if (map.birds.contains(animals[index].type)) Hen(index, x, y) else Grazer(index, x, y)
+            beasts[index] = if (animals[index].type in map.birds && henPicture(index) in figures) Hen(index, x, y) else Grazer(index, x, y)
         }
         if (changed) things = (fixedThings + beasts.filterNotNull().map { it as Thing }).sortedBy { it.gridX + it.gridY }.toTypedArray()
     }
@@ -828,5 +845,9 @@ class FarmView(
         private const val GROUND = 90.5f
         private const val POP_SECONDS = 0.45f
         private const val BABY_SIZE = 0.58f
+
+        /** Hops of a rabbit in a second, and the share of a hop that it is in the air. */
+        private const val HOPS = 1.7f
+        private const val IN_AIR = 0.6f
     }
 }

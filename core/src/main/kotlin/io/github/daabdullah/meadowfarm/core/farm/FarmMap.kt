@@ -18,6 +18,10 @@ class FarmMap(
     val yards: Map<String, List<Float>>,
     /** The types of animals that have two legs. */
     val birds: List<String>,
+    /** The types that hop instead of walking. */
+    val hoppers: List<String>,
+    /** On the farm these are drawn smaller than in the windows. */
+    val animalSizes: Map<String, Float>,
     val buildings: List<Place>,
     /** The weeds, trees and rocks on each land area, in the order in which they are cleared. */
     val areas: Map<String, List<Place>>,

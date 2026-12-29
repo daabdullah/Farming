@@ -132,6 +132,9 @@ def lerp(a, b, t):
 DETAIL = 2
 ANCHORS = json.loads((PARTS / "anchors.json").read_text(encoding="utf-8"))
 
+# Where the legs of an animal are, so that the game can move them
+LEGS = json.loads((PARTS / "legs.json").read_text(encoding="utf-8"))
+
 
 class Collage:
     """Parts placed on a canvas whose origin is the ground point. x goes right, y goes down."""
@@ -540,7 +543,7 @@ def images(scale):
 
     for name in ("feed_mill", "bakery", "barn", "market", "coop", "hen_house", "trough", "hay_pile", "tractor", "truck",
                  "tree", "tree_b", "tree_c", "bush", "bush_pink", "bush_white", "sunflowers", "fence_x", "fence_y",
-                 "cow_shed", "sheep_shed", "breeding_barn", "cow_holstein", "cow_jersey", "sheep_merino", "sheep_suffolk",
+                 "cow_shed", "sheep_shed", "breeding_barn", "goat_house", "stable", "rabbit_hutch", *LEGS,
                  "order_board", "mailbox", "banyan_tree", "weeds", "boulder",
                  "wheat_young", "wheat_mid", "wheat_ripe", "corn_young", "corn_mid", "corn_ripe"):
         alone(build, name, None)
@@ -565,7 +568,7 @@ def images(scale):
     grow("tuft", tuft, 18, 18, 20, 4, 4)
 
     for name in ("wheat", "corn", "egg", "poultry_feed", "bread", "corn_muffin", "coin", "gem", "plow", "water", "harvest", "lock", "storage", "drop",
-                 "plank", "nail", "brick", "hammer", "trophy", "letter", "truck_order", "lantern", "milk", "wool", "livestock_feed", "herd_feed", "rabbit_feed", *NEW_CROPS,
+                 "plank", "nail", "brick", "hammer", "trophy", "letter", "truck_order", "lantern", "milk", "goat_milk", "wool", "horsehair", "angora_wool", "livestock_feed", "herd_feed", "rabbit_feed", *NEW_CROPS,
                  *(name[5:] for name in stand_ins() if name.startswith("icon_") and (PARTS / f"{name}.png").exists())):
         picture(result, scale, f"icon_{name}", f"icon_{name}", .92)
     stone = Image.open(PARTS / "icon_rock.png")
@@ -640,6 +643,8 @@ def write_atlas(label, scale):
                 lines += [name, f"bounds:{x + 2},{y + 2},4,4", "anchor:0,0"]
             else:
                 lines += [name, f"bounds:{x},{y},{image.width},{image.height}", f"anchor:{round(anchor[0] * 100)},{round(anchor[1] * 100)}"]  # hundredths: libGDX only reads whole numbers
+            if name in LEGS:  # thousandths of the width, then of the height
+                lines.append("legs:" + ",".join(str(round(place * 1000)) for place in [*LEGS[name]["legs"], LEGS[name]["hip"]]))
         lines.append("")
         page.save(OUT / file, optimize=True)
         print(f"{file}: {width}x{height}, {len(places)} images")

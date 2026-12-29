@@ -1,6 +1,6 @@
 # Art list
 
-Pictures the game needs, in the style of the four new design pictures. Sets A and B have arrived. **Set C is needed now.** The list for the other parts of levels 11 to 20 comes next.
+Pictures the game needs, in the style of the four new design pictures. Sets A, B and C have arrived. The list for the other parts of levels 11 to 20 comes next.
 
 ## Rules for every picture
 
@@ -63,66 +63,22 @@ Straight-on sheets of `farmer_man` and `hen_white` are now used for turning.
 
 Received after that: `grip_arms` (forearms with closed hands), `woman_straight` (head and body of the farmer woman) and `rooster_heads`, each from the front and from behind.
 
-## Set C: needed now, for the 36 breeds
+## Set C: received, for the 36 breeds (35 pictures)
 
-The game is complete without these pictures. Until they arrive it shows another breed, or another animal, with the right name below it.
+The sheets are in `tools/source` (`cow_breeds`, `sheep_breeds`, `goat_breeds`, `horse_breeds`, `rabbit_breeds`, `chicken_breeds`, `animal_homes`, `animal_goods`). `tools/cut_sheets.py` cuts them out and finds the legs.
 
-### C1. One picture for each breed (30 pictures)
+In use: all breeds of cow, sheep, goat, horse and chicken, the three homes and the three icons.
 
-Same style, size and pose as `cow_holstein` and `sheep_suffolk`: whole animal, standing on four straight legs, seen from the front left (it looks to the lower left), all four legs visible with a gap between them, mouth closed, tail visible, nothing else in the picture. A sheet with the breeds of one type in this order is best, not touching each other, all in exactly the same pose and size.
+**Rabbits:** the sheet has one picture for the German and the Giant Angora, and a Holland Lop that is not a breed of this game. `rabbit_english` and `rabbit_french` are used for the English and French Angora, although they have short hair.
 
-| File | What it looks like |
-|---|---|
-| `cow_brown_swiss` | plain grey-brown, pale ring around a dark nose, big soft ears |
-| `cow_ayrshire` | white with red-brown patches with ragged edges |
-| `cow_red_chittagong` | small and slim, red all over, small hump, pinkish nose |
-| `cow_highland` | long shaggy ginger hair over the eyes, very long horns |
-| `sheep_dorset` | white wool, white face, pink nose, no horns |
-| `sheep_texel` | very broad and muscular, white, bare white face, black nose |
-| `sheep_jacob` | white with black-brown patches, four horns |
-| `sheep_valais_blacknose` | long curly white wool, black face, black knees |
-| `goat_saanen` | white, short hair, upright ears |
-| `goat_alpine` | brown-grey with black legs and a black stripe on the back |
-| `goat_nubian` | brown, long hanging ears, rounded nose |
-| `goat_boer` | white body, red-brown head, hanging ears, strong |
-| `goat_black_bengal` | small, shiny black, short legs |
-| `goat_nigerian_dwarf` | very small and round, brown, white and black patches, blue eyes |
-| `horse_quarter_horse` | chestnut, strong hind legs, short mane |
-| `horse_morgan` | dark bay, high neck, full black mane |
-| `horse_appaloosa` | brown front, white hindquarters with dark spots |
-| `horse_clydesdale` | very large, bay, white face, long white hair at the hooves |
-| `horse_friesian` | shiny black, very long wavy mane and tail |
-| `horse_akhal_teke` | slim, golden coat with a metal shine |
-| `rabbit_english_angora` | white ball of wool, wool on the face and ear tips |
-| `rabbit_french_angora` | grey, woolly body, smooth face and ears |
-| `rabbit_satin_angora` | copper red, shiny wool |
-| `rabbit_german_angora` | white, very thick wool, tufts on the ears |
-| `rabbit_giant_angora` | very large, white, wool on the whole body |
-| `rabbit_jersey_wooly` | small and round, soft grey, short ears, wool cap |
-| `chicken_plymouth_rock` | black and white stripes, red comb |
-| `chicken_sussex` | white, black neck and tail feathers |
-| `chicken_silkie` | fluffy white like fur, round crest, dark face |
-| `chicken_ayam_cemani` | completely black, also comb, beak and legs |
+### Still open
 
-Rabbits sit on all four paws. Chickens stand like `hen_white`.
+- `rabbit_giant_angora`: very large, white, long wool on the whole body, upright ears with tufts. Until then the German Angora is shown larger.
+- Optional: `rabbit_english_angora` (white ball of wool, wool also on the face and ear tips) and `rabbit_french_angora` (grey, woolly body, smooth face and ears).
 
-### C2. Buildings (3 pictures, 1024 x 1024)
+### Jointed test sheet: one cow first
 
-Same view and size as `sheep_shed`, front side to the lower left.
-
-- `goat_house`: wooden hut with a ramp and a flat roof the goats can climb on, some rocks beside it
-- `stable`: long wooden stable with two half doors, a hay rack and a horseshoe above the door
-- `rabbit_hutch`: raised hutch with wire doors, a small ramp and a sloping roof
-
-### C3. Icons (3 pictures, 512 x 512)
-
-- `icon_goat_milk`: a small milk churn or bottle with a goat on the label, clearly different from `icon_milk`
-- `icon_horsehair`: a bundle of long brown hair, tied with a ribbon
-- `icon_angora_wool`: a very fluffy pale pink ball of wool, clearly different from `icon_wool`
-
-### C4. Jointed test sheet: one cow first
-
-With C1 the animals walk, but only sideways. To turn like the hens they need separate parts. Please send **only the Holstein cow** first, so that the layout can be tested before the others are made.
+The animals walk now, but only sideways. To turn like the hens they need separate parts. Please send **only the Holstein cow** first, so that the layout can be tested before the others are made.
 
 Two sheets, `cow_holstein_front` (seen from the front left) and `cow_holstein_back` (seen from the back left), at least 1536 x 1536, plain #FF00FF background, parts not touching, all in the same scale. On each sheet 11 parts:
 
@@ -134,7 +90,7 @@ Two sheets, `cow_holstein_front` (seen from the front left) and `cow_holstein_ba
 
 Upper ends of the legs and the lower end of the neck are round and a little longer than visible, so that no gap opens when they bend. The four chicken breeds need the same sheets as `hen_white`, front and back.
 
-### C5. Optional
+### Optional
 
 `icon_collection` (book with a hoof print), `icon_breeding` (two small hearts), and later six decorations as the prize for finding all breeds of a type, one each for chicken, cow, sheep, goat, horse and rabbit.
 

@@ -394,5 +394,133 @@
   "wheat_young": [
     117.37,
     98.31
+  ],
+  "cow_brown_swiss": [
+    43.0,
+    70.84
+  ],
+  "cow_ayrshire": [
+    42.75,
+    72.68
+  ],
+  "cow_red_chittagong": [
+    37.75,
+    66.7
+  ],
+  "cow_highland": [
+    42.0,
+    71.76
+  ],
+  "sheep_dorset": [
+    31.5,
+    53.82
+  ],
+  "sheep_texel": [
+    31.75,
+    50.6
+  ],
+  "sheep_jacob": [
+    29.25,
+    55.66
+  ],
+  "sheep_valais_blacknose": [
+    30.25,
+    52.9
+  ],
+  "goat_saanen": [
+    32.0,
+    57.96
+  ],
+  "goat_alpine": [
+    31.25,
+    57.96
+  ],
+  "goat_nubian": [
+    31.25,
+    55.66
+  ],
+  "goat_boer": [
+    30.75,
+    53.36
+  ],
+  "goat_black_bengal": [
+    27.75,
+    51.06
+  ],
+  "goat_nigerian_dwarf": [
+    27.75,
+    49.68
+  ],
+  "horse_quarter_horse": [
+    47.5,
+    78.66
+  ],
+  "horse_morgan": [
+    47.0,
+    79.12
+  ],
+  "horse_appaloosa": [
+    48.0,
+    80.04
+  ],
+  "horse_clydesdale": [
+    49.5,
+    81.88
+  ],
+  "horse_friesian": [
+    47.75,
+    80.5
+  ],
+  "horse_akhal_teke": [
+    47.0,
+    79.58
+  ],
+  "rabbit_english_angora": [
+    33.5,
+    62.56
+  ],
+  "rabbit_french_angora": [
+    37.25,
+    50.6
+  ],
+  "rabbit_satin_angora": [
+    30.0,
+    58.88
+  ],
+  "rabbit_german_angora": [
+    35.5,
+    57.96
+  ],
+  "rabbit_jersey_wooly": [
+    28.0,
+    49.68
+  ],
+  "chicken_plymouth_rock": [
+    40.0,
+    93.84
+  ],
+  "chicken_sussex": [
+    40.75,
+    94.76
+  ],
+  "chicken_silkie": [
+    37.25,
+    92.0
+  ],
+  "chicken_ayam_cemani": [
+    40.5,
+    95.68
+  ],
+  "goat_house": [
+    123.75,
+    149.8
+  ],
+  "stable": [
+    137.5,
+    169.36
+  ],
+  "rabbit_hutch": [
+    70.75,
+    104.72
   ]
 }

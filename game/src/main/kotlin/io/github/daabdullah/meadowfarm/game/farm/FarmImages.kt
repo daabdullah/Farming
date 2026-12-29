@@ -16,7 +16,15 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** An image that knows its size in world units and which point stands on the ground. */
-class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Float, val anchorY: Float) {
+class FarmImage(
+    private val region: TextureRegion,
+    scale: Float,
+    val anchorX: Float,
+    val anchorY: Float,
+    /** For animals: the middle of each leg from left to right as a share of the width, and last the height of the hips from the top. */
+    private val legs: FloatArray = NO_LEGS,
+    private val hip: Float = 1f,
+) {
     val width = region.regionWidth / scale
     val height = region.regionHeight / scale
 
@@ -74,15 +82,15 @@ class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Fl
     }
 
     /**
-     * Draws an animal with four legs, seen from the front left, so that it moves although it is one picture.
+     * Draws an animal, seen from the front left, so that it moves although it is one picture.
      * [gait] is the place in the walk from 0 to 1 and [pace] how much it walks. [graze] lowers the head and
      * [tail] swings the tail to one side, both up to 1.
      */
-    fun drawFourLegged(batch: Batch, x: Float, y: Float, scale: Float, flip: Boolean, gait: Float, pace: Float, graze: Float, tail: Float, breath: Float) {
+    fun drawWalking(batch: Batch, x: Float, y: Float, scale: Float, flip: Boolean, gait: Float, pace: Float, graze: Float, tail: Float, breath: Float) {
         val color = batch.packedColor
-        for (leg in 0 until 4) {
+        for (leg in legs.indices) {
             // Legs that stand crosswise move together.
-            val turn = (gait + if (leg == 0 || leg == 3) 0f else 0.5f) * MathUtils.PI2
+            val turn = (gait + if (leg == 0 || leg == legs.size - 1) 0f else 0.5f) * MathUtils.PI2
             LEG_FORWARD[leg] = -pace * STEP * width * sin(turn)
             LEG_UP[leg] = pace * LIFT * height * maxOf(0f, cos(turn))
         }
@@ -105,12 +113,12 @@ class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Fl
         var pointY = (1f - down) * height - anchorY
 
         // The legs swing from the hip. Between two legs the picture stretches.
-        val low = ((down - HIP) / (1f - HIP)).coerceIn(0f, 1f)
+        val low = ((down - hip) / (1f - hip)).coerceIn(0f, 1f)
         if (low > 0f) {
             var leg = 0
-            while (leg < 3 && across > LEGS[leg + 1]) leg++
-            val part = if (across <= LEGS[0]) 0f else if (leg == 3) 0f else ((across - LEGS[leg]) / (LEGS[leg + 1] - LEGS[leg])).let { ((it - 0.36f) / 0.28f).coerceIn(0f, 1f) }
-            val next = minOf(3, leg + 1)
+            while (leg < legs.size - 1 && across > legs[leg + 1]) leg++
+            val part = if (across <= legs[0]) 0f else if (leg == legs.size - 1) 0f else ((across - legs[leg]) / (legs[leg + 1] - legs[leg])).let { ((it - 0.36f) / 0.28f).coerceIn(0f, 1f) }
+            val next = minOf(legs.size - 1, leg + 1)
             pointX += (LEG_FORWARD[leg] + (LEG_FORWARD[next] - LEG_FORWARD[leg]) * part) * low
             pointY += (LEG_UP[leg] + (LEG_UP[next] - LEG_UP[leg]) * part) * low
         }
@@ -175,9 +183,9 @@ class FarmImage(private val region: TextureRegion, scale: Float, val anchorX: Fl
         private val LEG_FORWARD = FloatArray(4)
         private val LEG_UP = FloatArray(4)
 
-        // Where the legs, the hips and the neck are in all pictures of animals with four legs
-        private val LEGS = floatArrayOf(0.32f, 0.455f, 0.69f, 0.87f)
-        private const val HIP = 0.62f
+        private val NO_LEGS = FloatArray(0)
+
+        // Where the neck is in all pictures of animals
         private const val NECK_X = 0.46f
         private const val NECK_Y = 0.36f
 
@@ -221,13 +229,13 @@ class FarmImages(groundSize: List<Float>) : Disposable {
         for (region in atlas.regions) {
             // In hundredths of a unit, because the atlas only holds whole numbers.
             val anchor = requireNotNull(region.findValue("anchor")) { "No anchor for ${region.name}" }
-            images[region.name] = FarmImage(region, scale, anchor[0] / 100f, anchor[1] / 100f)
+            images[region.name] = imageOf(region, scale, anchor[0] / 100f, anchor[1] / 100f)
         }
         for ((name, other) in StandIn.load { Gdx.files.internal("content/$it").readString("UTF-8") }) {
             if (name in images) continue
             val region = requireNotNull(atlas.findRegion(other.picture)) { "Missing image: ${other.picture}" }
             val picture = this[other.picture]
-            images[name] = FarmImage(region, scale / other.size, picture.anchorX * other.size, picture.anchorY * other.size)
+            images[name] = imageOf(region, scale / other.size, picture.anchorX * other.size, picture.anchorY * other.size)
             standIns[name] = other
         }
     }
@@ -235,6 +243,11 @@ class FarmImages(groundSize: List<Float>) : Disposable {
     operator fun get(name: String): FarmImage = requireNotNull(images[name]) { "Missing image: $name" }
 
     operator fun contains(name: String) = name in images
+
+    private fun imageOf(region: TextureAtlas.AtlasRegion, scale: Float, anchorX: Float, anchorY: Float): FarmImage {
+        val legs = region.findValue("legs") ?: return FarmImage(region, scale, anchorX, anchorY)
+        return FarmImage(region, scale, anchorX, anchorY, FloatArray(legs.size - 1) { legs[it] / 1000f }, legs.last() / 1000f)
+    }
 
     fun isStandIn(name: String) = name in standIns
 
