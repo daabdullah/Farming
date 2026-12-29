@@ -27,13 +27,15 @@ SHEETS = {
         "horse_quarter_horse": (85, 40, 425, 340), "horse_morgan": (505, 40, 845, 340), "horse_appaloosa": (915, 40, 1255, 340),
         "horse_clydesdale": (85, 390, 430, 692), "horse_friesian": (505, 390, 845, 692), "horse_akhal_teke": (915, 390, 1255, 692)}),
     "rabbit_breeds": (0.5, {
-        "rabbit_english_angora": (95, 45, 420, 343), "rabbit_french_angora": (505, 90, 850, 343), "rabbit_satin_angora": (945, 50, 1250, 343),
+        "rabbit_satin_angora": (945, 50, 1250, 343),
         "rabbit_german_angora": (95, 398, 425, 676), "rabbit_jersey_wooly": (545, 430, 820, 676)}),
+    "angora_breeds": (0.42, {
+        "rabbit_giant_angora": (45, 110, 492, 600), "rabbit_english_angora": (510, 195, 884, 600), "rabbit_french_angora": (910, 195, 1284, 600)}),
     "chicken_breeds": (0.61, {
         "chicken_plymouth_rock": (65, 195, 365, 565), "chicken_sussex": (385, 195, 690, 565),
         "chicken_silkie": (695, 195, 995, 565), "chicken_ayam_cemani": (1000, 195, 1315, 565)}),
     "animal_homes": (1.25, {"goat_house": (40, 195, 460, 560), "stable": (475, 170, 940, 565)}),
-    "animal_homes ": (0.9, {"rabbit_hutch": (950, 220, 1300, 560)}),
+    "animal_homes ": (0.9, {"rabbit_hutch": (945, 235, 1310, 560)}),
     "animal_goods": (0.38, {"icon_goat_milk": (165, 145, 385, 575)}),
     "animal_goods ": (0.41, {"icon_horsehair": (475, 180, 880, 560), "icon_angora_wool": (905, 195, 1290, 540)}),
 }
@@ -45,12 +47,12 @@ HOLES = {"icon_goat_milk", "icon_horsehair", "goat_house", "stable", "rabbit_hut
 FEET = {"cow": 0.3, "sheep": 0.3, "goat": 0.36, "horse": 0.42, "rabbit": 0.3, "chicken": 0.2, "icon": 1.0}
 
 # Light coats: here a piece in the colour of the paper may be part of the animal.
-LIGHT = {"horse_appaloosa", "sheep_dorset", "sheep_texel", "sheep_valais_blacknose", "goat_saanen", "goat_boer", "rabbit_english_angora", "rabbit_german_angora",
+LIGHT = {"horse_appaloosa", "sheep_dorset", "sheep_texel", "sheep_valais_blacknose", "goat_saanen", "goat_boer", "rabbit_giant_angora", "rabbit_english_angora", "rabbit_french_angora", "rabbit_german_angora",
          "chicken_sussex", "chicken_silkie", "chicken_plymouth_rock", "icon_angora_wool"}
 
 # Dark coats: here every light place at the edge is paper, also between feathers and hairs.
 DARK = {"chicken_ayam_cemani", "horse_friesian", "horse_morgan", "horse_quarter_horse", "horse_akhal_teke", "goat_black_bengal", "goat_alpine",
-        "goat_nubian", "cow_red_chittagong", "cow_highland", "rabbit_satin_angora", "rabbit_french_angora", "rabbit_jersey_wooly"}
+        "goat_nubian", "cow_red_chittagong", "cow_highland", "rabbit_satin_angora", "rabbit_jersey_wooly"}
 
 # Where the hooves are so wide that they are not found
 FRONT_LEGS = {"horse_clydesdale": [0.285, 0.39], "horse_friesian": [0.265, 0.355], "horse_akhal_teke": [0.27, 0.355]}

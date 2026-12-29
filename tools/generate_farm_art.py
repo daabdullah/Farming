@@ -351,9 +351,9 @@ def soil(scale, gain):
     return Image.frombytes("RGBA", size, Image.frombytes("RGBa", image.size, image.tobytes()).resize(size, Image.Resampling.BOX).tobytes()), (left, bottom)
 
 
-def cutout(result, scale, name, file, size, pivot):
+def cutout(result, scale, name, file, size, pivot, folder="figures"):
     """A cut-out picture that turns around its pivot. Pivot and size count in pixels of the sheet."""
-    image = Image.open(PARTS / "figures" / f"{file}.png").convert("RGBA")
+    image = Image.open(PARTS / folder / f"{file}.png").convert("RGBA")
     k = size * scale * FINE
     small = image.convert("RGBa").resize((max(1, round(image.width * k)), max(1, round(image.height * k))), Image.Resampling.LANCZOS)
     result[name] = (Image.frombytes("RGBA", small.size, small.tobytes()), (pivot[0] * size * FINE, (image.height - pivot[1]) * size * FINE))
@@ -374,6 +374,18 @@ def figures(result, scale):
     for name, size, pivot in (("basket", .035, (540, 190)), ("watering_can", .037, (592, 200))):
         x, y = SHEETS[name][""][:2]
         cutout(result, scale, f"fig_{name}", name, size, (pivot[0] - x, pivot[1] - y))
+
+
+def beasts(result, scale):
+    """The parts of the animals that can turn, see tools/cut_beasts.py. The game bends them, so the anchor is not used."""
+    specs = json.loads((ASSETS / "content/beasts.json").read_text(encoding="utf-8"))
+    for beast, spec in specs.items():
+        zooms = {"leg_fore": spec["fore"]["zoom"], "leg_hind": spec["hind"]["zoom"]}
+        for view, look in spec["views"].items():
+            zooms[f"{view}_body"] = 1
+            zooms.update({f"{view}_{part}": piece.get("zoom", 1) for part, piece in look.items() if part != "slope"})
+        for part, zoom in zooms.items():
+            cutout(result, scale, f"beast_{beast}_{part}", f"{beast}_{part}", spec["scale"] * zoom, (0, 0), "beasts")
 
 
 def stand_ins():
@@ -527,6 +539,7 @@ def images(scale):
     result["soil_plowed"] = soil(scale, (2.05, 1.95, 1.8))
     result["soil_wet"] = soil(scale, (1.3, 1.2, 1.15))
     figures(result, scale)
+    beasts(result, scale)
     result["shadow"] = (puff(scale, 32, [(0, 0, .5, 1)], "#1C2A10", .85), (16, 16))
     def build(name, paint, left, right, top, bottom, *args, fine=1):
         # Drawn larger first when parts have to move by less than a pixel.

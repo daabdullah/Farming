@@ -149,6 +149,79 @@ class FarmImage(
         BODY[at + 4] = region.v + (region.v2 - region.v) * down
     }
 
+    /**
+     * Draws a part of an animal along its bones, see BeastPose. [pixel] is the size of a pixel of the cut-out in world units.
+     * [bends] are two heights in the cut-out where the next bone begins, each with how soft the bend is. A negative [wayX] mirrors.
+     */
+    fun drawBones(batch: Batch, x: Float, y: Float, wayX: Float, wayY: Float, pixel: Float, bones: FloatArray, bends: FloatArray?) {
+        val rows = if (bends == null) 1 else LIMB_ROWS
+        val high = height / (pixel * FINE)
+        for (row in 0..rows) {
+            val down = high * row / rows
+            var second = 0f
+            var third = 0f
+            if (bends != null) {
+                second = smooth((down - bends[0]) / (2f * bends[1]) + 0.5f)
+                third = smooth((down - bends[2]) / (2f * bends[3]) + 0.5f)
+            }
+            if (row < rows) {
+                boned(row * 20 + 5, 0f, row.toFloat() / rows, second, third, x, y, wayX, wayY, pixel, bones, batch.packedColor)
+                boned(row * 20 + 10, 1f, row.toFloat() / rows, second, third, x, y, wayX, wayY, pixel, bones, batch.packedColor)
+            }
+            if (row > 0) {
+                boned(row * 20 - 20, 0f, row.toFloat() / rows, second, third, x, y, wayX, wayY, pixel, bones, batch.packedColor)
+                boned(row * 20 - 5, 1f, row.toFloat() / rows, second, third, x, y, wayX, wayY, pixel, bones, batch.packedColor)
+            }
+        }
+        batch.draw(region.texture, MESH, 0, 20 * rows)
+    }
+
+    /** Draws a head with its neck: near the centre of the circle [neck] it follows the first bone, further away the second. */
+    fun drawNeck(batch: Batch, x: Float, y: Float, wayX: Float, wayY: Float, pixel: Float, bones: FloatArray, neck: FloatArray) {
+        var at = 0
+        for (row in 0 until NECK_CELLS) for (column in 0 until NECK_CELLS) {
+            necked(at, column, row + 1, x, y, wayX, wayY, pixel, bones, neck, batch.packedColor)
+            necked(at + 5, column, row, x, y, wayX, wayY, pixel, bones, neck, batch.packedColor)
+            necked(at + 10, column + 1, row, x, y, wayX, wayY, pixel, bones, neck, batch.packedColor)
+            necked(at + 15, column + 1, row + 1, x, y, wayX, wayY, pixel, bones, neck, batch.packedColor)
+            at += 20
+        }
+        batch.draw(region.texture, MESH, 0, at)
+    }
+
+    private fun necked(at: Int, column: Int, row: Int, x: Float, y: Float, wayX: Float, wayY: Float, pixel: Float, bones: FloatArray, neck: FloatArray, color: Float) {
+        val across = column.toFloat() / NECK_CELLS
+        val down = row.toFloat() / NECK_CELLS
+        val fromX = across * width / (pixel * FINE) - neck[0]
+        val fromY = down * height / (pixel * FINE) - neck[1]
+        val away = kotlin.math.sqrt(fromX * fromX + fromY * fromY)
+        boned(at, across, down, smooth((away - neck[2]) / (neck[3] - neck[2])), 0f, x, y, wayX, wayY, pixel, bones, color)
+    }
+
+    /** One corner that follows up to three bones: [second] and [third] tell how far it has gone over to them. */
+    private fun boned(at: Int, across: Float, down: Float, second: Float, third: Float, x: Float, y: Float, wayX: Float, wayY: Float, pixel: Float, bones: FloatArray, color: Float) {
+        val px = across * width / (pixel * FINE)
+        val py = down * height / (pixel * FINE)
+        var placeX = 0f
+        var placeY = 0f
+        for (bone in 0 until 3) {
+            val part = when (bone) {
+                0 -> 1f - second
+                1 -> second * (1f - third)
+                else -> second * third
+            }
+            if (part <= 0f) continue
+            val i = bone * 6
+            placeX += part * (bones[i] * px + bones[i + 1] * py + bones[i + 2])
+            placeY += part * (bones[i + 3] * px + bones[i + 4] * py + bones[i + 5])
+        }
+        MESH[at] = x + placeX * wayX
+        MESH[at + 1] = y + placeY * wayY
+        MESH[at + 2] = color
+        MESH[at + 3] = region.u + (region.u2 - region.u) * across
+        MESH[at + 4] = region.v + (region.v2 - region.v) * down
+    }
+
     private fun smooth(value: Float): Float = value.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
 
     private fun corner(at: Int, x: Float, y: Float, color: Float, u: Float, v: Float) {
@@ -182,6 +255,12 @@ class FarmImage(
         private val BODY = FloatArray(20 * BODY_COLUMNS * BODY_ROWS)
         private val LEG_FORWARD = FloatArray(4)
         private val LEG_UP = FloatArray(4)
+
+        /** Parts of figures and animals have twice the detail. */
+        private const val FINE = 2f
+        private const val LIMB_ROWS = 22
+        private const val NECK_CELLS = 9
+        private val MESH = FloatArray(20 * NECK_CELLS * NECK_CELLS)
 
         private val NO_LEGS = FloatArray(0)
 

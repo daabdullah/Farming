@@ -14,6 +14,7 @@ import io.github.daabdullah.meadowfarm.core.farm.FarmGame
 import io.github.daabdullah.meadowfarm.core.farm.FarmMap
 import io.github.daabdullah.meadowfarm.core.farm.PlotStatus
 import io.github.daabdullah.meadowfarm.core.figure.Action
+import io.github.daabdullah.meadowfarm.core.figure.BeastSpec
 import io.github.daabdullah.meadowfarm.core.figure.FigureSpec
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -26,6 +27,7 @@ class FarmView(
     private val map: FarmMap,
     private val images: FarmImages,
     private val figures: Map<String, FigureSpec>,
+    private val jointed: Map<String, BeastSpec>,
 ) {
     /** Something that stands on the ground. */
     private abstract inner class Thing(var gridX: Float, var gridY: Float) {
@@ -426,6 +428,72 @@ class FarmView(
         override fun drawSign(batch: Batch) = sign.draw(batch, x, y, tall)
     }
 
+    /** An animal made of parts. It walks and turns in every direction, grazes and looks around. */
+    private inner class Roamer(override val index: Int, x: Float, y: Float) : Thing(x, y), Beast {
+        private val animal = game.state.animals[index]
+        private val yard = map.yards.getValue(animal.type)
+        override val isBaby = game.livestock.isBaby(index)
+        private val size = (map.animalSizes[animal.type] ?: 1f) * if (isBaby) BABY_SIZE else 1f
+        private val name = "${animal.type}_${animal.breed}"
+        private val body = BeastFigure(images, name, jointed.getValue(name), size)
+        override val tall = images[name].let { it.height - it.anchorY } * size
+        private val sign = BeastSign(index)
+        private val speed = if (isBaby) 30f else 27f
+        private var targetX = gridX
+        private var targetY = gridY
+        private var rest = MathUtils.random(0.5f, 6f)
+        private var grazes = MathUtils.randomBoolean()
+        private var headLeft = MathUtils.random(1f, 4f)
+        private var walked = 0f
+
+        override fun move(delta: Float) {
+            if (rest > 0f) {
+                rest -= delta
+                headLeft -= delta
+                if (headLeft <= 0f) {
+                    grazes = !grazes
+                    headLeft = if (grazes) MathUtils.random(4f, 8f) else MathUtils.random(1.5f, 4f)
+                }
+                body.rest(grazes, delta)
+                if (rest <= 0f) findPlace()
+                return
+            }
+            val dx = targetX - gridX
+            val dy = targetY - gridY
+            walked += delta
+            // The long time is only a safety, in case it goes around its target.
+            if (hypot(dx, dy) < 0.2f || walked > 25f) {
+                rest = MathUtils.random(5f, 14f)
+                headLeft = MathUtils.random(0.8f, 1.8f)
+                grazes = false
+                return
+            }
+            body.walk(Iso.worldX(dx, dy), Iso.worldY(dx, dy), speed, delta)
+            gridX = (gridX + Iso.gridX(body.stepX, body.stepY)).coerceIn(yard[0], yard[2])
+            gridY = (gridY + Iso.gridY(body.stepX, body.stepY)).coerceIn(yard[1], yard[3])
+        }
+
+        /** It may go anywhere, but not straight up or down the screen, where no picture shows it well. */
+        private fun findPlace() {
+            for (attempt in 0 until 14) {
+                val toX = MathUtils.random(yard[0], yard[2])
+                val toY = MathUtils.random(yard[1], yard[3])
+                val wayX = abs(Iso.worldX(toX - gridX, toY - gridY))
+                val wayY = abs(Iso.worldY(toX - gridX, toY - gridY))
+                if (wayX < 35f || wayY > wayX * 0.65f || isTaken(toX, toY, index)) continue
+                targetX = toX
+                targetY = toY
+                walked = 0f
+                return
+            }
+            rest = MathUtils.random(1f, 4f)
+        }
+
+        override fun draw(batch: Batch) = body.draw(batch, x, y)
+
+        override fun drawSign(batch: Batch) = sign.draw(batch, x, y, tall)
+    }
+
     /** A small name under something, placed with setPosition. */
     private fun label(text: String) = BitmapFontCache(images.title).apply {
         images.title.data.setScale(0.42f)
@@ -469,7 +537,11 @@ class FarmView(
                 y = MathUtils.random(yard[1], yard[3])
                 attempt++
             }
-            beasts[index] = if (animals[index].type in map.birds && henPicture(index) in figures) Hen(index, x, y) else Grazer(index, x, y)
+            beasts[index] = when {
+                animals[index].type in map.birds && henPicture(index) in figures -> Hen(index, x, y)
+                "${animals[index].type}_${animals[index].breed}" in jointed -> Roamer(index, x, y)
+                else -> Grazer(index, x, y)
+            }
         }
         if (changed) things = (fixedThings + beasts.filterNotNull().map { it as Thing }).sortedBy { it.gridX + it.gridY }.toTypedArray()
     }

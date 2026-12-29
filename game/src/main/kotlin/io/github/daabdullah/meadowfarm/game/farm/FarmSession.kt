@@ -8,6 +8,7 @@ import io.github.daabdullah.meadowfarm.core.farm.FarmMap
 import io.github.daabdullah.meadowfarm.core.farm.GameContent
 import io.github.daabdullah.meadowfarm.core.farm.GameState
 import io.github.daabdullah.meadowfarm.core.farm.SaveFiles
+import io.github.daabdullah.meadowfarm.core.figure.BeastSpec
 import io.github.daabdullah.meadowfarm.core.figure.FigureSpec
 import java.io.File
 
@@ -18,6 +19,7 @@ class FarmSession(saveFolder: File) {
 
     val map = FarmMap.load(::readContent)
     val figures = FigureSpec.load(::readContent)
+    val beasts = BeastSpec.load(::readContent)
     val game: FarmGame
 
     /** Something the player should know about loading, shown once. */

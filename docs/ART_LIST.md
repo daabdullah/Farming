@@ -69,26 +69,25 @@ The sheets are in `tools/source` (`cow_breeds`, `sheep_breeds`, `goat_breeds`, `
 
 In use: all breeds of cow, sheep, goat, horse and chicken, the three homes and the three icons.
 
-**Rabbits:** the sheet has one picture for the German and the Giant Angora, and a Holland Lop that is not a breed of this game. `rabbit_english` and `rabbit_french` are used for the English and French Angora, although they have short hair.
+**Received later:** `angora_breeds` (Giant, English and French Angora, now in use), a newer `animal_homes` (now in use) and the Holstein cow in parts, `cow_holstein_front` and `cow_holstein_back`. A Holland Lop on the first rabbit sheet is not a breed of this game.
 
-### Still open
+### Jointed animals: the Holstein works
 
-- `rabbit_giant_angora`: very large, white, long wool on the whole body, upright ears with tufts. Until then the German Angora is shown larger.
-- Optional: `rabbit_english_angora` (white ball of wool, wool also on the face and ear tips) and `rabbit_french_angora` (grey, woolly body, smooth face and ears).
+The Holstein cow walks and turns in all directions. `tools/cut_beasts.py` cuts its sheets and `content/beasts.json` holds the joints. The far legs are the near legs in the shade, so the next breeds need only **one sheet with 7 parts**.
 
-### Jointed test sheet: one cow first
+### Still open: one sheet for each other cow breed
 
-The animals walk now, but only sideways. To turn like the hens they need separate parts. Please send **only the Holstein cow** first, so that the layout can be tested before the others are made.
+`cow_jersey`, `cow_brown_swiss`, `cow_ayrshire`, `cow_red_chittagong`, `cow_highland`. Same colours as the breed pictures, all parts in the same scale, not touching, looking to the left, on a plain bright blue background (white and cream coats disappear on cream paper):
 
-Two sheets, `cow_holstein_front` (seen from the front left) and `cow_holstein_back` (seen from the back left), at least 1536 x 1536, plain #FF00FF background, parts not touching, all in the same scale. On each sheet 11 parts:
+1. `body`: from the left side, turned a little to the player, with neck stump and udder, without head, legs and tail
+2. `head_front`: head with neck, horns and ears, seen from the front left
+3. `head_back`: head with neck, seen from the back left
+4. `rump_back`: the hind quarter seen from the back left, with the top of the hind leg
+5. `tail`
+6. `front_leg`: one whole left front leg, from the shoulder to the hoof, in one piece
+7. `hind_leg`: one whole left hind leg, from the hip to the hoof, in one piece
 
-1. body with neck stump, without head, legs and tail
-2. head with neck, horns and ears
-3. tail
-4. to 7. four upper legs, from the hip or shoulder to the knee
-8. to 11. four lower legs, from the knee to the hoof
-
-Upper ends of the legs and the lower end of the neck are round and a little longer than visible, so that no gap opens when they bend. The four chicken breeds need the same sheets as `hen_white`, front and back.
+Then the same for sheep, goats and horses. Rabbits hop and do not need it. The four chicken breeds need the same sheets as `hen_white`, front and back.
 
 ### Optional
 

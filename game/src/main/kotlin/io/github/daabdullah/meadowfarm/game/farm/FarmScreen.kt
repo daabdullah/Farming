@@ -36,7 +36,7 @@ class FarmScreen(private val session: FarmSession, private var titleShown: Boole
     private val batch = SpriteBatch()
     private val camera = OrthographicCamera()
     private val viewport = ExtendViewport(1280f, 720f, camera)
-    private val view = FarmView(game, session.map, images, session.figures)
+    private val view = FarmView(game, session.map, images, session.figures, session.beasts)
     private val ui = FarmUi(game, images, this)
     private val logo = images["logo"]
     private val hint = BitmapFontCache(images.title)
