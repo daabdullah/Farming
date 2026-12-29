@@ -59,6 +59,13 @@ All pieces are cut out and stored in `tools/parts`. The ten crops are in the gam
 
 Originals are in `tools/source`: `farmer_man` and `hen_white` (front and back sheets), `basket`, `watering_can`, `grass`, `path`, `soil`. `tools/cut_figures.py` cuts the sheets, and `content/figures.json` holds the joints. Later also `farmer_woman`, `hen_brown` (front and back), `rooster_chick` (front) and `turned_parts` (turned heads and bodies, rooster and chick from behind).
 
+Straight-on sheets of `farmer_man` and `hen_white` are now used for turning.
+
+**Would still help (optional):**
+- `farmer_man` and `farmer_woman`: the forearm with a closed, gripping hand, from the front and from behind
+- `farmer_woman` in the red-check shirt and blue dress: head and body from straight ahead and from straight behind
+- `rooster`: head from straight ahead and from straight behind
+
 ## Not needed
 
 Bars, buttons, windows, the level badge, the LEVEL UP ribbon and stars, water, smoke and confetti are drawn by the scripts in `tools`.

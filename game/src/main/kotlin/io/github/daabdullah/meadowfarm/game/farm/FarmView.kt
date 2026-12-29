@@ -215,7 +215,6 @@ class FarmView(
         private var targetX = gridX
         private var targetY = gridY
         private var rest = MathUtils.random(0.1f, 3f)
-        private var pace = 0f
         private var action = Action.NONE
         private var actionLeft = 0f
 
@@ -235,7 +234,6 @@ class FarmView(
                 if (rest <= 0f) {
                     targetX = randomX()
                     targetY = randomY()
-                    pace = 0f
                     hurry = if (MathUtils.random() < 0.3f) 2f else 1.1f
                 }
                 return
@@ -243,25 +241,23 @@ class FarmView(
             val dx = targetX - gridX
             val dy = targetY - gridY
             val distance = hypot(dx, dy)
-            // Starts and stops gently.
-            pace = minOf(pace + delta * 2.5f, 1f, 0.25f + distance * 2.5f)
-            val step = speed * hurry * pace * delta
-            if (distance <= step) {
+            if (distance < 0.13f) {
                 rest = MathUtils.random(1.5f, 4.5f)
-                actionLeft = MathUtils.random(0.3f, 0.8f)
+                actionLeft = MathUtils.random(0.5f, 1f)
                 action = Action.NONE
             } else {
-                stepTo(body, dx / distance * step, dy / distance * step, pace, delta)
+                body.walk(Iso.worldX(dx, dy), Iso.worldY(dx, dy), speed * hurry * GROUND, stops = true, delta)
+                follow(body)
             }
         }
 
         override fun draw(batch: Batch) = body.draw(batch, x, y)
     }
 
-    private fun Thing.stepTo(body: Figure, dx: Float, dy: Float, pace: Float, delta: Float) {
-        gridX += dx
-        gridY += dy
-        body.walk(Iso.worldX(dx, dy), Iso.worldY(dx, dy), pace, delta)
+    /** Goes where the feet of the figure went. */
+    private fun Thing.follow(body: Figure) {
+        gridX += Iso.gridX(body.stepX, body.stepY)
+        gridY += Iso.gridY(body.stepX, body.stepY)
     }
 
     private inner class Chicken(val index: Int) : Wanderer(randomX(), randomY(), pictureOf(game.state.animals[index].breed), 0.5f) {
@@ -284,7 +280,6 @@ class FarmView(
         private var next = 1 % pathX.size
         private var stop = 0
         private var rest = 1f
-        private var pace = 0f
         private var here = true
         private var waves = false
 
@@ -296,30 +291,28 @@ class FarmView(
             if (rest > 0f) {
                 rest -= delta
                 // Puts the tool away before walking on.
-                body.rest(delta, if (rest > 0.4f) (if (work[stop] == null && waves) Action.WAVE else actions[stop]) else Action.NONE)
+                body.rest(delta, if (rest > 0.7f) (if (work[stop] == null && waves) Action.WAVE else actions[stop]) else Action.NONE)
                 return
             }
             val dx = pathX[next] - gridX
             val dy = pathY[next] - gridY
             val distance = hypot(dx, dy)
-            pace = minOf(pace + delta * 2f, 1f, 0.3f + distance * 2.2f)
-            val step = 0.5f * pace * delta
-            if (distance <= step) {
+            val job = work[next]
+            if (distance < if (job != null) 0.08f else 0.22f) {
                 stop = next
                 next = (next + 1) % pathX.size
-                pace = 0f
-                val job = work[stop]
                 if (job == null) {
                     // Only stops to greet the player now and then.
-                    waves = MathUtils.random() < 0.4f
-                    rest = if (waves) 2.6f else 0.1f
+                    waves = MathUtils.random() < 0.3f
+                    rest = if (waves) 3.4f else 0f
                     if (waves) body.lookTowards(-2f, -1f)
                 } else {
-                    rest = MathUtils.random(4f, 7f)
+                    rest = MathUtils.random(6f, 9f)
                     body.lookTowards(Iso.worldX(job.x - gridX, job.y - gridY), Iso.worldY(job.x - gridX, job.y - gridY))
                 }
             } else {
-                stepTo(body, dx / distance * step, dy / distance * step, pace, delta)
+                body.walk(Iso.worldX(dx, dy), Iso.worldY(dx, dy), 0.5f * GROUND, stops = job != null, delta)
+                follow(body)
             }
         }
 
@@ -638,6 +631,8 @@ class FarmView(
         /** How far the top of a plant leans in the wind. */
         private val SWAY = mapOf("tree" to 9f, "bush" to 3.5f, "sunflowers" to 8f, "flowers" to 4f, "tuft" to 5f)
 
+        /** The length of one tile on the ground, in units. */
+        private const val GROUND = 90.5f
         private const val POP_SECONDS = 0.45f
     }
 }

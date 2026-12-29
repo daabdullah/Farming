@@ -361,11 +361,10 @@ def figures(result, scale):
     for figure, spec in specs.items():
         for view, look in spec["views"].items():
             for part, picture in look["parts"].items():
-                if "picture" in picture:
-                    continue  # uses the picture of another part
-                sheet = picture.get("sheet", look["sheet"])
-                x, y = SHEETS[sheet][part][:2]
-                cutout(result, scale, f"fig_{figure}_{view}_{part}", f"{sheet}_{part}", spec["scale"] * picture.get("zoom", 1), (picture["pivot"][0] - x, picture["pivot"][1] - y))
+                if "from" in picture:
+                    continue  # uses the picture of another view
+                x, y = SHEETS[picture["sheet"]][part][:2]
+                cutout(result, scale, f"fig_{figure}_{view}_{part}", f"{picture['sheet']}_{part}", spec["scale"] * picture.get("zoom", 1), (picture["pivot"][0] - x, picture["pivot"][1] - y))
     for name, size, pivot in (("basket", .035, (540, 190)), ("watering_can", .037, (592, 200))):
         x, y = SHEETS[name][""][:2]
         cutout(result, scale, f"fig_{name}", name, size, (pivot[0] - x, pivot[1] - y))
