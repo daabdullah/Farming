@@ -38,10 +38,11 @@ class BeastPoseTest {
             val type = name.substringBefore('_')
             assertEquals(name.substringAfter('_'), game.animal(type).breed(name.substringAfter('_')).id)
             assertEquals(setOf("front", "back"), spec.views.keys)
-            val parts = listOf("leg_fore", "leg_hind", "front_body", "front_head", "front_tail", "back_body", "back_head", "back_tail") + if (spec.views.getValue("back").rump != null) listOf("back_rump") else emptyList()
+            val parts = listOf("leg_fore", "leg_hind", "front_head", "back_head") + if (spec.views.getValue("back").rump != null) listOf("back_rump") else emptyList()
             for (atlas in listOf("farm_1x.atlas", "farm_1.5x.atlas")) {
                 val lines = File(content, "../farm/$atlas").readLines().toSet()
-                for (part in parts) assertTrue("beast_${name}_$part" in lines, "$part in $atlas")
+                for (part in parts) assertTrue("beast_${name}_$part" in lines, "$name $part in $atlas")
+                for (part in listOf("body", "tail")) assertTrue("beast_${name}_$part" in lines || listOf("front", "back").all { "beast_${name}_${it}_$part" in lines }, "$name $part in $atlas")
             }
         }
     }

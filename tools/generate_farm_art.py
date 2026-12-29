@@ -384,6 +384,10 @@ def beasts(result, scale):
         for view, look in spec["views"].items():
             zooms[f"{view}_body"] = 1
             zooms.update({f"{view}_{part}": piece.get("zoom", 1) for part, piece in look.items() if part != "slope"})
+        for part in ("body", "tail"):  # one picture for both views
+            if (PARTS / "beasts" / f"{beast}_{part}.png").exists():
+                zooms[part] = zooms.pop(f"front_{part}")
+                zooms.pop(f"back_{part}")
         for part, zoom in zooms.items():
             cutout(result, scale, f"beast_{beast}_{part}", f"{beast}_{part}", spec["scale"] * zoom, (0, 0), "beasts")
 

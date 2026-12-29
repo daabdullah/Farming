@@ -24,9 +24,9 @@ class BeastFigure(images: FarmImages, name: String, private val spec: BeastSpec,
     private val hind = images["beast_${name}_leg_hind"]
 
     // 0 from the front, 1 from behind
-    private val bodies = Array(2) { images["beast_${name}_${VIEWS[it]}_body"] }
-    private val heads = Array(2) { images["beast_${name}_${VIEWS[it]}_head"] }
-    private val tails = Array(2) { images["beast_${name}_${VIEWS[it]}_tail"] }
+    private val bodies = Array(2) { picture(images, name, it, "body") }
+    private val heads = Array(2) { picture(images, name, it, "head") }
+    private val tails = Array(2) { picture(images, name, it, "tail") }
     private val rump = if (spec.views.getValue("back").rump != null) images["beast_${name}_back_rump"] else null
     private val views = Array(2) { spec.views.getValue(VIEWS[it]) }
 
@@ -150,6 +150,12 @@ class BeastFigure(images: FarmImages, name: String, private val spec: BeastSpec,
             else -> 1f
         }
         image.drawBones(batch, x, y, way, abs(way), spec.scale * zoom, pose.bones[part.ordinal], bends)
+    }
+
+    /** Some pictures are the same from the front and from behind. */
+    private fun picture(images: FarmImages, name: String, view: Int, part: String): FarmImage {
+        val shared = "beast_${name}_$part"
+        return images[if (shared in images) shared else "beast_${name}_${VIEWS[view]}_$part"]
     }
 
     private companion object {

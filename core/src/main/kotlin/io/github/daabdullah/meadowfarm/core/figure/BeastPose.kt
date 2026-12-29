@@ -76,7 +76,7 @@ class BeastPose(private val spec: BeastSpec) {
         bone(BeastPart.BODY, 1, c * b[0] - s * b[3], c * b[1] - s * b[4], c * (b[2] - turnX) - s * (b[5] - turnY) + turnX,
             s * b[0] + c * b[3], s * b[1] + c * b[4], s * (b[2] - turnX) + c * (b[5] - turnY) + turnY)
         view.rump?.let { onBody(BeastPart.RUMP, it, rock) }
-        head(view.head)
+        head(view.head, back)
         tail(view.tail, rock)
     }
 
@@ -122,11 +122,12 @@ class BeastPose(private val spec: BeastSpec) {
         val limb = limb(leg)
         val at = phaseOf(leg)
         // From the near legs to the far legs. In the pictures the body is turned a little to the player.
-        val sideX = spec.wide * aheadY * 2f
+        // From behind no picture shows the wide rump, so there the far legs stay closer to the near ones.
+        val sideX = spec.wide * aheadY * if (aheadY > 0f) 0.6f else 2f
         val sideY = spec.wide * -aheadX * 0.5f
         val drawnX = spec.wide * -DRAWN_FRONT
         val far = leg < 2
-        val hipX = bodyX(limb.at[0]) + (drawnX * (if (aheadY > 0f) -1f else 1f) - sideX) / 2f + if (far) sideX else 0f
+        val hipX = bodyX(limb.at[0]) + (drawnX * (if (aheadY > 0f) -0.3f else 1f) - sideX) / 2f + if (far) sideX else 0f
         val hipY = bodyY(limb.at[0], limb.at[1]) + if (far) sideY else 0f
         val ahead = footAhead(at) * spec.stride * pace
         val up = lifted(at, limb)
@@ -167,14 +168,14 @@ class BeastPose(private val spec: BeastSpec) {
     }
 
     /** The neck stays on the body, the head turns and goes down. In between the picture stretches. */
-    private fun head(piece: BeastSpec.Piece) {
+    private fun head(piece: BeastSpec.Piece, back: Boolean) {
         val b = bones[BeastPart.BODY.ordinal]
         val x = b[6] * piece.at[0] + b[7] * piece.at[1] + b[8]
         val y = b[9] * piece.at[0] + b[10] * piece.at[1] + b[11]
         val nod = 0.035f * pace * sin(phase * TAU * 2f + 0.8f) + 0.015f * sin(seconds * 0.9f) * (1f - graze)
         val chew = graze * 0.04f * sin(seconds * 5f)
         val low = graze * graze * (3f - 2f * graze)
-        turned(BeastPart.HEAD, 0, piece.pivot, piece.zoom, x, y, bend + nod * 0.4f)
+        turned(BeastPart.HEAD, 0, piece.pivot, piece.zoom, x, y, bend * (if (back) 0.4f else 1f) + nod * 0.4f)
         turned(BeastPart.HEAD, 1, piece.pivot, piece.zoom, x - 8f * low + 9f * sin(glance), y - 52f * low, 0.72f * low + nod + chew)
     }
 

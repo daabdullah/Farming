@@ -71,23 +71,26 @@ In use: all breeds of cow, sheep, goat, horse and chicken, the three homes and t
 
 **Received later:** `angora_breeds` (Giant, English and French Angora, now in use), a newer `animal_homes` (now in use) and the Holstein cow in parts, `cow_holstein_front` and `cow_holstein_back`. A Holland Lop on the first rabbit sheet is not a breed of this game.
 
-### Jointed animals: the Holstein works
+### Jointed animals: all six cows work
 
-The Holstein cow walks and turns in all directions. `tools/cut_beasts.py` cuts its sheets and `content/beasts.json` holds the joints. The far legs are the near legs in the shade, so the next breeds need only **one sheet with 7 parts**.
+All cows walk, turn and graze in all directions. `tools/cut_beasts.py` cuts the sheets (`cow_<breed>_parts`, and front and back for the Holstein) and `content/beasts.json` holds the joints. The far legs are the near legs in the shade, and body, tail and legs are used for both views.
 
-### Still open: one sheet for each other cow breed
+### Still open: one sheet for each breed of sheep, goat and horse (18)
 
-`cow_jersey`, `cow_brown_swiss`, `cow_ayrshire`, `cow_red_chittagong`, `cow_highland`. Same colours as the breed pictures, all parts in the same scale, not touching, looking to the left, on a plain bright blue background (white and cream coats disappear on cream paper):
+Like the cow sheets, plain bright blue background, looking to the left, all parts in the same scale and not touching. Only **6 parts**, a rump is not needed:
 
-1. `body`: from the left side, turned a little to the player, with neck stump and udder, without head, legs and tail
-2. `head_front`: head with neck, horns and ears, seen from the front left
-3. `head_back`: head with neck, seen from the back left
-4. `rump_back`: the hind quarter seen from the back left, with the top of the hind leg
-5. `tail`
-6. `front_leg`: one whole left front leg, from the shoulder to the hoof, in one piece
-7. `hind_leg`: one whole left hind leg, from the hip to the hoof, in one piece
+1. `body`: from the left side, turned a little to the player, with neck stump, **without** head, legs and tail
+2. `head_front`: head with neck, seen from the front left
+3. `head_back`: head with neck, seen from the back left, no cut surface at the neck
+4. `tail`
+5. `front_leg`: one single left front leg, shoulder to hoof
+6. `hind_leg`: one single left hind leg, hip to hoof
 
-Then the same for sheep, goats and horses. Rabbits hop and do not need it. The four chicken breeds need the same sheets as `hen_white`, front and back.
+- Sheep: `sheep_merino`, `sheep_suffolk`, `sheep_dorset`, `sheep_texel`, `sheep_jacob`, `sheep_valais_blacknose`
+- Goats: `goat_saanen`, `goat_alpine`, `goat_nubian`, `goat_boer`, `goat_black_bengal`, `goat_nigerian_dwarf`
+- Horses: `horse_quarter_horse`, `horse_morgan`, `horse_appaloosa`, `horse_clydesdale`, `horse_friesian`, `horse_akhal_teke` (the mane belongs to the head with neck)
+
+Rabbits hop and do not need it. The four chicken breeds need the same sheets as `hen_white`, front and back.
 
 ### Optional
 
